@@ -10,7 +10,7 @@
   imports = [
     inputs.zen-browser.homeModules.beta
     inputs.prismnix.homeModules.prismnix
-    inputs.nvf.homeManagerModules.default
+    inputs.nvf.homeModules.default
     inputs.steam-config-nix.homeModules.default
     inputs.mangowm.hmModules.mango
   ];
@@ -1635,6 +1635,9 @@
         numlock_on = 1;
         mouse_middle_button_emulation = 1;
         trackpad_natural_scrolling = 1;
+        enable_floating_snap = 1;
+        smart_gaps = 1;
+        no_border_when_single = 1;
 
         # Window effects
         blur = 1;
@@ -1677,7 +1680,6 @@
         default_master_factor=0.55;
         default_master_count=1;
         tag_num=9;
-        smart_gaps=0;
 
         hotarea_size=10;
         enable_hotarea=0;
