@@ -4,7 +4,14 @@
   inputs.nur.overlays.default
   inputs.prismnix.overlays.default
   inputs.nixpkgs-wayland.overlay
-  (final: prev: { contour = prev.runCommand "contour-dummy" { outputs = [ "out" "terminfo" ]; } ''mkdir -p $out $terminfo''; })
+  (final: prev: {
+    contour = prev.runCommand "contour-dummy" {
+      outputs = [
+        "out"
+        "terminfo"
+      ];
+    } "mkdir -p $out $terminfo";
+  })
   (final: prev: {
     # Make nvidiaWrap available globally
     nvidiaWrap =
@@ -23,7 +30,9 @@
                   --set __NV_PRIME_RENDER_OFFLOAD 1 \
                   --set __NV_PRIME_RENDER_OFFLOAD_PROVIDER NVIDIA-G0 \
                   --set __GLX_VENDOR_LIBRARY_NAME nvidia \
-                  --set __VK_LAYER_NV_optimus NVIDIA_only
+                  --set __VK_LAYER_NV_optimus NVIDIA_only \
+                  --set __LIBVA_DRIVER_NAME nvidia \
+                  --set __NVD_BACKEND direct
               fi
             done
           fi

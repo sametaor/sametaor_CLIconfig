@@ -17,8 +17,7 @@ let
     buildInputs = [ pkgs.makeWrapper ];
     postBuild = ''
       wrapProgram $out/bin/kdenlive \
-        --prefix LD_LIBRARY_PATH : "/run/opengl-driver/lib" \
-        --set QT_QPA_PLATFORMTHEME "xdgdesktopportal"
+        --prefix LD_LIBRARY_PATH : "/run/opengl-driver/lib"
 
       wrapProgram $out/bin/kdenlive_render \
         --prefix LD_LIBRARY_PATH : "/run/opengl-driver/lib"
@@ -32,9 +31,6 @@ in
     ./alg-rgb.nix
     ./rclone.nix
     ./cachix.nix
-    inputs.nixcord.nixosModules.nixcord
-    inputs.sops-nix.nixosModules.sops
-    inputs.mangowm.nixosModules.mango
   ];
   i18n = {
     defaultLocale = "en_US.UTF-8";
@@ -56,7 +52,7 @@ in
       qemu.vhostUserPackages = with pkgs; [ virtiofsd ];
     };
     spiceUSBRedirection.enable = true;
-    vmware.host.enable = false; #true;
+    vmware.host.enable = false; # true;
   };
   musnix = {
     enable = true;
@@ -82,7 +78,6 @@ in
     kernelPackages = pkgs.linuxKernel.packages.linux_zen;
     initrd = {
       allowMissingModules = false;
-      verbose = false;
     };
     plymouth = {
       enable = true;
@@ -154,9 +149,6 @@ in
       enable = true;
       dns = "none";
     };
-    useDHCP = false;
-    dhcpcd.enable = false;
-    defaultGateway = "192.168.1.1";
     nameservers = [
       "1.1.1.1"
       "1.0.0.1"
@@ -166,9 +158,6 @@ in
   };
   documentation = {
     enable = true;
-    doc.enable = true;
-    info.enable = true;
-    dev.enable = true;
     man = {
       enable = true;
       cache.enable = false;
@@ -177,6 +166,8 @@ in
   };
   fonts = {
     packages = with pkgs; [
+      corefonts
+      vista-fonts
       noto-fonts-lgc-plus
       noto-fonts-cjk-sans
       noto-fonts-color-emoji
@@ -348,6 +339,7 @@ in
   xdg.portal = {
     extraPortals = with pkgs; [
       xdg-desktop-portal-gtk
+      xdg-desktop-portal-wlr
     ];
     config = {
       common.default = "gtk";
@@ -386,7 +378,7 @@ in
       extraBackends = [ pkgs.hplipWithPlugin ];
     };
     nvidia-container-toolkit = {
-      enable = true; 
+      enable = true;
       suppressNvidiaDriverAssertion = true;
     };
     nvidia = {
@@ -411,15 +403,9 @@ in
   };
   nix = {
     nixPath = [
-      "nixpkgs=/nix/var/nix/profiles/per-user/root/channels/nixos"
-      "nixos-config=/home/sametaor/Projects/github/sametaor_CLIconfig/linux/NixOS/home/sametaor/.config/nixos/configuration.nix"
+      "nixpkgs=${inputs.nixpkgs}"
     ];
-    gc = {
-      automatic = true;
-      dates = "weekly";
-      options = "--delete-older-than 7d";
-    };
-    optimise.automatic = true;
+    registry.nixpkgs.flake = inputs.nixpkgs;
     settings = {
       experimental-features = [
         "nix-command"
@@ -428,20 +414,28 @@ in
       max-jobs = 8;
       max-substitution-jobs = 100;
       auto-optimise-store = true;
+      download-buffer-size = 268435456;
+      warn-dirty = false;
       substituters = [
         "https://cache.nixos.org"
         "https://cache.flox.dev"
         "https://cache.nixos-cuda.org"
         "https://nixpkgs-wayland.cachix.org"
+        "https://hyprland.cachix.org"
+        "https://nix-community.cachix.org"
       ];
+      trusted-substituters = [ "https://hyprland.cachix.org" ];
       trusted-public-keys = [
         "flox-cache-public-1:7F4OyH7ZCnFhcze3fJdfyXYLQw/aV7GEed86nQ7IsOs="
         "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
         "nixpkgs-wayland.cachix.org-1:3lwxaILxMRkVhehr5StQprHdEo4IrE8sRho9R9HOLYA="
+        "hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc="
+        "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
       ];
       trusted-users = [
         "root"
         "sametaor"
+        "@wheel"
       ];
     };
   };
@@ -469,7 +463,10 @@ in
     btrfs.autoScrub = {
       enable = true;
       interval = "monthly";
-      fileSystems = [ "/" ];
+      fileSystems = [
+        "/"
+        "/data"
+      ];
     };
     udisks2.enable = true;
     thermald.enable = true;
@@ -481,20 +478,6 @@ in
     mpd = {
       startWhenNeeded = true;
       fluidsynth = true;
-      settings = {
-        audio_output = [
-          {
-            type = "pipewire";
-            name = "My PipeWire Output";
-          }
-          {
-            type = "fifo";
-            name = "mpd_fifo";
-            path = "/tmp/mpd.fifo";
-            format = "48100:16:2";
-          }
-        ];
-      };
       user = "sametaor";
     };
     xserver.videoDrivers = [
@@ -550,11 +533,9 @@ in
     };
     openssh.enable = true;
     fstrim.enable = true;
-    clipmenu.enable = true;
     colord.enable = true;
     flatpak.enable = true;
     power-profiles-daemon.enable = true;
-    playerctld.enable = true;
   };
 
   users = {
@@ -587,6 +568,7 @@ in
     mango = {
       enable = true;
     };
+    command-not-found.enable = false;
     nixcord = {
       enable = true;
       user = "sametaor";
@@ -714,8 +696,8 @@ in
       config = {
         safe = {
           directory = [
-              "/home/sametaor/Projects/github/sametaor_CLIconfig"
-            ];
+            "/home/sametaor/Projects/github/sametaor_CLIconfig"
+          ];
         };
         alias = {
           a = "add";
@@ -752,6 +734,7 @@ in
     };
     bat.enable = true;
     nix-index.enable = true;
+    nix-index-database.comma.enable = true;
     direnv = {
       enable = true;
       enableFishIntegration = true;
@@ -776,8 +759,6 @@ in
       enableExtraSocket = true;
       enableSSHSupport = true;
     };
-    kdeconnect.enable = true;
-    lazygit.enable = true;
     less.enable = true;
     localsend.enable = true;
     nano.enable = false;
@@ -809,12 +790,6 @@ in
       enableVirtualCamera = false;
       package = (pkgs.obs-studio.override { cudaSupport = true; });
     };
-    television = {
-      enable = true;
-      enableBashIntegration = true;
-      enableFishIntegration = true;
-      enableZshIntegration = true;
-    };
     tmux = {
       enable = true;
       clock24 = true;
@@ -825,55 +800,6 @@ in
     virt-manager.enable = true;
     whois.enable = true;
     xwayland.enable = true;
-    yazi = {
-      enable = true;
-      plugins = with pkgs.yaziPlugins; {
-        git = git;
-        sudo = sudo;
-        lsar = lsar;
-        glow = glow;
-        ouch = ouch;
-        yafg = yafg;
-        gvfs = gvfs;
-        drag = drag;
-        zoom = zoom;
-        mount = mount;
-        chmod = chmod;
-        sshfs = sshfs;
-        duckdb = duckdb;
-        office = office;
-        lazygit = lazygit;
-        yatline = yatline;
-        restore = restore;
-        convert = convert;
-        starship = starship;
-        compress = compress;
-        mediainfo = mediainfo;
-        clipboard = clipboard;
-        allmytoes = allmytoes;
-        split-tabs = split-tabs;
-        omni-trash = omni-trash;
-        recycle-bin = recycle-bin;
-        full-border = full-border;
-        smart-filter = smart-filter;
-        wl-clipboard = wl-clipboard;
-        kdeconnect-send = kdeconnect-send;
-        relative-motions = relative-motions;
-        #nav-parent-portal = nav-parent-portal;
-        yatline-created-time = yatline-created-time;
-      };
-      settings = {
-        theme = { };
-        yazi = { };
-      };
-    };
-    zoxide = {
-      enable = true;
-      enableBashIntegration = true;
-      enableFishIntegration = true;
-      enableZshIntegration = true;
-      flags = [ "--cmd cd" ];
-    };
     zsh = {
       enable = true;
       enableCompletion = true;
@@ -895,9 +821,6 @@ in
   };
 
   appstream.enable = true;
-  qt.enable = true;
-  qt.platformTheme = "qt5ct";
-  qt.style = "kvantum";
   systemd = {
     services = {
       NetworkManager-wait-online.enable = true;
@@ -910,9 +833,6 @@ in
           ExecStart = "${pkgs.coreutils}/bin/sleep 8";
           RemainAfterExit = true;
         };
-      };
-      mpd.environment = {
-        XDG_RUNTIME_DIR = "/run/user/${toString config.users.users.sametaor.uid}";
       };
     };
   };
@@ -928,7 +848,7 @@ in
     };
     polkit.enable = true;
     sudo = {
-      enable = false;
+      enable = true;
       execWheelOnly = true;
     };
     doas = {
@@ -937,7 +857,6 @@ in
         {
           users = [ "sametaor" ];
           keepEnv = false;
-          persist = true;
         }
       ];
       wheelNeedsPassword = false;
@@ -957,8 +876,6 @@ in
   environment = {
     enableAllTerminfo = true;
     sessionVariables = rec {
-      LIBVA_DRIVER_NAME = "nvidia";
-      NVD_BACKEND = "direct";
       XDG_CACHE_HOME = "$HOME/.cache";
       XDG_CONFIG_HOME = "$HOME/.config";
       XDG_DATA_HOME = "$HOME/.local/share";
@@ -974,17 +891,17 @@ in
       LANG = "en_US.UTF-8";
       MANPAGER = "bat -plman";
       FZF_DEFAULT_OPTS = "--color=fg:-1,fg+:#d0d0d0,bg:-1,bg+:#20192b --color=hl:#6d77b3,hl+:#4adef5,info:#72f0b8,marker:#fede5d --color=prompt:#ff757f,spinner:#fede5d,pointer:#f1527e,header:#6d77b3 --color=border:#43c5fc,label:#ed70df,query:#efedfe --border='bold' --border-label='FZF' --border-label-pos='0' --preview-window='border-sharp' --padding='1' --margin='1' --prompt=' ' --marker=' ' --pointer='󰛡' --separator='─' --scrollbar='┃' --layout='reverse' --info='right' --tmux left,80% --height=80%";
-      STARSHIP_CONFIG = "~/.config/starship/starship.toml";
     };
     shells = with pkgs; [
       pkgs.zsh
     ];
     shellAliases = {
       rebuild = "doas nixos-rebuild switch --flake ~/Projects/github/sametaor_CLIconfig/linux/NixOS/home/sametaor/.config/nixos\\#nixsametaor";
+      hm-rebuild = "home-manager switch --flake ~/Projects/github/sametaor_CLIconfig/linux/NixOS/home/sametaor/.config/nixos\\#sametaor@nixsametaor";
       sudo = "doas";
       sudoedit = "doas nvim -Z";
       ":q" = "exit";
-      rm = "rm -ir";
+      rm = "rm -I";
       rmf = "rm -irf";
       cp = "cp -irv";
       mkd = "mkdir -ip";
@@ -1059,9 +976,7 @@ in
         _2048-in-terminal
         _7zip-zstd-rar
         _7zz-rar
-        adbfs-rootless
         adbtuifm
-        adi1090x-plymouth-themes
         aerc
         age
         andcli
@@ -1076,16 +991,10 @@ in
         basalt
         bash-language-server
         bash-preexec
-        bat-extras.batgrep
-        bat-extras.batman
-        bat-extras.batpipe
-        bat-extras.core
-        bat-extras.prettybat
         better-adb-sync
         inputs.blender-bin.packages.x86_64-linux.default
         bluetui
         bluez
-        bluez-headers
         bluez-tools
         brightnessctl
         browsh
@@ -1101,27 +1010,17 @@ in
         bzip3
         cachix
         candy-icons
-        cargo
         cargo-binstall
-        cava
         chess-tui
-        clang
-        cmake
         compsize
-        corefonts
-        coreutils-full
         cpu-x
         cpufetch
         crates-tui
         crowdin-cli
-        cudatoolkit
         cups-pdf-to-pdf
-        curlFull
         dateutils
         direnv
         dnsmasq
-        docker
-        docker-compose
         kdePackages.qtsvg
         kdePackages.kio
         kdePackages.kio-fuse
@@ -1141,7 +1040,6 @@ in
         ente-auth
         ente-cli
         exiftool
-        fastfetch
         fclones
         ((pkgs.ffmpeg-full.override { withUnfree = true; }).overrideAttrs (_: {
           doCheck = false;
@@ -1152,20 +1050,15 @@ in
         font-manager
         fuse3
         fuzzel
-        fzf
-        gcc
         gh
         ghgrab
         gimp-with-plugins
         glava
         glaze
-        glibc
-        go
         goldberg-emu
         google-play
         gpg-tui
         gpgmepp
-        grub2
         guestfs-tools
         gzip
         harfbuzzFull
@@ -1184,48 +1077,37 @@ in
         hyphenDicts.en_GB
         hyphenDicts.en_IN
         hyprland-workspaces-tui
-        hyprlauncher
         hyprlock
         hyprshade
         hyprsunset
         inkscape-with-extensions
         jackett
-        jq
         jre
         kdenlive-nvenc
         lazydocker
-        libinput
         libisoburn
         libreoffice-qt
         lmstudio
-        lua
         luarocks-nix
-        lucida-downloader
-        ludusavi
         lutris
         matcha
         mediainfo
         megacmd
         megasync
-        mpvpaper
         mtools
-        navi
         nbfc-linux
         nchat
-        ninja
         nix-bash-completions
         nix-top
         nix-zsh-completions
         nixfmt
         nvitop
-        obsidian
         oh-my-posh
         ookla-speedtest
         ouch
         p7zip
         pandoc
         pear-desktop
-        perl
         playerctl
         poppler
         poppler-utils
@@ -1237,18 +1119,13 @@ in
         pwvucontrol
         python3
         python3Packages.aiowinreg
-        qalculate-qt
         qbittorrent
         qdirstat
         qemu_kvm
-        quickshell
         ramfetch
         rclone
         readest
-        ripgrep
-        ripgrep-all
         rsync
-        ruby
         searchix
         searxng
         shellcheck
@@ -1261,7 +1138,6 @@ in
         stremio-linux-shell
         systemctl-tui
         tailscale
-        tealdeer
         telegram-desktop
         tenacity
         tg
@@ -1278,7 +1154,6 @@ in
         ventoy-full
         virt-viewer
         virtiofsd
-        vista-fonts
         vlc
         vt-cli
         wakatime-cli
@@ -1291,11 +1166,10 @@ in
         x264
         x265
         xwayland-satellite
-        yt-dlp
       ]
       ++ [
         mesa-demos
-        nur.mic92.hello-nur
+        #nur.mic92.hello-nur
       ];
   };
 
@@ -1331,17 +1205,5 @@ in
   system = {
     stateVersion = "26.05";
     userActivationScripts.zshrc = "touch .zshrc";
-    autoUpgrade = {
-      enable = true;
-      flake = inputs.self.outPath;
-      flags = [
-        "--update-input"
-        "nixpkgs"
-        "--commit-lock-file"
-        "-L"
-      ];
-      runGarbageCollection = true;
-      operation = "switch";
-    };
   };
 }

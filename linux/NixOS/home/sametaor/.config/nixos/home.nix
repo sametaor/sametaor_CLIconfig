@@ -30,10 +30,9 @@
       brave-origin
       cbonsai
       cowsay
-      curl
+      curlFull
       eden
       figlet
-      home-manager
       jq
       libnotify
       libretro-core-info
@@ -41,7 +40,9 @@
       lolcat
       meli
       nethack
+      nixfmt
       pipes-rs
+      pureref
       rmatrix
       rpcs3
       vita3k
@@ -50,7 +51,10 @@
       xemu
       xenia-canary
       ytui-music
+      zed-editor
       inputs."bedrock-on-linux".packages.${pkgs.stdenv.hostPlatform.system}.default
+      inputs.limo.packages.${pkgs.stdenv.hostPlatform.system}.default
+      inputs.lucidadl.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
     pointerCursor = {
       enable = true;
@@ -71,14 +75,14 @@
       enableShellIntegration = true;
     };
     shellAliases = {
-      H = "| head";
-      T = "| tail";
-      G = "| grep";
-      L = "| less";
-      M = "| most";
+      H = "head";
+      T = "tail";
+      G = "grep";
+      L = "less";
+      M = "most";
       LL = "2>&1 | less";
       CA = "2>&1 | cat -A";
-      NE = "2 > /dev/null";
+      NE = "2> /dev/null";
       NUL = "> /dev/null 2>&1";
       P = "2>&1| pygmentize -l pytb";
       ping = "prettyping";
@@ -176,9 +180,8 @@
   };
   nix = {
     assumeXdg = true;
-    nixPath = [
-      "nixos-config=/home/sametaor/Projects/github/sametaor_CLIconfig/linux/NixOS/home/sametaor/.config/nixos/configuration.nix"
-    ];
+    nixPath = [ "nixpkgs=${inputs.nixpkgs}" ];
+    registry.nixpkgs.flake = inputs.nixpkgs;
   };
   gtk = {
     enable = true;
@@ -214,8 +217,6 @@
   };
   manual = {
     manpages.enable = true;
-    html.enable = true;
-    json.enable = true;
   };
   xdg = {
     enable = true;
@@ -223,24 +224,234 @@
       enable = true;
       readOnly = true;
     };
+    dataFile = {
+      "color-schemes/Samwave.colors".text = ''
+        [General]
+        ColorScheme=Samwave
+        Name=Samwave
+
+        [Colors:Window]
+        BackgroundNormal=32,25,43
+        BackgroundAlternate=40,31,54
+        DecorationFocus=248,9,201
+        DecorationHover=54,248,236
+        ForegroundActive=54,248,236
+        ForegroundInactive=100,100,119
+        ForegroundLink=54,248,236
+        ForegroundNegative=246,3,125
+        ForegroundNeutral=248,132,20
+        ForegroundNormal=239,238,255
+        ForegroundPositive=114,241,184
+        ForegroundVisited=175,130,255
+
+        [Colors:View]
+        BackgroundNormal=24,18,33
+        BackgroundAlternate=32,25,43
+        DecorationFocus=248,9,201
+        DecorationHover=54,248,236
+        ForegroundActive=54,248,236
+        ForegroundInactive=100,100,119
+        ForegroundLink=54,248,236
+        ForegroundNegative=246,3,125
+        ForegroundNeutral=248,132,20
+        ForegroundNormal=239,238,255
+        ForegroundPositive=114,241,184
+        ForegroundVisited=175,130,255
+
+        [Colors:Button]
+        BackgroundNormal=40,31,54
+        BackgroundAlternate=32,25,43
+        DecorationFocus=248,9,201
+        DecorationHover=54,248,236
+        ForegroundActive=54,248,236
+        ForegroundInactive=100,100,119
+        ForegroundLink=54,248,236
+        ForegroundNegative=246,3,125
+        ForegroundNeutral=248,132,20
+        ForegroundNormal=239,238,255
+        ForegroundPositive=114,241,184
+        ForegroundVisited=175,130,255
+
+        [Colors:Tooltip]
+        BackgroundNormal=24,18,33
+        BackgroundAlternate=40,31,54
+        DecorationFocus=248,9,201
+        DecorationHover=54,248,236
+        ForegroundActive=54,248,236
+        ForegroundInactive=100,100,119
+        ForegroundLink=54,248,236
+        ForegroundNegative=246,3,125
+        ForegroundNeutral=248,132,20
+        ForegroundNormal=239,238,255
+        ForegroundPositive=114,241,184
+        ForegroundVisited=175,130,255
+
+        [Colors:Complementary]
+        BackgroundNormal=24,18,33
+        BackgroundAlternate=40,31,54
+        DecorationFocus=248,9,201
+        DecorationHover=54,248,236
+        ForegroundActive=54,248,236
+        ForegroundInactive=100,100,119
+        ForegroundLink=54,248,236
+        ForegroundNegative=246,3,125
+        ForegroundNeutral=248,132,20
+        ForegroundNormal=239,238,255
+        ForegroundPositive=114,241,184
+        ForegroundVisited=175,130,255
+
+        [Colors:Header]
+        BackgroundNormal=32,25,43
+        BackgroundAlternate=40,31,54
+        DecorationFocus=248,9,201
+        DecorationHover=54,248,236
+        ForegroundActive=54,248,236
+        ForegroundInactive=100,100,119
+        ForegroundLink=54,248,236
+        ForegroundNegative=246,3,125
+        ForegroundNeutral=248,132,20
+        ForegroundNormal=239,238,255
+        ForegroundPositive=114,241,184
+        ForegroundVisited=175,130,255
+
+        [Colors:Selection]
+        BackgroundNormal=248,9,201
+        BackgroundAlternate=40,31,54
+        DecorationFocus=248,9,201
+        DecorationHover=54,248,236
+        ForegroundActive=54,248,236
+        ForegroundInactive=100,100,119
+        ForegroundLink=54,248,236
+        ForegroundNegative=246,3,125
+        ForegroundNeutral=248,132,20
+        ForegroundNormal=32,25,43
+        ForegroundPositive=114,241,184
+        ForegroundVisited=175,130,255
+      '';
+    };
     configFile = {
-      "pipes-rs/config.toml".source =
-        (pkgs.formats.toml {}).generate "pipes-rs-config" {
-                bold = true;
-                color_mode = "rgb";
-                rainbow = 5;
-                delay_ms = 25;
-                inherit_style = true;
-                kinds = [
-                        "heavy"
-                        "light"
-                        "knobby"
-                        "outline"
-                ];
-                num_pipes = 5;
-                reset_threshold = 0.75;
-                turn_chance = 0.05;
-        };
+      "kdeglobals".text = ''
+        [General]
+        ColorScheme=Samwave
+        Name=Samwave
+
+        [Colors:Window]
+        BackgroundNormal=32,25,43
+        BackgroundAlternate=40,31,54
+        DecorationFocus=248,9,201
+        DecorationHover=54,248,236
+        ForegroundActive=54,248,236
+        ForegroundInactive=100,100,119
+        ForegroundLink=54,248,236
+        ForegroundNegative=246,3,125
+        ForegroundNeutral=248,132,20
+        ForegroundNormal=239,238,255
+        ForegroundPositive=114,241,184
+        ForegroundVisited=175,130,255
+
+        [Colors:View]
+        BackgroundNormal=24,18,33
+        BackgroundAlternate=32,25,43
+        DecorationFocus=248,9,201
+        DecorationHover=54,248,236
+        ForegroundActive=54,248,236
+        ForegroundInactive=100,100,119
+        ForegroundLink=54,248,236
+        ForegroundNegative=246,3,125
+        ForegroundNeutral=248,132,20
+        ForegroundNormal=239,238,255
+        ForegroundPositive=114,241,184
+        ForegroundVisited=175,130,255
+
+        [Colors:Button]
+        BackgroundNormal=40,31,54
+        BackgroundAlternate=32,25,43
+        DecorationFocus=248,9,201
+        DecorationHover=54,248,236
+        ForegroundActive=54,248,236
+        ForegroundInactive=100,100,119
+        ForegroundLink=54,248,236
+        ForegroundNegative=246,3,125
+        ForegroundNeutral=248,132,20
+        ForegroundNormal=239,238,255
+        ForegroundPositive=114,241,184
+        ForegroundVisited=175,130,255
+
+        [Colors:Tooltip]
+        BackgroundNormal=24,18,33
+        BackgroundAlternate=40,31,54
+        DecorationFocus=248,9,201
+        DecorationHover=54,248,236
+        ForegroundActive=54,248,236
+        ForegroundInactive=100,100,119
+        ForegroundLink=54,248,236
+        ForegroundNegative=246,3,125
+        ForegroundNeutral=248,132,20
+        ForegroundNormal=239,238,255
+        ForegroundPositive=114,241,184
+        ForegroundVisited=175,130,255
+
+        [Colors:Complementary]
+        BackgroundNormal=24,18,33
+        BackgroundAlternate=40,31,54
+        DecorationFocus=248,9,201
+        DecorationHover=54,248,236
+        ForegroundActive=54,248,236
+        ForegroundInactive=100,100,119
+        ForegroundLink=54,248,236
+        ForegroundNegative=246,3,125
+        ForegroundNeutral=248,132,20
+        ForegroundNormal=239,238,255
+        ForegroundPositive=114,241,184
+        ForegroundVisited=175,130,255
+
+        [Colors:Header]
+        BackgroundNormal=32,25,43
+        BackgroundAlternate=40,31,54
+        DecorationFocus=248,9,201
+        DecorationHover=54,248,236
+        ForegroundActive=54,248,236
+        ForegroundInactive=100,100,119
+        ForegroundLink=54,248,236
+        ForegroundNegative=246,3,125
+        ForegroundNeutral=248,132,20
+        ForegroundNormal=239,238,255
+        ForegroundPositive=114,241,184
+        ForegroundVisited=175,130,255
+
+        [Colors:Selection]
+        BackgroundNormal=248,9,201
+        BackgroundAlternate=40,31,54
+        DecorationFocus=248,9,201
+        DecorationHover=54,248,236
+        ForegroundActive=54,248,236
+        ForegroundInactive=100,100,119
+        ForegroundLink=54,248,236
+        ForegroundNegative=246,3,125
+        ForegroundNeutral=248,132,20
+        ForegroundNormal=32,25,43
+        ForegroundPositive=114,241,184
+        ForegroundVisited=175,130,255
+
+        [Icons]
+        Theme=candy-icons
+      '';
+      "pipes-rs/config.toml".source = (pkgs.formats.toml { }).generate "pipes-rs-config" {
+        bold = true;
+        color_mode = "rgb";
+        rainbow = 5;
+        delay_ms = 25;
+        inherit_style = true;
+        kinds = [
+          "heavy"
+          "light"
+          "knobby"
+          "outline"
+        ];
+        num_pipes = 5;
+        reset_threshold = 0.75;
+        turn_chance = 0.05;
+      };
       "rmpc/themes/theme.ron" = {
         text = ''
           #![enable(implicit_some)]
@@ -570,14 +781,18 @@
   };
   qt = {
     enable = true;
+    platformTheme.name = "qtct";
     style = {
       name = "kvantum";
     };
     kvantum = {
       enable = true;
       settings = {
+        General.theme = "Rosé Pine Iris";
       };
-      themes = [ ];
+      themes = with pkgs; [
+        rose-pine-kvantum
+      ];
     };
   };
 
@@ -595,102 +810,652 @@
       configType = "lua";
       settings = {
         bind = [
-          { _args = [ "SUPER + ALT_L" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('wlr-which-key')") { release = true; } ]; }
-          { _args = [ "SUPER_L + SUPER_R" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('dms ipc call spotlight-bar toggle')") ]; }
-          { _args = [ "SUPER + A" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('dms ipc call spotlight toggle')") ]; }
-          { _args = [ "SUPER + 1" (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = '1' })") ]; }
-          { _args = [ "SUPER + 2" (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = '2' })") ]; }
-          { _args = [ "SUPER + 3" (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = '3' })") ]; }
-          { _args = [ "SUPER + 4" (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = '4' })") ]; }
-          { _args = [ "SUPER + 5" (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = '5' })") ]; }
-          { _args = [ "SUPER + 6" (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = '6' })") ]; }
-          { _args = [ "SUPER + 7" (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = '7' })") ]; }
-          { _args = [ "SUPER + 8" (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = '8' })") ]; }
-          { _args = [ "SUPER + 9" (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = '9' })") ]; }
-          { _args = [ "SUPER + 0" (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = '10' })") ]; }
-          { _args = [ "SUPER + K" (lib.generators.mkLuaInline "hl.dsp.workspace.toggle_special('spl')") ]; }
-          { _args = [ "SUPER + Page_Down" (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = 'e+1' })") ]; }
-          { _args = [ "SUPER + Page_Up" (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = 'e-1' })") ]; }
-          { _args = [ "SUPER + mouse_down" (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = 'e+1' })") ]; }
-          { _args = [ "SUPER + mouse_up" (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = 'e-1' })") ]; }
-          { _args = [ "SUPER + SHIFT + 1" (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = '1' })") ]; }
-          { _args = [ "SUPER + SHIFT + 2" (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = '2' })") ]; }
-          { _args = [ "SUPER + SHIFT + 3" (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = '3' })") ]; }
-          { _args = [ "SUPER + SHIFT + 4" (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = '4' })") ]; }
-          { _args = [ "SUPER + SHIFT + 5" (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = '5' })") ]; }
-          { _args = [ "SUPER + SHIFT + 6" (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = '6' })") ]; }
-          { _args = [ "SUPER + SHIFT + 7" (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = '7' })") ]; }
-          { _args = [ "SUPER + SHIFT + 8" (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = '8' })") ]; }
-          { _args = [ "SUPER + SHIFT + 9" (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = '9' })") ]; }
-          { _args = [ "SUPER + SHIFT + 0" (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = '10' })") ]; }
-          { _args = [ "SUPER + SHIFT + Page_Down" (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = 'e+1' })") ]; }
-          { _args = [ "SUPER + SHIFT + Page_Up" (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = 'e-1' })") ]; }
-          { _args = [ "SUPER + SHIFT + mouse_down" (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = 'e+1' })") ]; }
-          { _args = [ "SUPER + SHIFT + mouse_up" (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = 'e-1' })") ]; }
-          { _args = [ "SUPER + left" (lib.generators.mkLuaInline "hl.dsp.focus({ direction = 'l' })") ]; }
-          { _args = [ "SUPER + down" (lib.generators.mkLuaInline "hl.dsp.focus({ direction = 'd' })") ]; }
-          { _args = [ "SUPER + up" (lib.generators.mkLuaInline "hl.dsp.focus({ direction = 'u' })") ]; }
-          { _args = [ "SUPER + right" (lib.generators.mkLuaInline "hl.dsp.focus({ direction = 'r' })") ]; }
-          { _args = [ "SUPER + SHIFT + left" (lib.generators.mkLuaInline "hl.dsp.window.move({ direction = 'l' })") ]; }
-          { _args = [ "SUPER + SHIFT + down" (lib.generators.mkLuaInline "hl.dsp.window.move({ direction = 'd' })") ]; }
-          { _args = [ "SUPER + SHIFT + up" (lib.generators.mkLuaInline "hl.dsp.window.move({ direction = 'u' })") ]; }
-          { _args = [ "SUPER + SHIFT + right" (lib.generators.mkLuaInline "hl.dsp.window.move({ direction = 'r' })") ]; }
-          { _args = [ "SUPER + F" (lib.generators.mkLuaInline "hl.dsp.window.fullscreen({ mode = 'fullscreen', action = 'toggle'})") ]; }
-          { _args = [ "SUPER + grave" (lib.generators.mkLuaInline "hl.dsp.window.float({ action = 'toggle' })") ]; }
-          { _args = [ "SUPER + X" (lib.generators.mkLuaInline "hl.dsp.window.close()") ]; }
-          { _args = [ "SUPER + SHIFT + X" (lib.generators.mkLuaInline "hl.dsp.window.kill()") ]; }
-          { _args = [ "SUPER + I" (lib.generators.mkLuaInline "hl.dsp.window.pin()") ]; }
-          { _args = [ "SUPER + C" (lib.generators.mkLuaInline "hl.dsp.window.center()") ]; }
-          { _args = [ "SUPER + G" (lib.generators.mkLuaInline "hl.dsp.group.toggle()") ]; }
-          { _args = [ "SUPER + CTRL + left" (lib.generators.mkLuaInline "hl.dsp.window.move({ into_group = 'l' })") ]; }
-          { _args = [ "SUPER + CTRL + down" (lib.generators.mkLuaInline "hl.dsp.window.move({ into_group = 'd' })") ]; }
-          { _args = [ "SUPER + CTRL + up" (lib.generators.mkLuaInline "hl.dsp.window.move({ into_group = 'u' })") ]; }
-          { _args = [ "SUPER + CTRL + right" (lib.generators.mkLuaInline "hl.dsp.window.move({ into_group = 'r' })") ]; }
-          { _args = [ "SUPER + M" (lib.generators.mkLuaInline "hl.dsp.window.fullscreen({ mode = 'maximized', action = 'toggle' })") ]; }
-          { _args = [ "SUPER + minus" (lib.generators.mkLuaInline "hl.dsp.window.resize({ x = -50, y = 0, relative = true})")  { repeating = true; } ]; }
-          { _args = [ "SUPER + equal" (lib.generators.mkLuaInline "hl.dsp.window.resize({ x = 50, y = 0, relative = true})")  { repeating = true; } ]; }
-          { _args = [ "SUPER + SHIFT+ minus" (lib.generators.mkLuaInline "hl.dsp.window.resize({ x = 0, y = -50, relative = true})")  { repeating = true; } ]; }
-          { _args = [ "SUPER + SHIFT+ equal" (lib.generators.mkLuaInline "hl.dsp.window.resize({ x = 0, y = 50, relative = true})")  { repeating = true; } ]; }
-          { _args = [ "SUPER + S" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('dms screenshot')") { release = true; } ]; }
-          { _args = [ "SUPER + SHIFT + S" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('dms screenshot window')") { release = true; } ]; }
-          { _args = [ "SUPER + Print" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('dms screenshot full')") { release = true; } ]; }
-          { _args = [ "SUPER + V" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('dms ipc call clipboard toggle')") ]; }
-          { _args = [ "SUPER + W" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('dms ipc call dash toggle wallpaper')") ]; }
-          { _args = [ "SUPER + P" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('dms ipc call powermenu toggle')") ]; }
-          { _args = [ "SUPER + TAB" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('dms ipc call hypr toggleOverview')") ]; }
-          { _args = [ "SUPER + L" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('dms ipc call lock lock')") ]; }
-          { _args = [ "SUPER + Q" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('hyprshutdown')") { long_press = true; } ]; }
-          { _args = [ "SUPER + R" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('reload_config')") ]; }
-          { _args = [ "SUPER + mouse:272" (lib.generators.mkLuaInline "hl.dsp.window.drag()") { mouse = true; } ]; }
-          { _args = [ "SUPER + mouse:273" (lib.generators.mkLuaInline "hl.dsp.window.resize()") { mouse = true; } ]; }
-          { _args = [ "XF86AudioRaiseVolume" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+')") { locked = true; repeating = true; } ]; }
-          { _args = [ "XF86AudioLowerVolume" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-')") { locked = true; repeating = true; } ]; }
-          { _args = [ "SUPER + CTRL + 1" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle')") { locked = true; } ]; }
-          { _args = [ "SUPER + CTRL + 2" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-')") { locked = true; repeating = true; } ]; }
-          { _args = [ "SUPER + CTRL + 3" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+')") { locked = true; repeating = true; } ]; }
-          { _args = [ "SUPER + CTRL + 4" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('playerctl previous')") { locked = true; long_press = true; } ]; }
-          { _args = [ "SUPER + CTRL + 5" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('playerctl play-pause')") { locked = true; } ]; }
-          { _args = [ "SUPER + CTRL + 6" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('playerctl next')") { locked = true; long_press = true; } ]; }
-          { _args = [ "SUPER + CTRL + minus" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('dms ipc call brightness decrement 5')") { locked = true; repeating = true; } ]; }
-          { _args = [ "SUPER + CTRL + equal" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('dms ipc call brightness increment 5')") { locked = true; repeating = true; } ]; }
-          { _args = [ "CTRL + XF86AudioPrev" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('playerctl position -5')") { locked = true; } ]; }
-          { _args = [ "CTRL + XF86AudioNext" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('playerctl position +5')") { locked = true; } ]; }
-          { _args = [ "XF86AudioMute" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle')") { locked = true; } ]; }
-          { _args = [ "XF86AudioMicMute" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('dms ipc call audio micmute')") { locked = true; } ]; }
-          { _args = [ "XF86AudioPause" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('playerctl play-pause')") { locked = true; } ]; }
-          { _args = [ "XF86AudioPlay" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('playerctl play-pause')") { locked = true; } ]; }
-          { _args = [ "XF86AudioPrev" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('playerctl previous')") { locked = true; long_press = true; } ]; }
-          { _args = [ "XF86AudioNext" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('playerctl next')") { locked = true; long_press = true; } ]; }
-          { _args = [ "XF86MonBrightnessUp" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('brightnessctl set 5%+')") { locked = true; repeating = true; } ]; }
-          { _args = [ "XF86MonBrightnessDown" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('brightnessctl set 5%-')") { locked = true; repeating = true; } ]; }
-          { _args = [ "SUPER + CTRL + KP_Add" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('/home/sametaor/alg-rgb-transitions/rgb-transition.sh violet')") { desc = "Backlight on"; } ]; }
-          { _args = [ "SUPER + CTRL + KP_Subtract" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('/home/sametaor/alg-rgb-transitions/off.sh')") { desc = "Backlight off"; } ]; }
-          { _args = [ "SUPER + CTRL + KP_Divide" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('/home/sametaor/alg-rgb-transitions/cycle-rgb.sh')") { desc = "Backlight change"; } ]; }
-          { _args = [ "CTRL + SHIFT + Escape" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('ghostty -e btop')") ]; }
-          { _args = [ "SUPER + SHIFT + Slash" (lib.generators.mkLuaInline "hl.dsp.exec_cmd('dms ipc call keybinds toggle hyprland')") ]; }
-          { _args = [ "SUPER + CTRL + SHIFT + R" (lib.generators.mkLuaInline "hl.dsp.pass({ window = [[class:com\.obsproject\.Studio]] })") ]; }
-          { _args = [ "SUPER + CTRL + SHIFT + T" (lib.generators.mkLuaInline "hl.dsp.pass({ window = [[class:com\.obsproject\.Studio]] })") ]; }
-          { _args = [ "SUPER + CTRL + SHIFT + P" (lib.generators.mkLuaInline "hl.dsp.pass({ window = [[class:com\.obsproject\.Studio]] })") ]; }
+          {
+            _args = [
+              "SUPER + ALT_L"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('wlr-which-key')")
+              { release = true; }
+            ];
+          }
+          {
+            _args = [
+              "SUPER_L + SUPER_R"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('dms ipc call spotlight-bar toggle')")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + A"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('dms ipc call spotlight toggle')")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + 1"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = '1' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + 2"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = '2' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + 3"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = '3' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + 4"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = '4' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + 5"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = '5' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + 6"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = '6' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + 7"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = '7' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + 8"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = '8' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + 9"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = '9' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + 0"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = '10' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + K"
+              (lib.generators.mkLuaInline "hl.dsp.workspace.toggle_special('spl')")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + Page_Down"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = 'e+1' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + Page_Up"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = 'e-1' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + mouse_down"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = 'e+1' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + mouse_up"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ workspace = 'e-1' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + SHIFT + 1"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = '1' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + SHIFT + 2"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = '2' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + SHIFT + 3"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = '3' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + SHIFT + 4"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = '4' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + SHIFT + 5"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = '5' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + SHIFT + 6"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = '6' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + SHIFT + 7"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = '7' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + SHIFT + 8"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = '8' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + SHIFT + 9"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = '9' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + SHIFT + 0"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = '10' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + SHIFT + Page_Down"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = 'e+1' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + SHIFT + Page_Up"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = 'e-1' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + SHIFT + mouse_down"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = 'e+1' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + SHIFT + mouse_up"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ workspace = 'e-1' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + left"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ direction = 'l' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + down"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ direction = 'd' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + up"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ direction = 'u' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + right"
+              (lib.generators.mkLuaInline "hl.dsp.focus({ direction = 'r' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + SHIFT + left"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ direction = 'l' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + SHIFT + down"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ direction = 'd' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + SHIFT + up"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ direction = 'u' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + SHIFT + right"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ direction = 'r' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + F"
+              (lib.generators.mkLuaInline "hl.dsp.window.fullscreen({ mode = 'fullscreen', action = 'toggle'})")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + grave"
+              (lib.generators.mkLuaInline "hl.dsp.window.float({ action = 'toggle' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + X"
+              (lib.generators.mkLuaInline "hl.dsp.window.close()")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + SHIFT + X"
+              (lib.generators.mkLuaInline "hl.dsp.window.kill()")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + I"
+              (lib.generators.mkLuaInline "hl.dsp.window.pin()")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + C"
+              (lib.generators.mkLuaInline "hl.dsp.window.center()")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + G"
+              (lib.generators.mkLuaInline "hl.dsp.group.toggle()")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + CTRL + left"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ into_group = 'l' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + CTRL + down"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ into_group = 'd' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + CTRL + up"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ into_group = 'u' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + CTRL + right"
+              (lib.generators.mkLuaInline "hl.dsp.window.move({ into_group = 'r' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + M"
+              (lib.generators.mkLuaInline "hl.dsp.window.fullscreen({ mode = 'maximized', action = 'toggle' })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + minus"
+              (lib.generators.mkLuaInline "hl.dsp.window.resize({ x = -50, y = 0, relative = true})")
+              { repeating = true; }
+            ];
+          }
+          {
+            _args = [
+              "SUPER + equal"
+              (lib.generators.mkLuaInline "hl.dsp.window.resize({ x = 50, y = 0, relative = true})")
+              { repeating = true; }
+            ];
+          }
+          {
+            _args = [
+              "SUPER + SHIFT+ minus"
+              (lib.generators.mkLuaInline "hl.dsp.window.resize({ x = 0, y = -50, relative = true})")
+              { repeating = true; }
+            ];
+          }
+          {
+            _args = [
+              "SUPER + SHIFT+ equal"
+              (lib.generators.mkLuaInline "hl.dsp.window.resize({ x = 0, y = 50, relative = true})")
+              { repeating = true; }
+            ];
+          }
+          {
+            _args = [
+              "SUPER + S"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('dms screenshot')")
+              { release = true; }
+            ];
+          }
+          {
+            _args = [
+              "SUPER + SHIFT + S"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('dms screenshot window')")
+              { release = true; }
+            ];
+          }
+          {
+            _args = [
+              "SUPER + Print"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('dms screenshot full')")
+              { release = true; }
+            ];
+          }
+          {
+            _args = [
+              "SUPER + V"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('dms ipc call clipboard toggle')")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + W"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('dms ipc call dash toggle wallpaper')")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + P"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('dms ipc call powermenu toggle')")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + TAB"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('dms ipc call hypr toggleOverview')")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + L"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('dms ipc call lock lock')")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + Q"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('hyprshutdown')")
+              { long_press = true; }
+            ];
+          }
+          {
+            _args = [
+              "SUPER + R"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('reload_config')")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + mouse:272"
+              (lib.generators.mkLuaInline "hl.dsp.window.drag()")
+              { mouse = true; }
+            ];
+          }
+          {
+            _args = [
+              "SUPER + mouse:273"
+              (lib.generators.mkLuaInline "hl.dsp.window.resize()")
+              { mouse = true; }
+            ];
+          }
+          {
+            _args = [
+              "XF86AudioRaiseVolume"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+')")
+              {
+                locked = true;
+                repeating = true;
+              }
+            ];
+          }
+          {
+            _args = [
+              "XF86AudioLowerVolume"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-')")
+              {
+                locked = true;
+                repeating = true;
+              }
+            ];
+          }
+          {
+            _args = [
+              "SUPER + CTRL + 1"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle')")
+              { locked = true; }
+            ];
+          }
+          {
+            _args = [
+              "SUPER + CTRL + 2"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-')")
+              {
+                locked = true;
+                repeating = true;
+              }
+            ];
+          }
+          {
+            _args = [
+              "SUPER + CTRL + 3"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+')")
+              {
+                locked = true;
+                repeating = true;
+              }
+            ];
+          }
+          {
+            _args = [
+              "SUPER + CTRL + 4"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('playerctl previous')")
+              {
+                locked = true;
+                long_press = true;
+              }
+            ];
+          }
+          {
+            _args = [
+              "SUPER + CTRL + 5"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('playerctl play-pause')")
+              { locked = true; }
+            ];
+          }
+          {
+            _args = [
+              "SUPER + CTRL + 6"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('playerctl next')")
+              {
+                locked = true;
+                long_press = true;
+              }
+            ];
+          }
+          {
+            _args = [
+              "SUPER + CTRL + minus"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('dms ipc call brightness decrement 5')")
+              {
+                locked = true;
+                repeating = true;
+              }
+            ];
+          }
+          {
+            _args = [
+              "SUPER + CTRL + equal"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('dms ipc call brightness increment 5')")
+              {
+                locked = true;
+                repeating = true;
+              }
+            ];
+          }
+          {
+            _args = [
+              "CTRL + XF86AudioPrev"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('playerctl position -5')")
+              { locked = true; }
+            ];
+          }
+          {
+            _args = [
+              "CTRL + XF86AudioNext"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('playerctl position +5')")
+              { locked = true; }
+            ];
+          }
+          {
+            _args = [
+              "XF86AudioMute"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle')")
+              { locked = true; }
+            ];
+          }
+          {
+            _args = [
+              "XF86AudioMicMute"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('dms ipc call audio micmute')")
+              { locked = true; }
+            ];
+          }
+          {
+            _args = [
+              "XF86AudioPause"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('playerctl play-pause')")
+              { locked = true; }
+            ];
+          }
+          {
+            _args = [
+              "XF86AudioPlay"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('playerctl play-pause')")
+              { locked = true; }
+            ];
+          }
+          {
+            _args = [
+              "XF86AudioPrev"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('playerctl previous')")
+              {
+                locked = true;
+                long_press = true;
+              }
+            ];
+          }
+          {
+            _args = [
+              "XF86AudioNext"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('playerctl next')")
+              {
+                locked = true;
+                long_press = true;
+              }
+            ];
+          }
+          {
+            _args = [
+              "XF86MonBrightnessUp"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('brightnessctl set 5%+')")
+              {
+                locked = true;
+                repeating = true;
+              }
+            ];
+          }
+          {
+            _args = [
+              "XF86MonBrightnessDown"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('brightnessctl set 5%-')")
+              {
+                locked = true;
+                repeating = true;
+              }
+            ];
+          }
+          {
+            _args = [
+              "SUPER + CTRL + KP_Add"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('/home/sametaor/alg-rgb-transitions/rgb-transition.sh violet')")
+              { desc = "Backlight on"; }
+            ];
+          }
+          {
+            _args = [
+              "SUPER + CTRL + KP_Subtract"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('/home/sametaor/alg-rgb-transitions/off.sh')")
+              { desc = "Backlight off"; }
+            ];
+          }
+          {
+            _args = [
+              "SUPER + CTRL + KP_Divide"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('/home/sametaor/alg-rgb-transitions/cycle-rgb.sh')")
+              { desc = "Backlight change"; }
+            ];
+          }
+          {
+            _args = [
+              "CTRL + SHIFT + Escape"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('ghostty -e btop')")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + SHIFT + Slash"
+              (lib.generators.mkLuaInline "hl.dsp.exec_cmd('dms ipc call keybinds toggle hyprland')")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + CTRL + SHIFT + R"
+              (lib.generators.mkLuaInline "hl.dsp.pass({ window = [[class:com\.obsproject\.Studio]] })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + CTRL + SHIFT + T"
+              (lib.generators.mkLuaInline "hl.dsp.pass({ window = [[class:com\.obsproject\.Studio]] })")
+            ];
+          }
+          {
+            _args = [
+              "SUPER + CTRL + SHIFT + P"
+              (lib.generators.mkLuaInline "hl.dsp.pass({ window = [[class:com\.obsproject\.Studio]] })")
+            ];
+          }
         ];
         monitor = [
           {
@@ -712,8 +1477,20 @@
             layout = "scrolling";
             locale = "en_US";
             col = {
-              active_border = { colors = ["#F809C9FF" "#4F0C71FF"]; angle = 90.00; };
-              inactive_border = { colors = ["#F809C980" "#4F0C7180"]; angle = 90.00; };
+              active_border = {
+                colors = [
+                  "#F809C9FF"
+                  "#4F0C71FF"
+                ];
+                angle = 90.00;
+              };
+              inactive_border = {
+                colors = [
+                  "#F809C980"
+                  "#4F0C7180"
+                ];
+                angle = 90.00;
+              };
             };
             snap.enabled = true;
           };
@@ -735,24 +1512,30 @@
             #screen_shader = "retro.frag";
             blur = {
               enabled = false;
-            #  brightness = 1;
-            #  contrast = 0.8916;
-            #  input_methods = true;
-            #  noise = 0.0117;
-            #  passes = 1;
-            #  popups = true;
-            #  size = 8;
-            #  special = false;
-            #  variant = "prism";
-            #  glass = {
-            #    refraction = 20.0;
-            #    roughness = 1.0;
-            #    size = 7.5;
-            #  };
+              #  brightness = 1;
+              #  contrast = 0.8916;
+              #  input_methods = true;
+              #  noise = 0.0117;
+              #  passes = 1;
+              #  popups = true;
+              #  size = 8;
+              #  special = false;
+              #  variant = "prism";
+              #  glass = {
+              #    refraction = 20.0;
+              #    roughness = 1.0;
+              #    size = 7.5;
+              #  };
             };
             glow = {
               enabled = true;
-              color = { colors = ["#F809C970" "#4F0C7170"]; angle = 90.00; };
+              color = {
+                colors = [
+                  "#F809C970"
+                  "#4F0C7170"
+                ];
+                angle = 90.00;
+              };
               range = 60;
               render_power = 4;
             };
@@ -791,12 +1574,10 @@
       extraConfig = ''
         hl.env("QT_QPA_PLATFORM", "wayland;xcb")
         hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
-        hl.env("QT_QPA_PLATFORMTHEME", "gtk3")
-        hl.env("QT_QPA_PLATFORMTHEME_QT6", "gtk3")
         hl.env("TERMINAL", "ghostty")
         hl.on("hyprland.start", function()
-          hl.exec_cmd("dms run")
           hl.exec_cmd("${config.home.homeDirectory}/alg-rgb-transitions/rgb-transition.sh violet")
+          hl.exec_cmd("dms run")
         end)
 
         hl.animation({ leaf = "windowsIn", enabled = true, speed = 3, bezier = "default" })
@@ -846,6 +1627,90 @@
         quickshell &
       '';
       systemd.xdgAutostart = true;
+      settings = {
+
+        monitor_rule = "name:^eDP-1$,width:1920,height:1080,refresh:144,scale:1,vrr:1,hdr:1,primary:1";
+        allow_tearing = 1;
+        xwayland_ignore_scale = 1;
+        numlock_on = 1;
+        mouse_middle_button_emulation = 1;
+        trackpad_natural_scrolling = 1;
+
+        # Window effects
+        blur = 1;
+        blur_optimized = 1;
+        blur_params = {
+          radius = 5;
+          num_passes = 2;
+        };
+        shadows = 1;
+        layer_shadows = 0;
+        shadows_size = 10;
+        shadows_blur = 15;
+        border_radius = 6;
+        focused_opacity = 1;
+        unfocused_opacity = 0.8;
+
+        # Animations - use underscores for multi-part keys
+        animations = 1;
+        animation_type_open = "slide";
+        animation_type_close = "slide";
+        animation_duration_open = 400;
+        animation_duration_close = 800;
+
+        # Or use nested attrs (will be flattened with underscores)
+        animation_curve = {
+          open = "0.46,1.0,0.29,1";
+          close = "0.08,0.92,0,1";
+        };
+
+        scroller_structs=20;
+        scroller_default_proportion=0.8;
+        scroller_focus_center=0;
+        scroller_prefer_center=0;
+        edge_scroller_pointer_focus=1;
+        edge_scroller_focus_allow_speed=0.0;
+        scroller_default_proportion_single=1.0;
+        scroller_proportion_preset="0.5,0.8,1.0";
+
+        new_is_master=1;
+        default_master_factor=0.55;
+        default_master_count=1;
+        tag_num=9;
+        smart_gaps=0;
+
+        hotarea_size=10;
+        enable_hotarea=0;
+        hotarea_disable_on_fullscreen=1;
+        overview_gap_inner=5;
+        overview_gap_outer=30;
+        overcircle_center_ratio=0.5;
+        title_message_bar_height=52;
+        title_message_bar_gap=20;
+
+        # Use lists for duplicate keys like bind and tag_rule
+        bind = [
+          "SUPER,r,reload_config"
+          "Alt,space,spawn,rofi -show drun"
+          "Alt,Return,spawn,foot"
+          "ALT,R,setkeymode,resize"  # Enter resize mode
+        ];
+
+        tag_rule = [
+          "id:1,layout_name:tile"
+          "id:2,layout_name:scroller"
+        ];
+
+        # Keymodes (submaps) for modal keybindings
+        key_mode = {
+          resize = {
+            bind = [
+              "NONE,Left,resizewin,-10,0"
+              "NONE,Escape,setkeymode,default"
+            ];
+          };
+        };
+      };
     };
   };
   programs = {
@@ -1244,15 +2109,17 @@
             }
           ];
           languages = {
-                nix = {
-                        enable = true;
-                        format.type = ["nixfmt"];
-                        format.enable = false;
-                };
-                python = {
-                        enable = true;
-                        format.enable = false;
-                };
+            nix = {
+              enable = true;
+              format = {
+                type = [ "nixfmt" ];
+                enable = true;
+              };
+            };
+            python = {
+              enable = true;
+              format.enable = false;
+            };
           };
           lsp = {
             enable = true;
@@ -1294,20 +2161,20 @@
                                       {
                                               desc = "  Config",
                                               group = "Constant",
-                                              action = "FzfLua files cwd=/etc/nixos",
+                                              action = "FzfLua files cwd=~/.config/nixos",
                                               key = "c",
                                       },
                                       {
                                               desc = "󰁯 Resume",
                                               group = "@comment.info",
-                                              action = 'lua require("persistence").load()',
+                                              action = 'SessionLoadLast',
                                               key = "s",
                                       },
                                       { desc = "󰒲  Search", group = "@character.special", action = "FzfLua builtin", key = "l" },
                                       { desc = "  LSP Info", group = "@comment.warning", action = "LspInfo", key = "m" },
                                       { desc = "󰿅 Quit", group = "@comment.error", action = "qa", key = "q" },
                               },
-                              ehader = {},
+                              header = {},
                               week_header = { enable = false },
                               packages = { enable = true },
                               project = { enable = true, limit = 5, icon = " ", label = "Projects", action = "FzfLua files cwd=" },
@@ -1503,7 +2370,7 @@
       enableBashIntegration = true;
       enableFishIntegration = true;
       enableZshIntegration = true;
-      channels = {};
+      channels = { };
       settings = {
         shell = "zsh";
         history_size = 50000;
@@ -1542,313 +2409,340 @@
           };
         };
       };
-      themes = {};
+      themes = { };
     };
     zellij = {
-        enable = true;
-        enableBashIntegration = true;
-        enableFishIntegration = true;
-        enableZshIntegration = true;
-        layouts = {
-                default = {
-                        layout = {
-                                _children = [
-                                        {
-                                                default_tab_template = {
-                                                        _children = [
-                                                                {
-                                                                        pane = {
-                                                                                borderless = true;
-                                                                                plugin = {
-                                                                                        location = "zellij:tab-bar";
-                                                                                };
-                                                                                size = 1;
-                                                                        };
-                                                                }
-                                                                {
-                                                                        children = {};
-                                                                }
-                                                                {
-                                                                        pane = {
-                                                                                borderless = true;
-                                                                                plugin = {
-                                                                                        location = "zellij:status-bar";
-                                                                                };
-                                                                                size = 2;
-                                                                        };
-                                                                }
-                                                        ];
-                                                };
-                                        }
-                                        {
-                                                tab = {
-                                                        _children = [
-                                                                {
-                                                                        pane = {
-                                                                                split_direction = "vertical";
-                                                                                size = "70%";
-                                                                                _children = [
-                                                                                        {
-                                                                                                pane = {
-                                                                                                        size = "30%";
-                                                                                                        command = "zsh";
-                                                                                                        args = ["-c" "sleep 0.1 && pipes-rs"];
-                                                                                                        name = "Pipes-rs";
-                                                                                                        start_suspended = true;
-                                                                                                };
-                                                                                        }
-                                                                                        {
-                                                                                                pane = {
-                                                                                                        size = "40%";
-                                                                                                        command = "clock-rs";
-                                                                                                        name = "Clock-rs";
-                                                                                                        focus = true;
-                                                                                                        start_suspended = true;
-                                                                                                };
-                                                                                        }
-                                                                                        {
-                                                                                                pane = {
-                                                                                                        size = "30%";
-                                                                                                        command = "cbonsai";
-                                                                                                        args = ["-l" "-i" "-c" "@" "-b" "2" "-w" "0.01"];
-                                                                                                        name = "Cbonsai";
-                                                                                                        start_suspended = true;
-                                                                                                };
-                                                                                        }
-                                                                                ];
-                                                                        };
-                                                                }
-                                                                {
-                                                                        pane = {
-                                                                                size = "30%";
-                                                                                command = "rmatrix";
-                                                                                args = ["-C" "rainbow" "-c" "binary" "-S" "1.33" "--fps" "60" "-b" "-s" "--color-depth" "truecolor" "-d" "0.6"];
-                                                                                name = "Rmatrix";
-                                                                                start_suspended = true;
-                                                                        };
-                                                                }
-                                                        ];
-                                                        _props = {
-                                                                split_direction = "horizontal";
-                                                                name = "TUI";
-                                                        };
-                                                };
-                                        }
-                                        {
-                                                tab = {
-                                                        _children = [
-                                                                {
-                                                                        pane = {
-                                                                                command = "zsh";
-                                                                                name = "Zsh";
-                                                                        };
-                                                                }
-                                                        ];
-                                                        _props = {
-                                                                name = "Shell";
-                                                                focus = true;
-                                                        };
-                                                };
-                                        }
-                                        {
-                                                tab = {
-                                                        _children = [
-                                                                {
-                                                                        pane = {
-                                                                                command = "yazi";
-                                                                                start_suspended = true;
-                                                                                name = "Yazi";
-                                                                        };
-                                                                }
-                                                        ];
-                                                        _props = {
-                                                                name = "Yazi";
-                                                        };
-                                                };
-                                        }
-                                        {
-                                                tab = {
-                                                        _children = [
-                                                                {
-                                                                        pane = {
-                                                                                command = "btop";
-                                                                                start_suspended = true;
-                                                                                name = "Btop";
-                                                                        };
-                                                                }
-                                                        ];
-                                                        _props = {
-                                                                name = "Btop";
-                                                        };
-                                                };
-                                        }
-                                        {
-                                                tab = {
-                                                        _children = [
-                                                                {
-                                                                        pane = {
-                                                                                command = "nvitop";
-                                                                                start_suspended = true;
-                                                                                name = "Nvitop";
-                                                                        };
-                                                                }
-                                                        ];
-                                                        _props = {
-                                                                name = "Nvitop";
-                                                        };
-                                                };
-                                        }
-                                ];
+      enable = true;
+      enableBashIntegration = true;
+      enableFishIntegration = true;
+      enableZshIntegration = true;
+      layouts = {
+        default = {
+          layout = {
+            _children = [
+              {
+                default_tab_template = {
+                  _children = [
+                    {
+                      pane = {
+                        borderless = true;
+                        plugin = {
+                          location = "zellij:tab-bar";
                         };
-                };
-        };
-        settings = {
-                default_shell = "zsh";
-                default_mode = "locked";
-                default_layout = "default";
-                theme = "samwave";
-                scroll_buffer_size = 50000;
-                copy_command = "wl-copy";
-                copy_on_select = true;
-                ui = {
-                        pane_frames = {
-                                rounded_corners = false;
-                                hide_session_name = true;
+                        size = 1;
+                      };
+                    }
+                    {
+                      children = { };
+                    }
+                    {
+                      pane = {
+                        borderless = true;
+                        plugin = {
+                          location = "zellij:status-bar";
                         };
+                        size = 2;
+                      };
+                    }
+                  ];
                 };
-                show_startup_tips = false;
-                show_release_notes = false;
-                osc8_hyperlinks = true;
-                support_kitty_keyboard_protocol = true;
-                mouse_hover_effects = true;
-                visual_bell = true;
-                focus_follows_mouse = true;
-                mouse_click_through = true;
-                pane_frame_style = "none";
-                support_kitty_graphics_protocol = true;
-        };
-        themes.samwave = ''
-                themes {
-                  samwave {
-                      text_unselected {
-                          base 239 238 255
-                          background 32 25 43
-                          emphasis_0 248 9 201
-                          emphasis_1 54 248 236
-                          emphasis_2 114 241 184
-                          emphasis_3 254 247 9
-                      }
-                      text_selected {
-                          base 239 238 255
-                          background 32 25 43
-                          emphasis_0 248 9 201
-                          emphasis_1 54 248 236
-                          emphasis_2 114 241 184
-                          emphasis_3 254 247 9
-                      }
-                      ribbon_selected {
-                          base 99 27 135
-                          background 248 9 201
-                          emphasis_0 54 248 236
-                          emphasis_1 32 25 43
-                          emphasis_2 114 241 184
-                          emphasis_3 254 247 9
-                      }
-                      ribbon_unselected {
-                          base 248 9 201
-                          background 99 27 135
-                          emphasis_0 97 226 255
-                          emphasis_1 239 238 255
-                          emphasis_2 114 241 184
-                          emphasis_3 254 247 9
-                      }
-                      table_title {
-                          base 239 238 255
-                          background 0
-                          emphasis_0 248 9 201
-                          emphasis_1 54 248 236
-                          emphasis_2 114 241 184
-                          emphasis_3 254 247 9
-                      }
-                      table_cell_selected {
-                          base 239 238 255
-                          background 32 25 43
-                          emphasis_0 248 9 201
-                          emphasis_1 54 248 236
-                          emphasis_2 114 241 184
-                          emphasis_3 254 247 9
-                      }
-                      table_cell_unselected {
-                          base 239 238 255
-                          background 32 25 43
-                          emphasis_0 248 9 201
-                          emphasis_1 54 248 236
-                          emphasis_2 114 241 184
-                          emphasis_3 254 247 9
-                      }
-                      list_selected {
-                          base 239 238 255
-                          background 32 25 43
-                          emphasis_0 248 9 201
-                          emphasis_1 54 248 236
-                          emphasis_2 114 241 184
-                          emphasis_3 254 247 9
-                      }
-                      list_unselected {
-                          base 239 238 255
-                          background 0
-                          emphasis_0 248 9 201
-                          emphasis_1 54 248 236
-                          emphasis_2 114 241 184
-                          emphasis_3 254 247 9
-                      }
-                      frame_selected {
-                          base 114 241 184
-                          background 0
-                          emphasis_0 248 9 201
-                          emphasis_1 54 248 236
-                          emphasis_2 254 247 9
-                          emphasis_3 0
-                      }
-                      frame_highlight {
-                          base 248 132 20
-                          background 0
-                          emphasis_0 248 9 201
-                          emphasis_1 248 132 20
-                          emphasis_2 248 132 20
-                          emphasis_3 248 132 20
-                      }
-                      exit_code_success {
-                          base 114 241 184
-                          background 0
-                          emphasis_0 54 248 236
-                          emphasis_1 32 25 43
-                          emphasis_2 254 247 9
-                          emphasis_3 54 248 236
-                      }
-                      exit_code_error {
-                          base 246 3 125
-                          background 0
-                          emphasis_0 254 247 9
-                          emphasis_1 0
-                          emphasis_2 0
-                          emphasis_3 0
-                      }
-                      multiplayer_user_colors {
-                          player_1 248 9 201
-                          player_2 54 248 236
-                          player_3 0
-                          player_4 255 230 0
-                          player_5 97 226 255
-                          player_6 0
-                          player_7 246 3 125
-                          player_8 0
-                          player_9 0
-                          player_10 0
-                      }
-                  }
               }
-        '';
+              {
+                tab = {
+                  _children = [
+                    {
+                      pane = {
+                        split_direction = "vertical";
+                        size = "70%";
+                        _children = [
+                          {
+                            pane = {
+                              size = "30%";
+                              command = "zsh";
+                              args = [
+                                "-c"
+                                "sleep 0.1 && pipes-rs"
+                              ];
+                              name = "Pipes-rs";
+                              start_suspended = true;
+                            };
+                          }
+                          {
+                            pane = {
+                              size = "40%";
+                              command = "clock-rs";
+                              name = "Clock-rs";
+                              focus = true;
+                              start_suspended = true;
+                            };
+                          }
+                          {
+                            pane = {
+                              size = "30%";
+                              command = "cbonsai";
+                              args = [
+                                "-l"
+                                "-i"
+                                "-c"
+                                "@"
+                                "-b"
+                                "2"
+                                "-w"
+                                "0.01"
+                              ];
+                              name = "Cbonsai";
+                              start_suspended = true;
+                            };
+                          }
+                        ];
+                      };
+                    }
+                    {
+                      pane = {
+                        size = "30%";
+                        command = "rmatrix";
+                        args = [
+                          "-C"
+                          "rainbow"
+                          "-c"
+                          "binary"
+                          "-S"
+                          "1.33"
+                          "--fps"
+                          "60"
+                          "-b"
+                          "-s"
+                          "--color-depth"
+                          "truecolor"
+                          "-d"
+                          "0.6"
+                        ];
+                        name = "Rmatrix";
+                        start_suspended = true;
+                      };
+                    }
+                  ];
+                  _props = {
+                    split_direction = "horizontal";
+                    name = "TUI";
+                  };
+                };
+              }
+              {
+                tab = {
+                  _children = [
+                    {
+                      pane = {
+                        command = "zsh";
+                        name = "Zsh";
+                      };
+                    }
+                  ];
+                  _props = {
+                    name = "Shell";
+                    focus = true;
+                  };
+                };
+              }
+              {
+                tab = {
+                  _children = [
+                    {
+                      pane = {
+                        command = "yazi";
+                        start_suspended = true;
+                        name = "Yazi";
+                      };
+                    }
+                  ];
+                  _props = {
+                    name = "Yazi";
+                  };
+                };
+              }
+              {
+                tab = {
+                  _children = [
+                    {
+                      pane = {
+                        command = "btop";
+                        start_suspended = true;
+                        name = "Btop";
+                      };
+                    }
+                  ];
+                  _props = {
+                    name = "Btop";
+                  };
+                };
+              }
+              {
+                tab = {
+                  _children = [
+                    {
+                      pane = {
+                        command = "nvitop";
+                        start_suspended = true;
+                        name = "Nvitop";
+                      };
+                    }
+                  ];
+                  _props = {
+                    name = "Nvitop";
+                  };
+                };
+              }
+            ];
+          };
+        };
+      };
+      settings = {
+        default_shell = "zsh";
+        default_mode = "locked";
+        default_layout = "default";
+        theme = "samwave";
+        scroll_buffer_size = 50000;
+        copy_command = "wl-copy";
+        copy_on_select = true;
+        ui = {
+          pane_frames = {
+            rounded_corners = false;
+            hide_session_name = true;
+          };
+        };
+        show_startup_tips = false;
+        show_release_notes = false;
+        osc8_hyperlinks = true;
+        support_kitty_keyboard_protocol = true;
+        mouse_hover_effects = true;
+        visual_bell = true;
+        focus_follows_mouse = true;
+        mouse_click_through = true;
+        pane_frame_style = "none";
+        support_kitty_graphics_protocol = true;
+      };
+      themes.samwave = ''
+          themes {
+            samwave {
+                text_unselected {
+                    base 239 238 255
+                    background 32 25 43
+                    emphasis_0 248 9 201
+                    emphasis_1 54 248 236
+                    emphasis_2 114 241 184
+                    emphasis_3 254 247 9
+                }
+                text_selected {
+                    base 239 238 255
+                    background 32 25 43
+                    emphasis_0 248 9 201
+                    emphasis_1 54 248 236
+                    emphasis_2 114 241 184
+                    emphasis_3 254 247 9
+                }
+                ribbon_selected {
+                    base 99 27 135
+                    background 248 9 201
+                    emphasis_0 54 248 236
+                    emphasis_1 32 25 43
+                    emphasis_2 114 241 184
+                    emphasis_3 254 247 9
+                }
+                ribbon_unselected {
+                    base 248 9 201
+                    background 99 27 135
+                    emphasis_0 97 226 255
+                    emphasis_1 239 238 255
+                    emphasis_2 114 241 184
+                    emphasis_3 254 247 9
+                }
+                table_title {
+                    base 239 238 255
+                    background 0
+                    emphasis_0 248 9 201
+                    emphasis_1 54 248 236
+                    emphasis_2 114 241 184
+                    emphasis_3 254 247 9
+                }
+                table_cell_selected {
+                    base 239 238 255
+                    background 32 25 43
+                    emphasis_0 248 9 201
+                    emphasis_1 54 248 236
+                    emphasis_2 114 241 184
+                    emphasis_3 254 247 9
+                }
+                table_cell_unselected {
+                    base 239 238 255
+                    background 32 25 43
+                    emphasis_0 248 9 201
+                    emphasis_1 54 248 236
+                    emphasis_2 114 241 184
+                    emphasis_3 254 247 9
+                }
+                list_selected {
+                    base 239 238 255
+                    background 32 25 43
+                    emphasis_0 248 9 201
+                    emphasis_1 54 248 236
+                    emphasis_2 114 241 184
+                    emphasis_3 254 247 9
+                }
+                list_unselected {
+                    base 239 238 255
+                    background 0
+                    emphasis_0 248 9 201
+                    emphasis_1 54 248 236
+                    emphasis_2 114 241 184
+                    emphasis_3 254 247 9
+                }
+                frame_selected {
+                    base 114 241 184
+                    background 0
+                    emphasis_0 248 9 201
+                    emphasis_1 54 248 236
+                    emphasis_2 254 247 9
+                    emphasis_3 0
+                }
+                frame_highlight {
+                    base 248 132 20
+                    background 0
+                    emphasis_0 248 9 201
+                    emphasis_1 248 132 20
+                    emphasis_2 248 132 20
+                    emphasis_3 248 132 20
+                }
+                exit_code_success {
+                    base 114 241 184
+                    background 0
+                    emphasis_0 54 248 236
+                    emphasis_1 32 25 43
+                    emphasis_2 254 247 9
+                    emphasis_3 54 248 236
+                }
+                exit_code_error {
+                    base 246 3 125
+                    background 0
+                    emphasis_0 254 247 9
+                    emphasis_1 0
+                    emphasis_2 0
+                    emphasis_3 0
+                }
+                multiplayer_user_colors {
+                    player_1 248 9 201
+                    player_2 54 248 236
+                    player_3 0
+                    player_4 255 230 0
+                    player_5 97 226 255
+                    player_6 0
+                    player_7 246 3 125
+                    player_8 0
+                    player_9 0
+                    player_10 0
+                }
+            }
+        }
+      '';
     };
     tmux = {
       enable = true;
@@ -1875,7 +2769,7 @@
       keyMode = "vi";
       mouse = true;
       newSession = true;
-      plugins = [];
+      plugins = [ ];
       secureSocket = false;
       shell = "${pkgs.zsh}/bin/zsh";
       terminal = "tmux-256color";
@@ -1889,10 +2783,10 @@
         misc = {
           pre_sudo = true;
           sudo_command = "doas";
-          disable = [];
-          first = [];
-          last = [];
-          ignore_failures = [];
+          disable = [ ];
+          first = [ ];
+          last = [ ];
+          ignore_failures = [ ];
         };
       };
     };
@@ -1901,12 +2795,12 @@
     };
     less = {
       enable = true;
-      options = [];
+      options = [ ];
     };
     lutris = {
       enable = true;
-      protonPackages = [pkgs.proton-ge-bin];
-      runners = {};
+      protonPackages = [ pkgs.proton-ge-bin ];
+      runners = { };
     };
     aria2 = {
       enable = true;
@@ -1961,7 +2855,6 @@
         dearrow
         geo-spoof
         h264ify
-        indie-wiki-buddy
         keepa
         multi-account-containers
         proton-vpn
@@ -2932,7 +3825,7 @@
         };
       };
       settings = {
-        aliases = { 
+        aliases = {
           a = "auth";
           li = "auth login";
           lih = "auth login --hostname";
@@ -2951,216 +3844,216 @@
           bs = "browse --settings";
           bw = "browse --wiki";
           cf = "config";
-          cfg = "gh config get";
-          cfl = "gh config list";
-          cfs = "gh config set";
+          cfg = "config get";
+          cfl = "config list";
+          cfs = "config set";
           ex = "extension";
-          h = "gh help";
-          st = "gh status";
-          ste = "gh status --exclude";
-          sto = "gh status --org";
-          w = "gh workflow";
-          wd = "gh workflow disable";
-          we = "gh workflow enable";
-          wl = "gh workflow list";
-          wla = "gh workflow list --all";
-          wlL = "gh workflow list --limit";
-          wr = "gh workflow run";
-          wrj = "gh workflow run --json";
-          wv = "gh workflow view";
-          wvw = "gh workflow view --web";
-          wvy = "gh workflow view --yaml";
-          g = "gh gist";
-          gcl = "gh gist clone";
-          gcr = "gh gist create";
-          gcrp = "gh gist create --public";
-          gcrw = "gh gist create --web";
-          gd = "gh gist delete";
-          ge = "gh gist edit";
-          gl = "gh gist list";
-          gll = "gh gist list --limit";
-          glp = "gh gist list --public";
-          gls = "gh gist list --secret";
-          gv = "gh gist view";
-          gvf = "gh gist view --files";
-          gvr = "gh gist view --raw";
-          gvw = "gh gist view --web";
-          i = "gh issue";
-          icl = "gh issue close";
-          icm = "gh issue comment";
-          icme = "gh issue comment --editor";
-          icml = "gh issue comment --edit-last";
-          icmw = "gh issue comment --web";
-          icr = "gh issue create";
-          icra = "gh issue create --assignee";
-          icrl = "gh issue create --label";
-          icrm = "gh issue create --milestone";
-          icrp = "gh issue create --project";
-          icrw = "gh issue create --web";
-          id = "gh issue delete";
-          idc = "gh issue delete --confirm";
-          ie = "gh issue edit";
-          il = "gh issue list";
-          ila = "gh issue list --assignee";
-          ilA = "gh issue list --author";
-          ilj = "gh issue list --json";
-          ill = "gh issue list --label";
-          ilL = "gh issue list --limit";
-          ilM = "gh issue list --mention";
-          ilm = "gh issue list --milestone";
-          ilS = "gh issue list --search";
-          ils = "gh issue list --state";
-          ilw = "gh issue list --web";
-          ip = "gh issue pin";
-          ir = "gh issue reopen";
-          is = "gh issue status";
-          isj = "gh issue status --json";
-          it = "gh issue transfer";
-          iu = "gh issue unpin";
-          iv = "gh issue view";
-          ivc = "gh issue view --comments";
-          ivw = "gh issue view --web";
-          p = "gh pr";
-          pco = "gh pr checkout";
-          pcod = "gh pr checkout --detach";
-          pcof = "gh pr checkout --force";
-          pcor = "gh pr checkout --recurse-submodules";
-          pcs = "gh pr checks";
-          pcsr = "gh pr checks --required";
-          pcsW = "gh pr checks --watch";
-          pcsw = "gh pr checks --web";
-          pcl = "gh pr close";
-          pcld = "gh pr close --delete-branch";
-          pcm = "gh pr comment";
-          pcme = "gh pr comment --editor";
-          pcml = "gh pr comment --edit-last";
-          pcmw = "gh pr comment --web";
-          pcr = "gh pr create";
-          pcra = "gh pr create --assignee";
-          pcrd = "gh pr create --draft";
-          pcrf = "gh pr create --fill";
-          pcrl = "gh pr create --label";
-          pcrm = "gh pr create --milestone";
-          pcrn = "gh pr create --no-maintainer-edit";
-          pcrp = "gh pr create --project";
-          pcrw = "gh pr create --web";
-          pd = "gh pr diff";
-          pdn = "gh pr diff --name-only";
-          pdp = "gh pr diff --patch";
-          pdw = "gh pr diff --web";
-          pe = "gh pr edit";
-          pl = "gh pr list";
-          pla = "gh pr list --assignee";
-          plA = "gh pr list --author";
-          plb = "gh pr list --base";
-          pld = "gh pr list --draft";
-          plh = "gh pr list --head";
-          plj = "gh pr list --json";
-          pll = "gh pr list --label";
-          plL = "gh pr list --limit";
-          plS = "gh pr list --search";
-          pls = "gh pr list --state";
-          plw = "gh pr list --web";
-          pm = "gh pr merge";
-          pma = "gh pr merge --admin";
-          pmau = "gh pr merge --auto";
-          pmd = "gh pr merge --delete-branch";
-          pmda = "gh pr merge --disable-auto";
-          pmm = "gh pr merge --merge";
-          pmr = "gh pr merge --rebase";
-          pms = "gh pr merge --squash";
-          prd = "gh pr ready";
-          prdu = "gh pr ready --undo";
-          pro = "gh pr reopen";
-          prv = "gh pr review";
-          prva = "gh pr review --approve";
-          prvc = "gh pr review --comment";
-          prvr = "gh pr review --request-changes";
-          ps = "gh pr status";
-          psc = "gh pr status --conflict-status";
-          psj = "gh pr status --json";
-          pv = "gh pr view";
-          pvc = "gh pr view --comments";
-          pvj = "gh pr view --json";
-          pvw = "gh pr view --web";
-          rl = "gh release";
-          rlc = "gh release create";
-          rlcd = "gh release create --draft";
-          rlcg = "gh release create --generate-notes";
-          rlcl = "gh release create --latest";
-          rlcp = "gh release create --prerelease";
-          rld = "gh release delete";
-          rldc = "gh release delete --cleanup-tag";
-          rldy = "gh release delete --yes";
-          rlda = "gh release delete-asset";
-          rlday = "gh release delete-asset --yes";
-          rldo = "gh release download";
-          rldoc = "gh release download --clobber";
-          rldos = "gh release download --skip-existing";
-          rle = "gh release edit";
-          rled = "gh release edit --draft";
-          rlel = "gh release edit --latest";
-          rlep = "gh release edit --prerelease";
-          rll = "gh release list";
-          rlle = "gh release list --exclude-drafts";
-          rlu = "gh release upload";
-          rluc = "gh release upload --clobber";
-          rlv = "gh release view";
-          rlvw = "gh release view --web";
-          rp = "gh repo";
-          rpa = "gh repo archive";
-          rpay = "gh repo archive --confirm";
-          rpcl = "gh repo clone";
-          rpc = "gh repo create";
-          rpca = "gh repo create --add-readme";
-          rpcc = "gh repo create --clone";
-          rpcdi = "gh repo create --disable-issues";
-          rpcdw = "gh repo create --disable-wiki";
-          rpcia = "gh repo create --include-all-branches";
-          rpci = "gh repo create --internal";
-          rpcpv = "gh repo create --private";
-          rpcpb = "gh repo create --public";
-          rpcps = "gh repo create --push";
-          rpd = "gh repo delete";
-          rpdc = "gh repo delete --confirm";
-          rpdk = "gh repo deploy-key";
-          rpdka = "gh repo deploy-key add";
-          rpdkaw = "gh repo deploy-key add --allow-write";
-          rpdkd = "gh repo deploy-key delete";
-          rpdkl = "gh repo deploy-key list";
-          rpe = "gh repo edit";
-          rpeat = "gh repo edit --add-topic";
-          rpeaf = "gh repo edit --allow-forking";
-          rpeau = "gh repo edit --allow-update-branch";
-          rpedb = "gh repo edit --default-branch";
-          rpedm = "gh repo edit --delete-branch-on-merge";
-          rpeds = "gh repo edit --description";
-          rpeam = "gh repo edit --enable-auto-merge";
-          rped = "gh repo edit --enable-discussions";
-          rpei = "gh repo edit --enable-issues";
-          rpemc = "gh repo edit --enable-merge-commit";
-          rpep = "gh repo edit --enable-projects";
-          rperm = "gh repo edit --enable-rebase-merge";
-          rpesm = "gh repo edit --enable-squash-merge";
-          rpew = "gh repo edit --enable-wiki";
-          rpeh = "gh repo edit --homepage";
-          rpert = "gh repo edit --remove-topic";
-          rpet = "gh repo edit --template";
-          rpev = "gh repo edit --visibility";
-          rpf = "gh repo fork";
-          rpfc = "gh repo fork --clone";
-          rpfr = "gh repo fork --remote";
-          rpl = "gh repo list";
-          rpla = "gh repo list --archived";
-          rplf = "gh repo list --fork";
-          rpln = "gh repo list --no-archived";
-          rpls = "gh repo list --source";
-          rpr = "gh repo rename";
-          rprc = "gh repo rename --confirm";
-          rps = "gh repo sync";
-          rpsf = "gh repo sync --force";
-          rpv = "gh repo view";
-          rpvw = "gh repo view --web";
+          h = "help";
+          st = "status";
+          ste = "status --exclude";
+          sto = "status --org";
+          w = "workflow";
+          wd = "workflow disable";
+          we = "workflow enable";
+          wl = "workflow list";
+          wla = "workflow list --all";
+          wlL = "workflow list --limit";
+          wr = "workflow run";
+          wrj = "workflow run --json";
+          wv = "workflow view";
+          wvw = "workflow view --web";
+          wvy = "workflow view --yaml";
+          g = "gist";
+          gcl = "gist clone";
+          gcr = "gist create";
+          gcrp = "gist create --public";
+          gcrw = "gist create --web";
+          gd = "gist delete";
+          ge = "gist edit";
+          gl = "gist list";
+          gll = "gist list --limit";
+          glp = "gist list --public";
+          gls = "gist list --secret";
+          gv = "gist view";
+          gvf = "gist view --files";
+          gvr = "gist view --raw";
+          gvw = "gist view --web";
+          i = "issue";
+          icl = "issue close";
+          icm = "issue comment";
+          icme = "issue comment --editor";
+          icml = "issue comment --edit-last";
+          icmw = "issue comment --web";
+          icr = "issue create";
+          icra = "issue create --assignee";
+          icrl = "issue create --label";
+          icrm = "issue create --milestone";
+          icrp = "issue create --project";
+          icrw = "issue create --web";
+          id = "issue delete";
+          idc = "issue delete --confirm";
+          ie = "issue edit";
+          il = "issue list";
+          ila = "issue list --assignee";
+          ilA = "issue list --author";
+          ilj = "issue list --json";
+          ill = "issue list --label";
+          ilL = "issue list --limit";
+          ilM = "issue list --mention";
+          ilm = "issue list --milestone";
+          ilS = "issue list --search";
+          ils = "issue list --state";
+          ilw = "issue list --web";
+          ip = "issue pin";
+          ir = "issue reopen";
+          is = "issue status";
+          isj = "issue status --json";
+          it = "issue transfer";
+          iu = "issue unpin";
+          iv = "issue view";
+          ivc = "issue view --comments";
+          ivw = "issue view --web";
+          p = "pr";
+          pco = "pr checkout";
+          pcod = "pr checkout --detach";
+          pcof = "pr checkout --force";
+          pcor = "pr checkout --recurse-submodules";
+          pcs = "pr checks";
+          pcsr = "pr checks --required";
+          pcsW = "pr checks --watch";
+          pcsw = "pr checks --web";
+          pcl = "pr close";
+          pcld = "pr close --delete-branch";
+          pcm = "pr comment";
+          pcme = "pr comment --editor";
+          pcml = "pr comment --edit-last";
+          pcmw = "pr comment --web";
+          pcr = "pr create";
+          pcra = "pr create --assignee";
+          pcrd = "pr create --draft";
+          pcrf = "pr create --fill";
+          pcrl = "pr create --label";
+          pcrm = "pr create --milestone";
+          pcrn = "pr create --no-maintainer-edit";
+          pcrp = "pr create --project";
+          pcrw = "pr create --web";
+          pd = "pr diff";
+          pdn = "pr diff --name-only";
+          pdp = "pr diff --patch";
+          pdw = "pr diff --web";
+          pe = "pr edit";
+          pl = "pr list";
+          pla = "pr list --assignee";
+          plA = "pr list --author";
+          plb = "pr list --base";
+          pld = "pr list --draft";
+          plh = "pr list --head";
+          plj = "pr list --json";
+          pll = "pr list --label";
+          plL = "pr list --limit";
+          plS = "pr list --search";
+          pls = "pr list --state";
+          plw = "pr list --web";
+          pm = "pr merge";
+          pma = "pr merge --admin";
+          pmau = "pr merge --auto";
+          pmd = "pr merge --delete-branch";
+          pmda = "pr merge --disable-auto";
+          pmm = "pr merge --merge";
+          pmr = "pr merge --rebase";
+          pms = "pr merge --squash";
+          prd = "pr ready";
+          prdu = "pr ready --undo";
+          pro = "pr reopen";
+          prv = "pr review";
+          prva = "pr review --approve";
+          prvc = "pr review --comment";
+          prvr = "pr review --request-changes";
+          ps = "pr status";
+          psc = "pr status --conflict-status";
+          psj = "pr status --json";
+          pv = "pr view";
+          pvc = "pr view --comments";
+          pvj = "pr view --json";
+          pvw = "pr view --web";
+          rl = "release";
+          rlc = "release create";
+          rlcd = "release create --draft";
+          rlcg = "release create --generate-notes";
+          rlcl = "release create --latest";
+          rlcp = "release create --prerelease";
+          rld = "release delete";
+          rldc = "release delete --cleanup-tag";
+          rldy = "release delete --yes";
+          rlda = "release delete-asset";
+          rlday = "release delete-asset --yes";
+          rldo = "release download";
+          rldoc = "release download --clobber";
+          rldos = "release download --skip-existing";
+          rle = "release edit";
+          rled = "release edit --draft";
+          rlel = "release edit --latest";
+          rlep = "release edit --prerelease";
+          rll = "release list";
+          rlle = "release list --exclude-drafts";
+          rlu = "release upload";
+          rluc = "release upload --clobber";
+          rlv = "release view";
+          rlvw = "release view --web";
+          rp = "repo";
+          rpa = "repo archive";
+          rpay = "repo archive --confirm";
+          rpcl = "repo clone";
+          rpc = "repo create";
+          rpca = "repo create --add-readme";
+          rpcc = "repo create --clone";
+          rpcdi = "repo create --disable-issues";
+          rpcdw = "repo create --disable-wiki";
+          rpcia = "repo create --include-all-branches";
+          rpci = "repo create --internal";
+          rpcpv = "repo create --private";
+          rpcpb = "repo create --public";
+          rpcps = "repo create --push";
+          rpd = "repo delete";
+          rpdc = "repo delete --confirm";
+          rpdk = "repo deploy-key";
+          rpdka = "repo deploy-key add";
+          rpdkaw = "repo deploy-key add --allow-write";
+          rpdkd = "repo deploy-key delete";
+          rpdkl = "repo deploy-key list";
+          rpe = "repo edit";
+          rpeat = "repo edit --add-topic";
+          rpeaf = "repo edit --allow-forking";
+          rpeau = "repo edit --allow-update-branch";
+          rpedb = "repo edit --default-branch";
+          rpedm = "repo edit --delete-branch-on-merge";
+          rpeds = "repo edit --description";
+          rpeam = "repo edit --enable-auto-merge";
+          rped = "repo edit --enable-discussions";
+          rpei = "repo edit --enable-issues";
+          rpemc = "repo edit --enable-merge-commit";
+          rpep = "repo edit --enable-projects";
+          rperm = "repo edit --enable-rebase-merge";
+          rpesm = "repo edit --enable-squash-merge";
+          rpew = "repo edit --enable-wiki";
+          rpeh = "repo edit --homepage";
+          rpert = "repo edit --remove-topic";
+          rpet = "repo edit --template";
+          rpev = "repo edit --visibility";
+          rpf = "repo fork";
+          rpfc = "repo fork --clone";
+          rpfr = "repo fork --remote";
+          rpl = "repo list";
+          rpla = "repo list --archived";
+          rplf = "repo list --fork";
+          rpln = "repo list --no-archived";
+          rpls = "repo list --source";
+          rpr = "repo rename";
+          rprc = "repo rename --confirm";
+          rps = "repo sync";
+          rpsf = "repo sync --force";
+          rpv = "repo view";
+          rpvw = "repo view --web";
         };
         editor = "";
       };
@@ -3188,7 +4081,13 @@
       };
       colors = { };
       defaultCommand = "fd";
-      defaultOptions = [ ];
+      defaultOptions = [
+        "--ansi"
+        "--style=full"
+        "--color=dark"
+        "--track"
+        "--cycle"
+      ];
       fileWidget = {
         command = "fd --type f";
       };
@@ -3204,20 +4103,20 @@
           enableExtensionUpdateCheck = true;
           enableMcpIntegration = true;
           enableUpdateCheck = true;
-          extensions = [];
-          keybindings = [];
-          userMcp = {};
-          userSettings = {};
+          extensions = [ ];
+          keybindings = [ ];
+          userMcp = { };
+          userSettings = { };
         };
       };
     };
     quickshell = {
-        enable = true;
-        systemd.enable = true;
+      enable = true;
+      systemd.enable = true;
     };
     wlr-which-key = {
       enable = true;
-      extraMenus = {};
+      extraMenus = { };
       settings = {
         font = "Iosevka SciFi Extended 16";
         background = "#251933";
@@ -3236,50 +4135,122 @@
         margin_top = 0;
         auto_kbd_layout = true;
         menu = [
-                {
-                  key = "a";
-                  desc = "Applications";
-                  submenu = [
-                    { key = "e"; desc = "Open Explorer"; cmd = "dolphin"; }
-                    { key = "b"; desc = "Open Browser"; cmd = "zen-beta"; }
-                    { key = "t"; desc = "Open Terminal"; cmd = "ghostty"; }
-                    { key = "a"; desc = "Open Authenticator"; cmd = "ente_auth"; }
-                    #{ key = "p"; desc = "Open Password Manager"; }
-                    #{ key = "m"; desc = "Open Mail"; }
-                    { key = "c"; desc = "Open Calculator"; cmd = "qalculate-qt"; }
-                    { key = "v"; desc = "Open VPN Client"; cmd = "protonvpn-app"; }
-                    { key = "o"; desc = "Open Office"; cmd = "libreoffice"; }
-                    { key = "p"; desc = "Open Task Manager"; cmd = "ghostty -e btop"; }
-                  ];
-                }
-                {
-                  key = "g";
-                  desc = "Gaming";
-                  submenu = [
-                    { key = "s"; desc = "Open Steam"; cmd = "steam"; }
-                    { key = "h"; desc = "Open Heroic"; cmd = "heroic"; }
-                    { key = "l"; desc = "Open Lutris"; cmd = "lutris"; }
-                    { key = "r"; desc = "Open Retroarch"; cmd = "retroarch"; }
-                    { key = "p"; desc = "Open Prism Launcher"; cmd = "prismlauncher"; }
-                  ];
-                }
-                {
-                  key = "p";
-                  desc = "Programming";
-                  submenu = [
-                    { key = "e"; desc = "Open Editor"; cmd = "ghostty -e nvim"; }
-                    { key = "v"; desc = "Open VM Manager"; cmd = "virt-manager"; }
-                    { key = "t"; desc = "Open Torrent Client"; cmd = "qbittorent"; }
-                  ];
-                }
-                {
-                  key = "w";
-                  desc = "Websites";
-                  submenu = [
-                    { key = "1"; desc = "Open FMHY"; cmd = "zen-beta --new-tab https:\/\/fmhy.net"; }
-                    { key = "2"; desc = "Open jnv/lists"; cmd = "zen-beta --new-tab https:\/\/github.com/jnv\/lists"; }
-                  ];
-                }
+          {
+            key = "a";
+            desc = "Applications";
+            submenu = [
+              {
+                key = "e";
+                desc = "Open Explorer";
+                cmd = "dolphin";
+              }
+              {
+                key = "b";
+                desc = "Open Browser";
+                cmd = "zen-beta";
+              }
+              {
+                key = "t";
+                desc = "Open Terminal";
+                cmd = "ghostty";
+              }
+              {
+                key = "a";
+                desc = "Open Authenticator";
+                cmd = "ente_auth";
+              }
+              #{ key = "p"; desc = "Open Password Manager"; }
+              #{ key = "m"; desc = "Open Mail"; }
+              {
+                key = "c";
+                desc = "Open Calculator";
+                cmd = "qalculate-qt";
+              }
+              {
+                key = "v";
+                desc = "Open VPN Client";
+                cmd = "protonvpn-app";
+              }
+              {
+                key = "o";
+                desc = "Open Office";
+                cmd = "libreoffice";
+              }
+              {
+                key = "p";
+                desc = "Open Task Manager";
+                cmd = "ghostty -e btop";
+              }
+            ];
+          }
+          {
+            key = "g";
+            desc = "Gaming";
+            submenu = [
+              {
+                key = "s";
+                desc = "Open Steam";
+                cmd = "steam";
+              }
+              {
+                key = "h";
+                desc = "Open Heroic";
+                cmd = "heroic";
+              }
+              {
+                key = "l";
+                desc = "Open Lutris";
+                cmd = "lutris";
+              }
+              {
+                key = "r";
+                desc = "Open Retroarch";
+                cmd = "retroarch";
+              }
+              {
+                key = "p";
+                desc = "Open Prism Launcher";
+                cmd = "prismlauncher";
+              }
+            ];
+          }
+          {
+            key = "p";
+            desc = "Programming";
+            submenu = [
+              {
+                key = "e";
+                desc = "Open Editor";
+                cmd = "ghostty -e nvim";
+              }
+              {
+                key = "v";
+                desc = "Open VM Manager";
+                cmd = "virt-manager";
+              }
+              {
+                key = "t";
+                desc = "Open Torrent Client";
+                cmd = "qbittorrent";
+              }
+            ];
+          }
+          {
+            key = "w";
+            desc = "Websites";
+            submenu = [
+              {
+                key = "1";
+                desc = "Open FMHY";
+                cmd = "zen-beta --new-tab https:\/\/fmhy.net";
+              }
+              {
+                key = "2";
+                desc = "Open jnv/lists";
+                cmd = "zen-beta --new-tab https:\/\/github.com/jnv\/lists";
+              }
+            ];
+          }
         ];
       };
     };
@@ -3387,42 +4358,98 @@
       ];
       theme = {
         mgr = {
-          cwd = { fg = "cyan"; };
-          border_style = {fg = "#F809C9";};
+          cwd = {
+            fg = "cyan";
+          };
+          border_style = {
+            fg = "#F809C9";
+          };
         };
         indicator = {
-          parent  = { fg = "#F809C9"; bg = "#20192B"; };
-          current = { fg = "#F809C9"; bg = "#631B87"; };
-          preview = { underline = true; };
-          padding = { open = "▐"; close = "◸"; };
+          parent = {
+            fg = "#F809C9";
+            bg = "#20192B";
+          };
+          current = {
+            fg = "#F809C9";
+            bg = "#631B87";
+          };
+          preview = {
+            underline = true;
+          };
+          padding = {
+            open = "▐";
+            close = "◸";
+          };
         };
         confirm = {
-          border = {fg = "#36F8EC";};
-          title = {bold = true; fg="#36F8EC";};
-          body = {fg="#F809C9";};
-          list = {fg="#FEF709";};
-          btn_yes = {fg="#72F1B8"; bg="#265B43";};
-          btn_no = {fg="#F6037D"; bg="#71053B";};
+          border = {
+            fg = "#36F8EC";
+          };
+          title = {
+            bold = true;
+            fg = "#36F8EC";
+          };
+          body = {
+            fg = "#F809C9";
+          };
+          list = {
+            fg = "#FEF709";
+          };
+          btn_yes = {
+            fg = "#72F1B8";
+            bg = "#265B43";
+          };
+          btn_no = {
+            fg = "#F6037D";
+            bg = "#71053B";
+          };
           btn_labels = [
             "⟦󰄬 [Y]es⟧"
             "⟦ [N]o⟧"
           ];
         };
         notify = {
-          title_info = {bold = true; fg="#F809C9";};
-          title_warn = {bold = true; fg="#F88414";};
-          title_error = {bold = true; fg="#F6037D";};
+          title_info = {
+            bold = true;
+            fg = "#F809C9";
+          };
+          title_warn = {
+            bold = true;
+            fg = "#F88414";
+          };
+          title_error = {
+            bold = true;
+            fg = "#F6037D";
+          };
         };
         pick = {
-          border = {fg = "#36F8EC";};
-          active = {fg="#F809C9"; bg="#631B87";};
-          inactive = {fg="#631B87"; bg="#20192B";};
+          border = {
+            fg = "#36F8EC";
+          };
+          active = {
+            fg = "#F809C9";
+            bg = "#631B87";
+          };
+          inactive = {
+            fg = "#631B87";
+            bg = "#20192B";
+          };
         };
         input = {
-          border = {fg = "#36F8EC";};
-          title = {fg="#F809C9";};
-          value = {fg="#36F8EC";};
-          selected = {fg="#72F1B8"; bg="#265B43";};
+          border = {
+            fg = "#36F8EC";
+          };
+          title = {
+            fg = "#F809C9";
+          };
+          value = {
+            fg = "#36F8EC";
+          };
+          selected = {
+            fg = "#72F1B8";
+            bg = "#265B43";
+          };
         };
       };
       plugins = {
@@ -3455,7 +4482,11 @@
           settings = {
             profiles = {
               default = {
-                args = [ "-r" "-s" "-S"];
+                args = [
+                  "-r"
+                  "-s"
+                  "-S"
+                ];
               };
             };
           };
@@ -3474,11 +4505,23 @@
           package = pkgs.yaziPlugins.yatline;
           setup = true;
           settings = {
-            section_separator = { open = ""; close = ""; };
-            part_separator = { open = "╱"; close = "╱"; };
-            inverse_separator = { open = ""; close = ""; };
+            section_separator = {
+              open = "";
+              close = "";
+            };
+            part_separator = {
+              open = "╱";
+              close = "╱";
+            };
+            inverse_separator = {
+              open = "";
+              close = "";
+            };
 
-            padding = { inner = 1; outer = 1; };
+            padding = {
+              inner = 1;
+              outer = 1;
+            };
 
             style_a = {
               bg = "#20192B";
@@ -3489,8 +4532,14 @@
                 un_set = "#FEF709";
               };
             };
-            style_b = { bg = "#36F8EC"; fg = "#20192B"; };
-            style_c = { bg = "#20192B"; fg = "#36F8EC"; };
+            style_b = {
+              bg = "#36F8EC";
+              fg = "#20192B";
+            };
+            style_c = {
+              bg = "#20192B";
+              fg = "#36F8EC";
+            };
 
             permissions_t_fg = "#72F1B8";
             permissions_r_fg = "#FEF709";
@@ -3500,66 +4549,130 @@
 
             tab_width = 20;
 
-            selected = { icon = "󰻭"; fg = "#631B87"; };
-            copied = { icon = ""; fg = "#72F1B8"; };
-            cut = { icon = ""; fg = "#f6037D"; };
+            selected = {
+              icon = "󰻭";
+              fg = "#631B87";
+            };
+            copied = {
+              icon = "";
+              fg = "#72F1B8";
+            };
+            cut = {
+              icon = "";
+              fg = "#f6037D";
+            };
 
-            files = { icon = ""; fg = "#36F8EC"; };
-            filtereds = { icon = ""; fg = "#f809C9"; };
+            files = {
+              icon = "";
+              fg = "#36F8EC";
+            };
+            filtereds = {
+              icon = "";
+              fg = "#f809C9";
+            };
 
-            total = { icon = "󰮍"; fg = "#FEF709"; };
-            success = { icon = ""; fg = "#72F1B8"; };
-            failed = { icon = ""; fg = "#F6037D"; };
+            total = {
+              icon = "󰮍";
+              fg = "#FEF709";
+            };
+            success = {
+              icon = "";
+              fg = "#72F1B8";
+            };
+            failed = {
+              icon = "";
+              fg = "#F6037D";
+            };
 
             show_background = false;
 
             display_header_line = true;
             display_status_line = true;
 
-            component_positions = [ "header" "tab" "status" ];
+            component_positions = [
+              "header"
+              "tab"
+              "status"
+            ];
 
             header_line = {
               left = {
                 section_a = [
-                  { type = "line"; name = "tabs"; }
+                  {
+                    type = "line";
+                    name = "tabs";
+                  }
                 ];
-                section_b = [];
-                section_c = [];
+                section_b = [ ];
+                section_c = [ ];
               };
               right = {
                 section_a = [
-                  { type = "string"; name = "date"; params = [ "%d %B %Y" ]; }
+                  {
+                    type = "string";
+                    name = "date";
+                    params = [ "%d %B %Y" ];
+                  }
                 ];
                 section_b = [
-                  { type = "string"; name = "date"; params = [ "%H:%M" ]; }
+                  {
+                    type = "string";
+                    name = "date";
+                    params = [ "%H:%M" ];
+                  }
                 ];
-                section_c = [];
+                section_c = [ ];
               };
             };
 
             status_line = {
               left = {
                 section_a = [
-                  { type = "string"; name = "tab_mode"; }
+                  {
+                    type = "string";
+                    name = "tab_mode";
+                  }
                 ];
                 section_b = [
-                  { type = "string"; name = "hovered_size"; }
+                  {
+                    type = "string";
+                    name = "hovered_size";
+                  }
                 ];
                 section_c = [
-                  { type = "string"; name = "hovered_path"; }
-                  { type = "coloreds"; name = "count"; }
+                  {
+                    type = "string";
+                    name = "hovered_path";
+                  }
+                  {
+                    type = "coloreds";
+                    name = "count";
+                  }
                 ];
               };
               right = {
                 section_a = [
-                  { type = "string"; name = "cursor_position"; }
+                  {
+                    type = "string";
+                    name = "cursor_position";
+                  }
                 ];
                 section_b = [
-                  { type = "string"; name = "cursor_percentage"; }
+                  {
+                    type = "string";
+                    name = "cursor_percentage";
+                  }
                 ];
                 section_c = [
-                  { type = "string"; name = "hovered_file_extension"; params = [ true ]; }
-                  { type = "coloreds"; name = "permissions"; }
+                  {
+                    type = "string";
+                    name = "hovered_file_extension";
+                    params = [ true ];
+                  }
+                  {
+                    type = "coloreds";
+                    name = "permissions";
+                  }
                 ];
               };
             };
@@ -3613,16 +4726,34 @@
         };
       };
       keymap = {
-        manager.prepend_keymap = [
-          { on = "C-y"; run = ["plugin wl-clipboard copy"];}
-          { on = "C-p"; run = ["plugin wl-clipboard paste"];}
-          { on = "+"; run = "plugin zoom 1"; desc = "Zoom in hovered file";}
-          { on = "-"; run = "plugin zoom -1"; desc = "Zoom out hovered file";}
+        mgr.prepend_keymap = [
+          {
+            on = "C-y";
+            run = [ "plugin wl-clipboard copy" ];
+          }
+          {
+            on = "C-p";
+            run = [ "plugin wl-clipboard paste" ];
+          }
+          {
+            on = "+";
+            run = "plugin zoom 1";
+            desc = "Zoom in hovered file";
+          }
+          {
+            on = "-";
+            run = "plugin zoom -1";
+            desc = "Zoom out hovered file";
+          }
         ];
       };
       settings = {
         mgr = {
-          ratio = [1 2 5];
+          ratio = [
+            1
+            2
+            5
+          ];
           sort_by = "natural";
           sort_sensitive = false;
           sort_dir_first = true;
@@ -3637,13 +4768,24 @@
         };
         opener = {
           play = [
-            { run = "mpv %s"; orphan = true; for = "unix"; }
+            {
+              run = "vlc %s";
+              orphan = true;
+              for = "unix";
+            }
           ];
           edit = [
-            { run = "$EDITOR %s"; block = true; for = "unix"; }
+            {
+              run = "$EDITOR %s";
+              block = true;
+              for = "unix";
+            }
           ];
           open = [
-            { run = "xdg-open %s1"; desc = "Open"; }
+            {
+              run = "xdg-open %s1";
+              desc = "Open";
+            }
           ];
         };
         input = {
@@ -3651,36 +4793,99 @@
         };
         plugin = {
           prepend_fetchers = [
-              { group = "git"; url = "{*,*/}"; run = "git"; }
-              { group = "mime"; url = "local://"; run = "mime-ext.local"; prio = "high";}
-              { group = "mime"; url = "remote://"; run = "mime-ext.remote"; prio = "high";}
+            {
+              group = "git";
+              url = "{*,*/}";
+              run = "git";
+            }
+            {
+              group = "mime";
+              url = "local://";
+              run = "mime-ext.local";
+              prio = "high";
+            }
+            {
+              group = "mime";
+              url = "remote://";
+              run = "mime-ext.remote";
+              prio = "high";
+            }
           ];
           prepend_previewers = [
-              { url = "*.md"; run = "piper -- CLICOLOR_FORCE=1 glow -w=$w -s=dark \"$1\"";}
-              { url = "*/"; run = "piper -- eza -TL=3 --color=always --group-directories-first --icons --no-quotes \"$1\"";}
-              { mime = "image/{svg+xml,heic,jxl}"; run = "magick";}
-              { mime = "image/*"; run = "allmytoes";}
-              { mime = "{audio,video}/*"; run = "mediainfo";}
-              { mime = "application/{subrip,postscript,illustrator,dvb.ait,vnd.adobe.illustrator,eps}"; run = "mediainfo";}
-              { url = "*.{ai,eps,ait}"; run = "mediainfo"; }
-              { url = "*.{csv,tsv,json,parquet,txt,xlsx,db,duckdb}"; run = "duckdb"; }
-              { mime = "{.docx,application/{openxmlformats-officedocument,oasis.opendocument}.*,ms-*,msword}"; run = "office";}
+            {
+              url = "*.md";
+              run = "piper -- CLICOLOR_FORCE=1 glow -w=$w -s=dark \"$1\"";
+            }
+            {
+              url = "*/";
+              run = "piper -- eza -TL=3 --color=always --group-directories-first --icons --no-quotes \"$1\"";
+            }
+            {
+              mime = "image/{svg+xml,heic,jxl}";
+              run = "magick";
+            }
+            {
+              mime = "image/*";
+              run = "allmytoes";
+            }
+            {
+              mime = "{audio,video}/*";
+              run = "mediainfo";
+            }
+            {
+              mime = "application/{subrip,postscript,illustrator,dvb.ait,vnd.adobe.illustrator,eps}";
+              run = "mediainfo";
+            }
+            {
+              url = "*.{ai,eps,ait}";
+              run = "mediainfo";
+            }
+            {
+              url = "*.{csv,tsv,json,parquet,txt,xlsx,db,duckdb}";
+              run = "duckdb";
+            }
+            {
+              mime = "{.docx,application/{openxmlformats-officedocument,oasis.opendocument}.*,ms-*,msword}";
+              run = "office";
+            }
           ];
           prepend_preloaders = [
-              { mime = "image/{svg+xml,heic,hxl}"; run = "magick";}
-              { mime = "image/*"; run = "allmytoes";}
-              { mime = "{audio,video}/*"; run = "mediainfo";}
-              { mime = "application/{subrip,postscript,illustrator,dvb.ait,vnd.adobe.illustrator,eps}"; run = "mediainfo";}
-              { url = "*.{ai,eps,ait}"; run = "mediainfo"; }
-              { url = "*.{csv,tsv,json,parquet,txt,xlsx}"; run = "duckdb"; multi = false; }
-              { mime = "{.docx,application/{openxmlformats-officedocument,oasis.opendocument}.*,ms-*,msword}"; run = "office";}
+            {
+              mime = "image/{svg+xml,heic,hxl}";
+              run = "magick";
+            }
+            {
+              mime = "image/*";
+              run = "allmytoes";
+            }
+            {
+              mime = "{audio,video}/*";
+              run = "mediainfo";
+            }
+            {
+              mime = "application/{subrip,postscript,illustrator,dvb.ait,vnd.adobe.illustrator,eps}";
+              run = "mediainfo";
+            }
+            {
+              url = "*.{ai,eps,ait}";
+              run = "mediainfo";
+            }
+            {
+              url = "*.{csv,tsv,json,parquet,txt,xlsx}";
+              run = "duckdb";
+              multi = false;
+            }
+            {
+              mime = "{.docx,application/{openxmlformats-officedocument,oasis.opendocument}.*,ms-*,msword}";
+              run = "office";
+            }
           ];
         };
       };
     };
     yt-dlp = {
       enable = true;
-      settings = {};
+      settings = { };
     };
     starship = {
       enable = true;
@@ -3689,7 +4894,7 @@
       enableZshIntegration = true;
       enableInteractive = true;
       enableTransience = true;
-      presets = [];
+      presets = [ ];
       settings = {
         format = lib.concatStrings [
           "[┌╼](fg:#F809C9)[](fg:#20192B)[$os $hostname ](fg:#F809C9 bg:#20192B)[](fg:prev_bg)[╌╌](fg:#F809C9)[$username](bg:#F809C9 fg:#631B87)[](fg:prev_bg bg:prev_fg)[ $directory](fg:#F809C9 bg:#631B87)[▓▒░](fg:prev_bg) $jobs $shlvl $sudo $fill [░▒▓](fg:#F809C9)[ $time](bg:#F809C9 fg:#631B87)[╾┐](fg:#F809C9)"
@@ -3806,7 +5011,7 @@
           format = "([ +$added]($added_style))([ -$deleted ]($deleted_style))[](fg:#36F8EC)";
           disabled = false;
           added_style = "fg:#0B6623 bg:#36F8EC";
-          deleted_style = "fg:#D60036 bg:#36F8EC"; 
+          deleted_style = "fg:#D60036 bg:#36F8EC";
         };
         golang = {
           format = "[◿](fg:#FEF709)[ $symbol($version )]($style)[◸](fg:#FEF709)";
@@ -3919,7 +5124,7 @@
         };
         time = {
           format = "[$time]($style)";
-          utc_time_offset = "Asia/Kolkata";
+          utc_time_offset = "5.5";
           disabled = false;
           style = "fg:#631B87 bg:#F809C9";
         };
@@ -3955,26 +5160,26 @@
     zsh = {
       enable = true;
       plugins = [
-          {
-            name = "alias-tips";
-            file = "alias-tips.plugin.zsh";
-            src = pkgs.fetchFromGitHub {
-              owner = "djui";
-              repo = "alias-tips";
-              rev = "master";
-              sha256 = "sha256-ZFWrwcwwwSYP5d8k7Lr/hL3WKAZmgn51Q9hYL3bq9vE=";
-            };
-          }
-          {
-            name = "zsh-auto-notify";
-            file = "auto-notify.plugin.zsh";
-            src = pkgs.fetchFromGitHub {
-              owner = "MichaelAquilina";
-              repo = "zsh-auto-notify";
-              rev = "master";
-              sha256 = "sha256-s3TBAsXOpmiXMAQkbaS5de0t0hNC1EzUUb0ZG+p9keE=";
-            };
-          }
+        {
+          name = "alias-tips";
+          file = "alias-tips.plugin.zsh";
+          src = pkgs.fetchFromGitHub {
+            owner = "djui";
+            repo = "alias-tips";
+            rev = "master";
+            sha256 = "sha256-ZFWrwcwwwSYP5d8k7Lr/hL3WKAZmgn51Q9hYL3bq9vE=";
+          };
+        }
+        {
+          name = "zsh-auto-notify";
+          file = "auto-notify.plugin.zsh";
+          src = pkgs.fetchFromGitHub {
+            owner = "MichaelAquilina";
+            repo = "zsh-auto-notify";
+            rev = "master";
+            sha256 = "sha256-s3TBAsXOpmiXMAQkbaS5de0t0hNC1EzUUb0ZG+p9keE=";
+          };
+        }
       ];
       autocd = true;
       autosuggestion = {
@@ -3999,11 +5204,17 @@
       };
       historySubstringSearch = {
         enable = true;
-        searchUpKey = [ "^[[A" "$terminfo[kcuu1]" ];
-        searchDownKey = [ "^[[B" "$terminfo[kcud1]" ];
+        searchUpKey = [
+          "^[[A"
+          "$terminfo[kcuu1]"
+        ];
+        searchDownKey = [
+          "^[[B"
+          "$terminfo[kcud1]"
+        ];
       };
     };
-    go = {};
+    go = { };
     ghostty = {
       enable = true;
       enableBashIntegration = true;
@@ -4066,7 +5277,15 @@
         cursor-opacity = "0.8";
         cursor-style-blink = true;
         font-size = "13.5";
-        font-feature = "+ccmp + locl +mark +mkmk +calt +liga +dlig";
+        font-feature = [
+          "+ccmp"
+          "+locl"
+          "+mark"
+          "+mkmk"
+          "+calt"
+          "+liga"
+          "+dlig"
+        ];
         font-family = "Iosevka SciFi Extended";
         font-style = "Regular";
         font-style-bold = "Semibold";
@@ -4102,7 +5321,6 @@
         "globstar"
         "autocd"
         "extglob"
-        "failglob"
         "promptvars"
         "histappend"
       ];
@@ -4133,7 +5351,15 @@
         };
       };
     };
-    bat.enable = true;
+    bat = {
+      enable = true;
+      extraPackages = with pkgs.bat-extras; [
+        batgrep
+        batman
+        batpipe
+        prettybat
+      ];
+    };
     bluetuith.enable = true;
     clock-rs = {
       enable = true;
@@ -4321,7 +5547,6 @@
         };
       };
     };
-    nix-index.enable = true;
     devenv = {
       enable = true;
       enableBashIntegration = true;
@@ -4349,12 +5574,13 @@
         "--git"
         "--git-repos"
       ];
-      theme = {};
+      theme = { };
     };
     fastfetch = {
       enable = true;
       settings = {
-        "$schema" = "https://raw.githubusercontent.com/fastfetch-cli/fastfetch/refs/heads/dev/doc/json_schema.json";
+        "$schema" =
+          "https://raw.githubusercontent.com/fastfetch-cli/fastfetch/refs/heads/dev/doc/json_schema.json";
         "general" = {
           "thread" = true;
           "dsForceDrm" = false;
@@ -4375,7 +5601,7 @@
               "left" = "";
               "right" = "";
             };
-            "color" = {};
+            "color" = { };
             "width" = 10;
           };
           "percent" = {
@@ -4384,7 +5610,7 @@
           "duration" = {
             "abbreviation" = true;
           };
-          "freq" = {};
+          "freq" = { };
           "constants" = [
             "◿◸"
             "◹◺"
@@ -4408,7 +5634,8 @@
         };
         "logo" = {
           "type" = "kitty";
-          "source" = "~/Projects/github/sametaor_CLIconfig/linux/NixOS/home/sametaor/.config/fastfetch/Logo.png";
+          "source" =
+            "~/Projects/github/sametaor_CLIconfig/linux/NixOS/home/sametaor/.config/fastfetch/Logo.png";
           "width" = 40;
           "padding" = {
             "right" = 3;
@@ -4421,23 +5648,28 @@
           }
           {
             "type" = "custom";
-            "format" = " {$8}{$1}{$7}{$10}{$1}▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔{$5}{$7} {$8}▕{$7}";
+            "format" =
+              " {$8}{$1}{$7}{$10}{$1}▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔{$5}{$7} {$8}▕{$7}";
           }
           {
             "type" = "custom";
-            "format" = "{$8}{$1}{$7}{$10}{$1}{$7}  [38;2;102;187;255m█▀▀▀▀ ▀▀▀▀█ █▀▀▀▀ ▀▀█▀▀ █▀▀▀▀ █▀▀▀█ ▀▀█▀▀ █▀▀▀▀ █ ▀ █{$7}  {$10}▕{$7} {$8}▕{$7}";
+            "format" =
+              "{$8}{$1}{$7}{$10}{$1}{$7}  [38;2;102;187;255m█▀▀▀▀ ▀▀▀▀█ █▀▀▀▀ ▀▀█▀▀ █▀▀▀▀ █▀▀▀█ ▀▀█▀▀ █▀▀▀▀ █ ▀ █{$7}  {$10}▕{$7} {$8}▕{$7}";
           }
           {
             "type" = "custom";
-            "format" = "{$8}{$3}{$7} {$10}{$3}{$7}   [38;2;145;125;221m█▀▀▀▀ █▀▀▀█ ▀▀▀▀█ ▀ █ ▀ █▀▀▀▀ █▀▀▀▀ ▀ █ ▀ █ ▀ ▀ █▀▀▀█{$7}  {$10}▕{$7} {$8}▕{$7}";
+            "format" =
+              "{$8}{$3}{$7} {$10}{$3}{$7}   [38;2;145;125;221m█▀▀▀▀ █▀▀▀█ ▀▀▀▀█ ▀ █ ▀ █▀▀▀▀ █▀▀▀▀ ▀ █ ▀ █ ▀ ▀ █▀▀▀█{$7}  {$10}▕{$7} {$8}▕{$7}";
           }
           {
             "type" = "custom";
-            "format" = "{$8}▏{$7} {$10}▏{$7}   [38;2;188;63;188m▀ ▀ ▀ ▀▀▀▀▀ ▀▀▀▀▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀▀▀▀▀ ▀ ▀ ▀ ▀▀▀▀▀ ▀ ▀ ▀{$7}  {$10}▕{$7} {$8}▕{$7}";
+            "format" =
+              "{$8}▏{$7} {$10}▏{$7}   [38;2;188;63;188m▀ ▀ ▀ ▀▀▀▀▀ ▀▀▀▀▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀▀▀▀▀ ▀ ▀ ▀ ▀▀▀▀▀ ▀ ▀ ▀{$7}  {$10}▕{$7} {$8}▕{$7}";
           }
           {
             "type" = "custom";
-            "format" = "{$8}▏{$7} {$10}▏{$7}   ─────────────────────────────────────────────────────  {$10}▕{$7} {$8}▕{$7}";
+            "format" =
+              "{$8}▏{$7} {$10}▏{$7}   ─────────────────────────────────────────────────────  {$10}▕{$7} {$8}▕{$7}";
           }
           {
             "type" = "title";
@@ -4445,7 +5677,8 @@
           }
           {
             "type" = "custom";
-            "format" = "{$8}{$7}[38;2;151;128;220m{$7}{$10}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{$7}[38;2;151;128;220m{$7}{$8}{$7}";
+            "format" =
+              "{$8}{$7}[38;2;151;128;220m{$7}{$10}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{$7}[38;2;151;128;220m{$7}{$8}{$7}";
           }
           {
             "type" = "host";
@@ -4468,49 +5701,58 @@
           {
             "type" = "shell";
             "key" = "[38;2;247;7;203mShell ";
-            "keyIcon" = "[38;2;254;247;9m[38;2;54;248;236m◹[0m [38;2;247;7;203m◹[38;0m  [38;2;247;7;203m[38;0m";
+            "keyIcon" =
+              "[38;2;254;247;9m[38;2;54;248;236m◹[0m [38;2;247;7;203m◹[38;0m  [38;2;247;7;203m[38;0m";
             "format" = "{6} - TTY {8}[105G{$10}▕{$7} {$8}▕{$7}";
           }
           {
             "type" = "packages";
             "combined" = true;
             "key" = "[38;2;247;7;203mPkgs  ";
-            "keyIcon" = "[38;2;254;247;9m█ [38;2;54;248;236m▏[0m [38;2;247;7;203m▏[38;0m [38;2;247;7;203m[38;0m";
+            "keyIcon" =
+              "[38;2;254;247;9m█ [38;2;54;248;236m▏[0m [38;2;247;7;203m▏[38;0m [38;2;247;7;203m[38;0m";
             "format" = "{53}[105G{$10}{$6}{$7} {$8}▕{$7}";
           }
           {
             "type" = "uptime";
             "key" = "[38;2;247;7;203mUptime";
-            "keyIcon" = "[38;2;254;247;9m▐ [38;2;54;248;236m▏[0m [38;2;247;7;203m▏[38;0m [38;2;247;7;203m󱦟[38;0m";
+            "keyIcon" =
+              "[38;2;254;247;9m▐ [38;2;54;248;236m▏[0m [38;2;247;7;203m▏[38;0m [38;2;247;7;203m󱦟[38;0m";
             "format" = "{1}d {2} ={3} ={4}[104G{$10}{$1}{$7} {$8}▕{$7}";
           }
           {
             "type" = "custom";
-            "format" = "{$9}▐{$7} {$8}▏{$7} {$10}{$4}▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁{$1}{$7}{$9}◢{$7} {$8}▕{$7}";
+            "format" =
+              "{$9}▐{$7} {$8}▏{$7} {$10}{$4}▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁{$1}{$7}{$9}◢{$7} {$8}▕{$7}";
           }
           {
             "type" = "custom";
-            "format" = "{$9}▐{$7} {$8}▏{$7} {$11}▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁{$7}   {$8}▕{$7}";
+            "format" =
+              "{$9}▐{$7} {$8}▏{$7} {$11}▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁{$7}   {$8}▕{$7}";
           }
           {
             "type" = "custom";
-            "format" = "{$9}▐{$7} {$8}▏{$7}{$11}▕{$7}  {$8}󰇅 Hardware{$7}                                           {$11}{$2}{$7}{$9}◥{$7} {$8}▕{$7}";
+            "format" =
+              "{$9}▐{$7} {$8}▏{$7}{$11}▕{$7}  {$8}󰇅 Hardware{$7}                                           {$11}{$2}{$7}{$9}◥{$7} {$8}▕{$7}";
           }
           {
             "type" = "custom";
-            "format" = "{$9}▐{$7} {$8}{$7}[38;2;116;126;241m[38;0m{$11}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┅{$2}{$7} {$8}▕{$7}";
+            "format" =
+              "{$9}▐{$7} {$8}{$7}[38;2;116;126;241m[38;0m{$11}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┅{$2}{$7} {$8}▕{$7}";
           }
           {
             "type" = "cpu";
             "temp" = true;
             "key" = "[38;2;177;3;246mCPU   ";
-            "keyIcon" = "[38;2;254;247;9m█ [38;2;54;248;236m▏[0m[38;2;177;3;246m▕[38;0m  [38;2;177;3;246m[38;0m";
+            "keyIcon" =
+              "[38;2;254;247;9m█ [38;2;54;248;236m▏[0m[38;2;177;3;246m▕[38;0m  [38;2;177;3;246m[38;0m";
             "format" = "{1}[105G{$11}{$5}{$7} {$8}▕{$7}";
           }
           {
             "type" = "memory";
             "key" = "[38;2;177;3;246mMem   ";
-            "keyIcon" = "[38;2;254;247;9m[38;2;54;248;236m◿[0m [38;2;177;3;246m◿[38;0m  [38;2;177;3;246m[38;0m";
+            "keyIcon" =
+              "[38;2;254;247;9m[38;2;54;248;236m◿[0m [38;2;177;3;246m◿[38;0m  [38;2;177;3;246m[38;0m";
             "format" = "{1}/{2} {4}[105G{$11}▕{$7} {$8}▕{$7}";
           }
           {
@@ -4543,19 +5785,23 @@
           }
           {
             "type" = "custom";
-            "format" = "{$8}▏{$7} {$9}◣{$7}{$11}{$2}▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁{$6}{$7} {$8}▕{$7}";
+            "format" =
+              "{$8}▏{$7} {$9}◣{$7}{$11}{$2}▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁{$6}{$7} {$8}▕{$7}";
           }
           {
             "type" = "custom";
-            "format" = "{$8}▏{$7}   {$12}▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁{$7} {$8}▕{$7}";
+            "format" =
+              "{$8}▏{$7}   {$12}▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁{$7} {$8}▕{$7}";
           }
           {
             "type" = "custom";
-            "format" = "{$8}▏{$7} {$9}◤{$7}{$12}◿◸{$7} {$8} Software{$7}                                             {$12}▕{$7} {$8}▕{$7}";
+            "format" =
+              "{$8}▏{$7} {$9}◤{$7}{$12}◿◸{$7} {$8} Software{$7}                                             {$12}▕{$7} {$8}▕{$7}";
           }
           {
             "type" = "custom";
-            "format" = "{$8}▏{$7} {$12}{$1}┅━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{$7}[38;2;151;190;128m[38;0m{$8}{$7}";
+            "format" =
+              "{$8}▏{$7} {$12}{$1}┅━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{$7}[38;2;151;190;128m[38;0m{$8}{$7}";
           }
           {
             "type" = "wm";
@@ -4596,19 +5842,23 @@
           }
           {
             "type" = "custom";
-            "format" = "{$8}▏{$7} {$9}◣{$7}{$12}{$2}▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁{$1}{$7} {$8}{$3}{$7}";
+            "format" =
+              "{$8}▏{$7} {$9}◣{$7}{$12}{$2}▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁{$1}{$7} {$8}{$3}{$7}";
           }
           {
             "type" = "custom";
-            "format" = "{$8}▏{$7}   {$13}▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁{$7} {$8}▕{$7}";
+            "format" =
+              "{$8}▏{$7}   {$13}▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁{$7} {$8}▕{$7}";
           }
           {
             "type" = "custom";
-            "format" = "{$8}▏{$7} {$9}◤{$7}{$13}{$1}{$7} {$8} Misc{$7}                                               {$13}▕{$7} {$8}▕{$7}";
+            "format" =
+              "{$8}▏{$7} {$9}◤{$7}{$13}{$1}{$7} {$8} Misc{$7}                                               {$13}▕{$7} {$8}▕{$7}";
           }
           {
             "type" = "custom";
-            "format" = "{$8}▏{$7} {$13}{$1}┅━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{$7}[38;2;84;245;210m[38;0m{$8}{$7}";
+            "format" =
+              "{$8}▏{$7} {$13}{$1}┅━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━{$7}[38;2;84;245;210m[38;0m{$8}{$7}";
           }
           {
             "type" = "datetime";
@@ -4634,11 +5884,13 @@
             "type" = "custom";
             "key" = "[38;2;114;241;184mColors";
             "keyIcon" = "[38;2;54;248;236m▏[0m [38;2;114;241;184m▏[38;0m   [38;2;114;241;184m[38;0m";
-            "format" = "{#90}  {#31}  {#32}  {#33}  {#34}  {#35}  {#36}  {#37}  {#38}  {#39}[102G{$13}{$1}{$7}{$8}{$1}{$7}";
+            "format" =
+              "{#90}  {#31}  {#32}  {#33}  {#34}  {#35}  {#36}  {#37}  {#38}  {#39}[102G{$13}{$1}{$7}{$8}{$1}{$7}";
           }
           {
             "type" = "custom";
-            "format" = "{$8}▏{$7} {$13}{$4}▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁{$1}{$7}{$8}{$1}{$7}";
+            "format" =
+              "{$8}▏{$7} {$13}{$4}▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁{$1}{$7}{$8}{$1}{$7}";
           }
           {
             "type" = "custom";
@@ -4649,13 +5901,7 @@
     };
     fd = {
       enable = true;
-      extraOptions = [
-        "--ansi"
-        "--style=full"
-        "--color=dark"
-        "--track"
-        "--cycle"
-      ];
+      extraOptions = [ ];
       hidden = true;
     };
     fish = {
@@ -4691,49 +5937,16 @@
       ];
       preferAbbrs = true;
     };
-    mpv = {
-      enable = true;
-      scripts = with pkgs.mpvScripts; [
-        uosc
-        thumbfast
-        sponsorblock
-        webtorrent-mpv-hook
-        mpris
-        eisa01.simplebookmark
-        mpv-gallery-view
-        twitch-chat
-        mpv-discord
-        mpv-playlistmanager
-        chapterskip
-        skipsilence
-        reload
-        autosub
-        autosubsync-mpv
-        manga-reader
-        youtube-chat
-      ];
-      config = {
-        profile = "high-quality";
-        ytdl-format = "bestvideo+bestaudio";
-        cache-default = 4000000;
-      };
-    };
-    mpvpaper = {
-      enable = true;
-      pauseList = ''
-        zen-beta
-      '';
-    };
     navi = {
       enable = true;
       enableBashIntegration = true;
       enableFishIntegration = true;
       enableZshIntegration = true;
       settings = {
-      	cheats = {
-	        paths = [];
+        cheats = {
+          paths = [ ];
         };
-        style = {};
+        style = { };
         shell = {
           command = "zsh";
           finder_command = "zsh";
@@ -4750,7 +5963,7 @@
         dates = "weekly";
         extraArgs = "--delete-older-than 7d";
       };
-      flake = "${config.home.homeDirectory}/.config/nixos/flake.nix";
+      flake = "${config.home.homeDirectory}/.config/nixos";
     };
     nix-search-tv = {
       enable = true;
@@ -4770,12 +5983,8 @@
       enableFishIntegration = true;
       enableZshIntegration = true;
     };
-    obs-studio = {};
-    password-store = {};
-    pidgin = {
-      enable = true;
-      plugins = [];
-    };
+    obs-studio = { };
+    password-store = { };
     prismnix = {
       enable = true;
       package = pkgs.prismlauncher;
@@ -4831,7 +6040,7 @@
               prismnix.beautify-refabricated
               prismnix.bellsandwhistles
               prismnix.betterend
-              (prismnix.mkModrinthPkg{
+              (prismnix.mkModrinthPkg {
                 name = "better-f3";
                 id = "8shC1gFX";
                 type = "mod";
@@ -5053,36 +6262,37 @@
           backlink = {
             enable = true;
           };
-          bases = {};
-          bookmarks = {};
-          canvas = {};
-          command-palette = {};
-          daily-notes = {};
-          file-explorer = {};
-          file-recovery = {};
-          graph = {};
-          note-composer = {};
-          outgoing-link = {};
-          outline = {};
-          page-preview = {};
-          properties = {};
-          switcher = {};
-          global-search = {};
-          tag-pane = {};
-          templates = {};
-          word-count = {};
+          bases = { };
+          bookmarks = { };
+          canvas = { };
+          command-palette = { };
+          daily-notes = { };
+          file-explorer = { };
+          file-recovery = { };
+          graph = { };
+          note-composer = { };
+          outgoing-link = { };
+          outline = { };
+          page-preview = { };
+          properties = { };
+          switcher = { };
+          global-search = { };
+          tag-pane = { };
+          templates = { };
+          word-count = { };
         };
-        themes  = {};
+        themes = { };
       };
-      vaults = {};
+      vaults = { };
     };
     qalculate = {
       enable = true;
-      settings = {};
+      package = pkgs.qalculate-qt;
+      settings = { };
     };
     rclone = {
       enable = true;
-      remotes = {};
+      remotes = { };
     };
     retroarch = {
       enable = true;
@@ -5256,7 +6466,7 @@
     };
     ripgrep = {
       enable = true;
-      arguments = [];
+      arguments = [ ];
     };
     ripgrep-all = {
       enable = true;
@@ -5264,26 +6474,26 @@
   };
   services = {
     kdeconnect = {
-        enable = true;
-        indicator = true;
+      enable = true;
+      indicator = true;
     };
     ludusavi = {
-        enable = true;
-        backupNotification = true;
-        frequency = "daily";
+      enable = true;
+      backupNotification = true;
+      frequency = "daily";
     };
     fluidsynth = {
-        enable = true;
-        soundFont = "${pkgs.soundfont-fluid}/share/soundfonts/FluidR3_GM2-2.sf2";
-        soundService = "pipewire-pulse";
+      enable = true;
+      soundFont = "${pkgs.soundfont-fluid}/share/soundfonts/FluidR3_GM2-2.sf2";
+      soundService = "pipewire-pulse";
     };
     gpg-agent = {
-        enable = true;
-        enableBashIntegration = true;
-        enableExtraSocket = true;
-        enableFishIntegration = true;
-        enableSshSupport = true;
-        enableZshIntegration = true;
+      enable = true;
+      enableBashIntegration = true;
+      enableExtraSocket = true;
+      enableFishIntegration = true;
+      enableSshSupport = true;
+      enableZshIntegration = true;
     };
     hyprpolkitagent.enable = true;
     udiskie = {
@@ -5296,7 +6506,7 @@
     };
     cliphist = {
       enable = true;
-      systemdTargets = [ "config.wayland.systemd.target" ];
+      systemdTargets = [ config.wayland.systemd.target ];
       extraOptions = [
         "-max-dedupe-search"
         "10"
@@ -5306,30 +6516,30 @@
       allowImages = true;
     };
     hypridle = {
-        enable = true;
-        settings = {
-               general = {
-                 lock_cmd = "pidof hyprlock || hyprlock";
-                 before_sleep_cmd = "loginctl lock-session";
-                 ignore_dbus_inhibit = false;
-                 after_sleep_cmd = "hyprctl dispatch 'hl.dsp.dpms({ action = \"enable\" })'";
-               }; 
-               listener = [
-                {
-                         timeout = 150;
-                         on-timeout = "brightnessctl -s set 10";
-                         on-resume = "brightnessctl -r";
-                }
-                {
-                        timeout = 900;
-                        on-timeout = "hyprlock";
-                }
-                {
-                        timeout = 1800;
-                        on-timeout = "loginctl lock-session";
-                }
-               ];
+      enable = true;
+      settings = {
+        general = {
+          lock_cmd = "dms ipc call lock lock";
+          before_sleep_cmd = "loginctl lock-session";
+          ignore_dbus_inhibit = false;
+          after_sleep_cmd = "hyprctl dispatch 'hl.dsp.dpms({ action = \"enable\" })'";
         };
+        listener = [
+          {
+            timeout = 150;
+            on-timeout = "brightnessctl -s set 10";
+            on-resume = "brightnessctl -r";
+          }
+          {
+            timeout = 900;
+            on-timeout = "dms ipc call lock lock";
+          }
+          {
+            timeout = 1800;
+            on-timeout = "loginctl lock-session";
+          }
+        ];
+      };
     };
     mpd = {
       enable = true;
@@ -5345,7 +6555,7 @@
             type "fifo"
             name "mpd_fifo"
             path "/tmp/mpd.fifo"
-            format "48100:16:2"
+            format "48000:16:2"
         }
       '';
     };
@@ -5353,21 +6563,21 @@
       enable = true;
     };
     pipewire = {
-        enable = true;
-        wireplumber.enable = true;
+      enable = true;
+      wireplumber.enable = true;
     };
     playerctld.enable = true;
     podman = {
-        enable = true;
+      enable = true;
     };
     poweralertd.enable = true;
     tldr-update.enable = true;
     wl-clip-persist = {
-        enable = true;
+      enable = true;
     };
     wluma = {
-        enable = true;
-        settings = {};
+      enable = true;
+      settings = { };
     };
     network-manager-applet.enable = true;
     notify-osd.enable = true;

@@ -72,19 +72,20 @@
       url = "github:mangowm/mango";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    limo = {
+      url = "github:limo-app/limo";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    lucidadl = {
+      url = "github:Jude-A/lucidadl";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
   outputs =
     {
       self,
       nixpkgs,
       home-manager,
-      alg-cli,
-      zen-browser,
-      nvf,
-      nur,
-      bedrock-on-linux,
-      sops-nix,
-      nix-index-database,
       ...
     }@inputs:
     {
@@ -93,15 +94,13 @@
           system = "x86_64-linux";
           specialArgs = { inherit inputs; };
           modules = [
-            nur.modules.nixos.default
-            nvf.nixosModules.default
-            inputs.musnix.nixosModules.musnix
-            sops-nix.nixosModules.sops
-            ./hardware-configuration.nix
             ./configuration.nix
-            ./alg-rgb.nix
-            nix-index-database.nixosModules.nix-index
+            inputs.musnix.nixosModules.musnix
+            inputs.sops-nix.nixosModules.sops
+            inputs.nix-index-database.nixosModules.nix-index
             home-manager.nixosModules.home-manager
+            inputs.nixcord.nixosModules.nixcord
+            inputs.mangowm.nixosModules.mango
             {
               home-manager = {
                 useGlobalPkgs = true;

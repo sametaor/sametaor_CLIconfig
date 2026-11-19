@@ -31,7 +31,10 @@ let
       after = [ "network-online.target" ];
       wants = [ "network-online.target" ];
       wantedBy = [ "multi-user.target" ];
-      unitConfig.StartLimitIntervalSec = 0;
+      unitConfig = {
+        StartLimitIntervalSec = 0;
+        RequiresMountsFor = [ "/data" ];
+      };
 
       serviceConfig = {
         Type = "notify";
@@ -45,7 +48,7 @@ let
             --log-level INFO \
             ${lib.concatStringsSep " " extraArgs}
         '';
-        ExecStop = "${pkgs.fuse}/bin/fusermount -uz ${mountPoint}";
+        ExecStop = "/run/wrappers/bin/fusermount3 -uz ${mountPoint}";
         Restart = "on-failure";
         RestartSec = 10;
         Environment = "PATH=/run/wrappers/bin:${pkgs.fuse}/bin:${pkgs.coreutils}/bin";
