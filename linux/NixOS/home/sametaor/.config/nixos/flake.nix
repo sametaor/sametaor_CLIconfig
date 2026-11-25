@@ -26,7 +26,6 @@
     };
     nixcord.url = "github:4evy/nixcord";
     blender-bin.url = "github:edolstra/nix-warez?dir=blender";
-    niri.url = "github:YaLTeR/niri";
     hyprland.url = "github:hyprwm/Hyprland";
     hyprland-plugins = {
       url = "github:hyprwm/hyprland-plugins";
@@ -80,6 +79,10 @@
       url = "github:Jude-A/lucidadl";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    optnix = {
+      url = "sourcehut:~watersucks/optnix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
   outputs =
     {
@@ -101,6 +104,7 @@
             home-manager.nixosModules.home-manager
             inputs.nixcord.nixosModules.nixcord
             inputs.mangowm.nixosModules.mango
+            inputs.optnix.nixosModules.optnix
             {
               home-manager = {
                 useGlobalPkgs = true;

@@ -7,9 +7,12 @@
   lib,
   pkgs,
   inputs,
+  options,
   ...
 }:
 let
+  flakePath = "/home/sametaor/Projects/github/sametaor_CLIconfig/linux/NixOS/home/sametaor/.config/nixos";
+  optnixLib = inputs.optnix.mkLib pkgs;
   nur = pkgs.nur.repos;
   kdenlive-nvenc = pkgs.symlinkJoin {
     name = "kdenlive-nvenc-fixed";
@@ -565,6 +568,22 @@ in
   };
 
   programs = {
+    optnix = {
+      enable = true;
+      settings = {
+        scopes.nixos = {
+          description = "NixOS options for sametaor";
+          options-list-file = optnixLib.mkOptionsList {
+            options = options // {
+              musnix = options.musnix // {
+                kernel = builtins.removeAttrs options.musnix.kernel [ "packages" ];
+              };
+            };
+          };
+          evaluator = "nix eval ${flakePath}#nixosConfigurations.nixsametaor.config.{{ .Option }}";
+        };
+      };
+    };
     mango = {
       enable = true;
     };
@@ -670,10 +689,6 @@ in
     appimage = {
       enable = true;
       binfmt = true;
-    };
-    niri = {
-      enable = true;
-      package = inputs.niri.packages.${pkgs.stdenv.hostPlatform.system}.niri;
     };
     uwsm.enable = true;
     hyprland = {
