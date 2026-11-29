@@ -1589,6 +1589,7 @@ in
         hl.on("hyprland.start", function()
           hl.exec_cmd("${config.home.homeDirectory}/alg-rgb-transitions/rgb-transition.sh violet")
           hl.exec_cmd("dms run")
+          hl.exec_cmd("quickshell")
         end)
 
         hl.animation({ leaf = "windowsIn", enabled = true, speed = 3, bezier = "default" })
@@ -1638,6 +1639,7 @@ in
           autostart_sh = ''
             ${config.home.homeDirectory}/alg-rgb-transitions/rgb-transition.sh violet &
             dms run &
+            quickshell &
           '';
           settings = {
             # Environment variables (parity with hl.env)
