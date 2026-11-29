@@ -83,6 +83,10 @@
       url = "sourcehut:~watersucks/optnix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nix-packages = {
+      url = "github:DanielTallon/nix-packages";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
   outputs =
     {

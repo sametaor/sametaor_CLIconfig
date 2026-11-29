@@ -1,0 +1,79 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Hyprland
+
+// One interface over Hyprland and mango. Hyprland is used when its instance
+// signature is in the environment, otherwise mango (mmsg).
+Singleton {
+    id: root
+
+    readonly property bool hyprland: (Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") || "") !== ""
+    readonly property bool mango: !hyprland
+
+    readonly property int count: mango ? Mango.tagCount : 10
+    readonly property int activeId: mango ? Mango.activeTag : (Hyprland.focusedMonitor && Hyprland.focusedMonitor.activeWorkspace ? Hyprland.focusedMonitor.activeWorkspace.id : 1)
+    readonly property int nextId: mango ? activeId % count + 1 : activeId + 1
+    readonly property string workspaceLabel: mango ? "TAG" : "WS"
+    readonly property string focusedTitle: {
+        if (mango)
+            return Mango.focusedClient ? Mango.focusedClient.title : "";
+        return Hyprland.activeToplevel ? Hyprland.activeToplevel.title : "";
+    }
+
+    function occupied(i) {
+        return mango && !!Mango.occupied[i - 1];
+    }
+
+    function urgent(i) {
+        return mango && !!Mango.urgent[i - 1];
+    }
+
+    function view(n) {
+        if (mango)
+            Mango.view(n);
+        else
+            hypr.focusWorkspace(n);
+    }
+
+    // [{ key, focused, ref: { title, appId, urgent, tag, address, wayland } }]
+    function windows(ws) {
+        const out = [];
+        if (mango)
+            return Mango.windows(ws);
+        const src = Hyprland.toplevels.values;
+        for (let i = 0; i < src.length; i++) {
+            const t = src[i];
+            if (!t || !t.address || !t.workspace || t.workspace.id !== ws)
+                continue;
+            const cls = t.wayland && t.wayland.appId ? t.wayland.appId : ((t.lastIpcObject && t.lastIpcObject.class) || "");
+            out.push({
+                    "key": t.address,
+                    "focused": t === Hyprland.activeToplevel,
+                    "ref": {
+                        "title": t.title || "",
+                        "appId": cls,
+                        "urgent": !!t.urgent,
+                        "tag": ws,
+                        "address": t.address,
+                        "wayland": t.wayland
+                    }
+                });
+        }
+        return out;
+    }
+
+    function focusWindow(w) {
+        if (!w)
+            return;
+        if (mango)
+            Mango.focusWindow(w);
+        else
+            hypr.focusWindow(w.address);
+    }
+
+    HyprDispatch {
+        id: hypr
+    }
+}

@@ -84,14 +84,16 @@ in
     };
     plymouth = {
       enable = true;
-      theme = "hexagon_dots_alt";
-      themePackages = with pkgs; [
-        (adi1090x-plymouth-themes.override {
-          selected_themes = [
-            "hexagon_dots_alt"
-          ];
-        })
-      ];
+      #theme = "hexagon_dots_alt";
+     # themePackages = with pkgs; [
+     #   (adi1090x-plymouth-themes.override {
+     #     selected_themes = [
+     #       "hexagon_dots_alt"
+     #     ];
+     #   })
+     # ];
+      theme = "nixos-chase-glitch";
+      themePackages = [ inputs.nix-packages.packages.${pkgs.stdenv.hostPlatform.system}.plymouth-nixos-chase-glitch ];
     };
     consoleLogLevel = 0;
     kernelParams = [
@@ -568,6 +570,10 @@ in
   };
 
   programs = {
+    tack = {
+      enable = true;
+      nixConfTokens = true;
+    };
     optnix = {
       enable = true;
       settings = {

@@ -1,0 +1,107 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import "mangoParse.js" as Parse
+
+// Mango (mangowm) state and actions over `mmsg`. Any `mmsg watch` event triggers a
+// re-read of `mmsg get all-tags` / `all-clients`, so only the `get` output is parsed.
+Singleton {
+    id: root
+
+    readonly property int tagCount: Parse.TAGS
+    property string monitor: ""
+    property int activeTag: 1
+    property var occupied: []
+    property var urgent: []
+    property var clients: []
+    readonly property var focusedClient: {
+        const f = clients.filter(c => c.focused);
+        return f.find(c => c.tag === activeTag) || f[0] || null;
+    }
+
+    function view(n) {
+        Quickshell.execDetached(["mmsg", "dispatch", "view," + n]);
+    }
+
+    function viewRelative(dir) {
+        Quickshell.execDetached(["mmsg", "dispatch", dir > 0 ? "viewtoright" : "viewtoleft"]);
+    }
+
+    function applyTags(text) {
+        try {
+            const t = Parse.parseTags(JSON.parse(text));
+            if (!t)
+                return;
+            root.monitor = t.monitor;
+            if (t.tag > 0)
+                root.activeTag = t.tag;
+            root.occupied = t.occupied;
+            root.urgent = t.urgent;
+        } catch (e) {
+            console.warn("Mango: unreadable `mmsg get all-tags` output:", text.substring(0, 200));
+        }
+    }
+
+    function applyClients(text) {
+        try {
+            root.clients = Parse.parseClients(JSON.parse(text));
+        } catch (e) {
+            console.warn("Mango: unreadable `mmsg get all-clients` output:", text.substring(0, 200));
+        }
+    }
+
+    function refresh() {
+        tagsQuery.running = true;
+        clientsQuery.running = true;
+    }
+
+    Process {
+        id: tagsQuery
+        command: ["mmsg", "get", "all-tags"]
+        stdout: StdioCollector {
+            onStreamFinished: root.applyTags(text)
+        }
+    }
+
+    Process {
+        id: clientsQuery
+        command: ["mmsg", "get", "all-clients"]
+        stdout: StdioCollector {
+            onStreamFinished: root.applyClients(text)
+        }
+    }
+
+    Timer {
+        id: debounce
+        interval: 40
+        onTriggered: root.refresh()
+    }
+
+    component Feed: Process {
+        required property string topic
+        command: ["mmsg", "watch", topic]
+        running: true
+        stdout: SplitParser {
+            onRead: debounce.restart()
+        }
+        // mmsg missing or mango not up yet: retry
+        onExited: retry.start()
+
+        property Timer retry: Timer {
+            interval: 3000
+            onTriggered: parent.running = true
+        }
+    }
+
+    Feed {
+        topic: "all-tags"
+    }
+
+    Feed {
+        topic: "all-clients"
+    }
+
+    Component.onCompleted: refresh()
+}

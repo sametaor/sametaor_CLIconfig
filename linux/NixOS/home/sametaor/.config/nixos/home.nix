@@ -23,8 +23,8 @@ in
   home = {
     username = "sametaor";
     homeDirectory = "/home/sametaor";
-    file.".config/nixos".source =
-      config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Projects/github/sametaor_CLIconfig/linux/NixOS/home/sametaor/.config/nixos";
+    file.".config/nixos".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Projects/github/sametaor_CLIconfig/linux/NixOS/home/sametaor/.config/nixos";
+    file.".config/quickshell".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Projects/github/sametaor_CLIconfig/linux/NixOS/home/sametaor/.config/quickshell";
     # This value determines the Home Manager release that your configuration is
     # compatible with. You should not change this, even if you update Home Manager.
     stateVersion = "26.05"; # Please check the release notes before changing
@@ -3731,19 +3731,62 @@ in
               };
             }
           ];
-          mods = [ ];
           search = { };
           settings = {
             "zen.workspace.separate-essentials" = false;
+            "zen.widget.linux.transparency" = true;
+            "zen.urlbar.show-protections-icon" = true;
+            "zen.workspaces.scroll-modifier-key" = "alt";
+            "media.videocontrols.picture-in-picture.enable-when-switching-tabs.enabled" = true;
+            "browser.toolbars.bookmarks.visibility" ="always";
+            "zen.folders.owned-tabs-in-folder" = true;
+            "zen.spaces-sync.normal-tabs" = true;
+            "zen.tabs.essentials.max" = 16;
+            "zen.theme.border-radius" = 0;
+            "zen.theme.essentials-unread-dot" = true;
+            "zen.urlbar.show-pip-button" = true;
+            "zen.view.context-menu.refresh" = true;
+            "zen.workspaces.continue-where-left-off" = true;
             "xpinstall.signatures.required" = false;
+            "apz.allow_zooming_out" = true;
+            "apz.keyboard.focus-optimization" = true;
+            "browser.cache.disk.smart_size.enabled" = false;
+            "browser.cache.disk_cache_ssl" = false;
+            "browser.contentanalysis.use_wasm_backend" = true;
+            "browser.display.background_color.dark" = "#20192B";
+            "browser.display.foreground_color.dark" = "#F809C9";
+            "browser.highlightToSearch.featureGate" = true;
+            "browser.mini-window.enabled" = true;
+            "browser.netError.searchCTA.enabled" = true;
+            "browser.preferences.experimental.hidden" = false;
+            "browser.promo.relay.enabled" = false;
+            "browser.privateWindowRedesign.enabled" = true;
+            "browser.protectionsPanelRedesign.enabled" = true;
+            "browser.screenshots.dir" = "/home/sametaor/Pictures/Screenshots";
+            "browser.tabs.contextmenu.altstructure.enabled" = true;
+            "browser.tabs.fadeOutUnloadedTabs" = true;
+            "browser.tabs.groups.alternateMenu" = true;
+            "browser.tabs.groups.enabled" = true;
+            "browser.tabs.hoverPreview.enabled" = true;
+            "browser.tabs.notes.enabled" = true;
+            "browser.urlbar.groupLabels.enabled" = true;
+            "extensions.experiments.enabled" = true;
+            "image.animation_mode" = "once";
+            "media.autoplay.default" = 5;
+            "zen.theme.content-element-separation" = 0;
           };
           presets = {
             betterfox.enable = true;
           };
-          sine = {
-            enable = true;
-            mods = [ ];
-          };
+         # sine = {
+         #   enable = true;
+         #   mods = [ ];
+         # };
+          mods = [
+            "72f8f48d-86b9-4487-acea-eb4977b18f21"
+            "3ff55ba7-4690-4f74-96a8-9e4416685e4e"
+            "d8b79d4a-6cba-4495-9ff6-d6d30b0e94fe"
+          ];
           spaceRouting = {
             defaultExternalRoute = "67eceb7e-d777-42c7-97b6-088c66c986fa";
             routes = {
