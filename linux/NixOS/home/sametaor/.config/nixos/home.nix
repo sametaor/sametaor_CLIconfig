@@ -4425,9 +4425,9 @@ in
     quickshell = {
       enable = true;
       systemd.enable = true;
-      activeConfig = "samwave";
-      configs= {
-        samwave = "${config.home.homeDirectory}/Projects/github/sametaor_CLIconfig/linux/NixOS/home/sametaor/.config/quickshell";
+      activeConfig = "~/Projects/github/sametaor_CLIconfig/linux/NixOS/home/sametaor/.config/quickshell/samwave";
+      configs = {
+        samwave = ./../quickshell;
       };
     };
     wlr-which-key = {
