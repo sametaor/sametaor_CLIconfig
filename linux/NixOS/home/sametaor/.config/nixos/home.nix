@@ -24,6 +24,10 @@ in
     username = "sametaor";
     homeDirectory = "/home/sametaor";
     file.".config/nixos".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Projects/github/sametaor_CLIconfig/linux/NixOS/home/sametaor/.config/nixos";
+    # Live (out-of-store) link: ~/.config/quickshell -> the quickshell folder in the repo.
+    # Edits to the QML show up immediately, no rebuild needed. `qs -c samwave` / `quickshell -c samwave` now work.
+    # Don't also set programs.quickshell.configs while this whole-folder link exists.
+    file.".config/quickshell".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Projects/github/sametaor_CLIconfig/linux/NixOS/home/sametaor/.config/quickshell";
     # This value determines the Home Manager release that your configuration is
     # compatible with. You should not change this, even if you update Home Manager.
     stateVersion = "26.05"; # Please check the release notes before changing
@@ -1587,8 +1591,8 @@ in
         hl.env("TERMINAL", "ghostty")
         hl.on("hyprland.start", function()
           hl.exec_cmd("${config.home.homeDirectory}/alg-rgb-transitions/rgb-transition.sh violet")
-          hl.exec_cmd("dms run")
-          hl.exec_cmd("quickshell -c ~/Projects/github/sametaor_CLIconfig/linux/NixOS/home/sametaor/.config/quickshell/samwave")
+          hl.exec_cmd("systemctl --user start dms.service || dms run") -- no second copy if the NixOS dms unit already started it
+          hl.exec_cmd("systemctl --user start quickshell.service")
         end)
 
         hl.animation({ leaf = "windowsIn", enabled = true, speed = 3, bezier = "default" })
@@ -1637,8 +1641,8 @@ in
           systemd.xdgAutostart = true;
           autostart_sh = ''
             ${config.home.homeDirectory}/alg-rgb-transitions/rgb-transition.sh violet &
-            dms run &
-            quickshell -c ~/Projects/github/sametaor_CLIconfig/linux/NixOS/home/sametaor/.config/quickshell/samwave &
+            (systemctl --user start dms.service || dms run) &
+            systemctl --user start quickshell.service &
           '';
           settings = {
             # Environment variables (parity with hl.env)
@@ -2340,7 +2344,7 @@ in
                 src = pkgs.fetchFromGitHub {
                   owner = "maxmx03";
                   repo = "fluoromachine.nvim";
-                  rev = "main";
+                  rev = "a279f667168e742df059caf1f1f4daf1de24f4f8"; # was "main", pinned to the commit the hash below was taken from
                   sha256 = "sha256-alZBQYmo9jrsKYTL7dnObaP2op4SMQQRiEZBdhxUZiI=";
                 };
               };
@@ -4426,7 +4430,8 @@ in
     };
     quickshell = {
       enable = true;
-      systemd.enable = true;
+      activeConfig = "samwave"; # systemd unit runs `quickshell --config samwave` -> ~/.config/quickshell/samwave
+      systemd.enable = true; # started with graphical-session.target (UWSM reaches it for Hyprland)
     };
     wlr-which-key = {
       enable = true;
@@ -5480,7 +5485,7 @@ in
           src = pkgs.fetchFromGitHub {
             owner = "djui";
             repo = "alias-tips";
-            rev = "master";
+            rev = "41cb143ccc3b8cc444bf20257276cb43275f65c4"; # was "master", pinned to the commit the hash below was taken from
             sha256 = "sha256-ZFWrwcwwwSYP5d8k7Lr/hL3WKAZmgn51Q9hYL3bq9vE=";
           };
         }
@@ -5490,7 +5495,7 @@ in
           src = pkgs.fetchFromGitHub {
             owner = "MichaelAquilina";
             repo = "zsh-auto-notify";
-            rev = "master";
+            rev = "b51c934d88868e56c1d55d0a2a36d559f21cb2ee"; # was "master", pinned to the commit the hash below was taken from
             sha256 = "sha256-s3TBAsXOpmiXMAQkbaS5de0t0hNC1EzUUb0ZG+p9keE=";
           };
         }
@@ -5614,7 +5619,8 @@ in
         link-previews = true;
       };
     };
-    home-manager.enable = true;
+    # home-manager runs as a NixOS module (nh os switch); the standalone CLI only invites a second, conflicting generation.
+    home-manager.enable = false;
     hyprshot = {
       enable = true;
       saveLocation = "${config.home.homeDirectory}/Pictures/Screenshots";
@@ -6226,7 +6232,7 @@ in
           src = pkgs.fetchFromGitHub {
             owner = "gazorby";
             repo = "fish-abbreviation-tips";
-            rev = "master";
+            rev = "8ed76a62bb044ba4ad8e3e6832640178880df485"; # was "master", pinned to the commit the hash below was taken from
             sha256 = "sha256-F1t81VliD+v6WEWqj1c1ehFBXzqLyumx5vV46s/FZRU=";
           };
         }
@@ -6235,7 +6241,7 @@ in
           src = pkgs.fetchFromGitHub {
             owner = "PatrickF1";
             repo = "fzf.fish";
-            rev = "main";
+            rev = "6a6136998879dcc1f29a405dfdd6b92c5f229c39"; # was "main", pinned to the commit the hash below was taken from
             sha256 = "sha256-ql8UncXGwOIpyC49w1bCRfynRB02u7s1a1rOWTfKcTk=";
           };
         }
@@ -6244,7 +6250,7 @@ in
           src = pkgs.fetchFromGitHub {
             owner = "franciscolourenco";
             repo = "done";
-            rev = "master";
+            rev = "b86292a52a2b8f646ef8d25daa3cc01ccab60b62"; # was "master", pinned to the commit the hash below was taken from
             sha256 = "sha256-Tr22ktv2tQdtV153xm2vHnll8G26abSyXD5IokMjAj0=";
           };
         }
@@ -6803,6 +6809,7 @@ in
     };
     gpg-agent = {
       enable = true;
+      pinentry.package = pkgs.pinentry-qt; # HM sets no pinentry by default; the system module used to provide one
       enableBashIntegration = true;
       enableExtraSocket = true;
       enableFishIntegration = true;

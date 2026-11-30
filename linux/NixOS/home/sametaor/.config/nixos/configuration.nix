@@ -369,7 +369,7 @@ in
     graphics = {
       enable = true;
       enable32Bit = true;
-      extraPackages32 = with pkgs.pkgsi686Linux; [ intel-vaapi-driver ];
+      extraPackages32 = with pkgs.pkgsi686Linux; [ intel-media-driver ]; # Alder Lake (46a3) is only supported by iHD, not the old i965 driver
       extraPackages = with pkgs; [
         intel-compute-runtime
         intel-media-driver
@@ -479,11 +479,6 @@ in
       HandleLidSwitch = "suspend";
       HandleLidSwitchExternalPower = "lock";
       HandleLidSwitchDocked = "ignore";
-    };
-    mpd = {
-      startWhenNeeded = true;
-      fluidsynth = true;
-      user = "sametaor";
     };
     xserver.videoDrivers = [
       "modesetting"
@@ -766,20 +761,20 @@ in
     fish = {
       enable = true;
       interactiveShellInit = ''
-        			set fish_greeting
-        		'';
+        set fish_greeting
+        function mkcd --description 'mkdir -p and cd into it'
+          mkdir -p -- $argv[1]; and cd -- $argv[1]
+        end
+      '';
     };
     fzf.fuzzyCompletion = true;
     fuse.userAllowOther = true;
     gamescope = {
       enable = true;
     };
-    gnupg.agent = {
-      enable = true;
-      enableBrowserSocket = true;
-      enableExtraSocket = true;
-      enableSSHSupport = true;
-    };
+    # gpg-agent is run by home-manager (services.gpg-agent in home.nix); running it here too
+    # created a second set of user units/sockets fighting over SSH_AUTH_SOCK.
+    gnupg.agent.enable = false;
     less.enable = true;
     localsend.enable = true;
     nano.enable = false;
@@ -845,6 +840,10 @@ in
   systemd = {
     services = {
       NetworkManager-wait-online.enable = true;
+      # After a driver bump the new NVML library can't talk to the still-loaded old kernel module,
+      # so restarting this during `switch` fails and aborts activation (and the boot entry).
+      # It runs fine at boot with matching versions, so don't restart it on switch.
+      nvidia-container-toolkit-cdi-generator.restartIfChanged = false;
       plymouth-wait-animation = {
         description = "Wait for Plymouth animation to complete";
         wantedBy = [ "multi-user.target" ];
@@ -913,20 +912,20 @@ in
       MANPAGER = "bat -plman";
       FZF_DEFAULT_OPTS = "--color=fg:-1,fg+:#d0d0d0,bg:-1,bg+:#20192b --color=hl:#6d77b3,hl+:#4adef5,info:#72f0b8,marker:#fede5d --color=prompt:#ff757f,spinner:#fede5d,pointer:#f1527e,header:#6d77b3 --color=border:#43c5fc,label:#ed70df,query:#efedfe --border='bold' --border-label='FZF' --border-label-pos='0' --preview-window='border-sharp' --padding='1' --margin='1' --prompt=' ' --marker=' ' --pointer='󰛡' --separator='─' --scrollbar='┃' --layout='reverse' --info='right' --tmux left,80% --height=80%";
     };
-    shells = with pkgs; [
-      pkgs.zsh
-    ];
+    shells = [ pkgs.zsh ];
+    # Aliases can't take arguments ($1 was always empty), so mkcd is a function for bash/zsh; fish gets its own below.
+    interactiveShellInit = ''
+      mkcd() { mkdir -p -- "$1" && cd -- "$1"; }
+    '';
     shellAliases = {
       rebuild = "doas nixos-rebuild switch --flake ~/Projects/github/sametaor_CLIconfig/linux/NixOS/home/sametaor/.config/nixos\\#nixsametaor";
-      hm-rebuild = "home-manager switch --flake ~/Projects/github/sametaor_CLIconfig/linux/NixOS/home/sametaor/.config/nixos\\#sametaor@nixsametaor";
       sudo = "doas";
       sudoedit = "doas nvim -Z";
       ":q" = "exit";
       rm = "rm -I";
       rmf = "rm -irf";
       cp = "cp -irv";
-      mkd = "mkdir -ip";
-      mkcd = "mkdir $1 && cd $1";
+      mkd = "mkdir -pv"; # mkdir has no -i flag; the old alias always errored
       dud = "du -d 1 -h";
       duh = "du -sh";
       t = "tail -f";
@@ -1225,6 +1224,5 @@ in
 
   system = {
     stateVersion = "26.05";
-    userActivationScripts.zshrc = "touch .zshrc";
   };
 }
