@@ -4427,7 +4427,7 @@ in
       systemd.enable = true;
       activeConfig = "samwave";
       configs= {
-        samwave = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Projects/github/sametaor_CLIconfig/linux/NixOS/home/sametaor/.config/quickshell";
+        samwave = "${config.home.homeDirectory}/Projects/github/sametaor_CLIconfig/linux/NixOS/home/sametaor/.config/quickshell";
       };
     };
     wlr-which-key = {
