@@ -24,7 +24,6 @@ in
     username = "sametaor";
     homeDirectory = "/home/sametaor";
     file.".config/nixos".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Projects/github/sametaor_CLIconfig/linux/NixOS/home/sametaor/.config/nixos";
-    file.".config/quickshell".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Projects/github/sametaor_CLIconfig/linux/NixOS/home/sametaor/.config/quickshell";
     # This value determines the Home Manager release that your configuration is
     # compatible with. You should not change this, even if you update Home Manager.
     stateVersion = "26.05"; # Please check the release notes before changing
@@ -1589,7 +1588,6 @@ in
         hl.on("hyprland.start", function()
           hl.exec_cmd("${config.home.homeDirectory}/alg-rgb-transitions/rgb-transition.sh violet")
           hl.exec_cmd("dms run")
-          hl.exec_cmd("quickshell")
         end)
 
         hl.animation({ leaf = "windowsIn", enabled = true, speed = 3, bezier = "default" })
@@ -1639,7 +1637,6 @@ in
           autostart_sh = ''
             ${config.home.homeDirectory}/alg-rgb-transitions/rgb-transition.sh violet &
             dms run &
-            quickshell &
           '';
           settings = {
             # Environment variables (parity with hl.env)
@@ -4428,6 +4425,10 @@ in
     quickshell = {
       enable = true;
       systemd.enable = true;
+      activeConfig = "samwave";
+      configs= {
+        samwave = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Projects/github/sametaor_CLIconfig/linux/NixOS/home/sametaor/.config/quickshell";
+      };
     };
     wlr-which-key = {
       enable = true;
