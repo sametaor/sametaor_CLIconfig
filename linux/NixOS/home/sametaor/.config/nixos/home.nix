@@ -1588,6 +1588,7 @@ in
         hl.on("hyprland.start", function()
           hl.exec_cmd("${config.home.homeDirectory}/alg-rgb-transitions/rgb-transition.sh violet")
           hl.exec_cmd("dms run")
+          hl.exec_cmd("quickshell -c ~/Projects/github/sametaor_CLIconfig/linux/NixOS/home/sametaor/.config/quickshell/samwave")
         end)
 
         hl.animation({ leaf = "windowsIn", enabled = true, speed = 3, bezier = "default" })
@@ -1637,6 +1638,7 @@ in
           autostart_sh = ''
             ${config.home.homeDirectory}/alg-rgb-transitions/rgb-transition.sh violet &
             dms run &
+            quickshell -c ~/Projects/github/sametaor_CLIconfig/linux/NixOS/home/sametaor/.config/quickshell/samwave &
           '';
           settings = {
             # Environment variables (parity with hl.env)
@@ -4425,10 +4427,6 @@ in
     quickshell = {
       enable = true;
       systemd.enable = true;
-      activeConfig = "~/Projects/github/sametaor_CLIconfig/linux/NixOS/home/sametaor/.config/quickshell/samwave";
-      configs = {
-        samwave = ./../quickshell;
-      };
     };
     wlr-which-key = {
       enable = true;
