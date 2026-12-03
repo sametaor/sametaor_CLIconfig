@@ -52,7 +52,8 @@ let
             --arg id "$(basename "$f" .desktop)" \
             --arg name "$(sed -n 's/^Name=//p' "$f" | head -n1)" \
             --arg exec "$(sed -n 's/^Exec=//p' "$f" | head -n1)" \
-            '{ id: $id, name: $name, exec: $exec }'
+            --arg desktop "$(sed -n 's/^DesktopNames=//p' "$f" | head -n1 | sed 's/;$//; s/;/:/g')" \
+            '{ id: $id, name: $name, exec: $exec, desktop: $desktop }'
         done | jq -s . > $out
       '';
 
@@ -72,16 +73,40 @@ let
     export PATH=${lib.makeBinPath [ pkgs.coreutils ]}:$PATH
     log=${stateDir}/greeter.log
     ready=${stateDir}/ready
+    launched=${stateDir}/launched
+    force=${stateDir}/force-tuigreet
+    once=${stateDir}/once-tuigreet
 
     fallback() {
       echo "samwave-greeter: $1 -> falling back to tuigreet" | tee -a "$log" >&2
       exec ${tuigreetCmd}
     }
 
+    echo "=== $(date) samwave greeter start ===" > "$log"
+
     ${lib.optionalString (!cfg.quickshell.enable) ''fallback "quickshell greeter disabled in config"''}
 
+    # ways to get tuigreet without rebuilding:
+    #   - boot with `samwave.tuigreet` added to the kernel command line (systemd-boot: press e)
+    #   - touch ${stateDir}/force-tuigreet from a TTY (rm it to undo)
+    #   - press F12 in the greeter (tuigreet for this login only)
+    #   - automatic: the greeter came back right after a login (login loop)
+    grep -qw samwave.tuigreet /proc/cmdline && fallback "kernel parameter samwave.tuigreet"
+    [ -e "$force" ] && fallback "flag file $force"
+    if [ -e "$once" ]; then
+      rm -f "$once"
+      fallback "tuigreet requested from the greeter (F12)"
+    fi
+    if [ -e "$launched" ]; then
+      age=$(( $(date +%s) - $(stat -c %Y "$launched") ))
+      rm -f "$launched"
+      ${lib.optionalString (cfg.loopGuardSeconds > 0) ''
+        if [ "$age" -lt ${toString cfg.loopGuardSeconds} ]; then
+          fallback "greeter restarted $age s after a login (login loop?)"
+        fi
+      ''}
+    fi
     rm -f "$ready"
-    echo "=== $(date) samwave greeter start ===" > "$log"
 
     export XCURSOR_THEME=Breeze_Hacked
     export XCURSOR_SIZE=24
@@ -99,6 +124,8 @@ let
     export SAMWAVE_SESSIONS=${sessionsJson}
     export SAMWAVE_STATE=${stateDir}
     export SAMWAVE_READY="$ready"
+    export SAMWAVE_LAUNCHED="$launched"
+    export SAMWAVE_ONCE="$once"
     export SAMWAVE_TOUCH=${pkgs.coreutils}/bin/touch
     export SAMWAVE_SHELL=${pkgs.bash}/bin/bash
     export SAMWAVE_HOST=${config.networking.hostName}
@@ -129,8 +156,17 @@ let
       fallback "quickshell greeter did not start (see $log)"
     fi
 
-    # up and running: from here on its exit status is greetd's business
+    # up and running. greetd only starts the session when the greeter exits 0, and cage can return
+    # non-zero after the greeter quits to hand over the login, so report success in that case
     wait "$pid"
+    status=$?
+    echo "=== greeter exited with status $status, login handed over: $([ -e "$launched" ] && echo yes || echo no) ===" >> "$log"
+    if [ -e "$once" ]; then
+      rm -f "$once"
+      fallback "tuigreet requested from the greeter (F12)"
+    fi
+    if [ -e "$launched" ]; then exit 0; fi
+    exit $status
   '';
 in
 {
@@ -144,6 +180,11 @@ in
       type = lib.types.bool;
       default = false;
       description = "Verbose QML import tracing in the greeter log.";
+    };
+    loopGuardSeconds = lib.mkOption {
+      type = lib.types.ints.unsigned;
+      default = 90;
+      description = "If the greeter restarts within this many seconds of a login, assume a login loop and show tuigreet once. 0 disables.";
     };
     readyTimeout = lib.mkOption {
       type = lib.types.ints.positive;

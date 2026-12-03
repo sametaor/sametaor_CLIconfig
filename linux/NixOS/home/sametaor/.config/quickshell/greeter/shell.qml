@@ -50,6 +50,7 @@ ShellRoot {
             awaiting = false;
             busy = true;
             sessionOpen = true;
+            console.log("samwave-greeter: createSession " + user);
             Greetd.createSession(user);
         }
 
@@ -64,6 +65,7 @@ ShellRoot {
                 awaiting = false;
                 busy = true;
                 status = "";
+                console.log("samwave-greeter: sending response (" + field.text.length + " chars)");
                 Greetd.respond(field.text);
                 field.text = "";
             }
@@ -110,6 +112,12 @@ ShellRoot {
         }
 
         Timer {
+            id: quitTimer
+            interval: 250
+            onTriggered: Qt.quit()
+        }
+
+        Timer {
             id: retry
             interval: 1400
             onTriggered: win.begin()
@@ -120,7 +128,9 @@ ShellRoot {
             interval: 450
             onTriggered: {
                 const sh = Quickshell.env("SAMWAVE_SHELL") || "/bin/sh";
-                Greetd.launch([sh, "-lc", "exec " + win.session.exec], ["XDG_SESSION_TYPE=wayland"]);
+                const cmd = [sh, "-lc", "exec " + win.session.exec];
+                console.log("samwave-greeter: launching " + JSON.stringify(cmd));
+                Greetd.launch(cmd, ["XDG_SESSION_TYPE=wayland"]);
             }
         }
 
@@ -128,6 +138,7 @@ ShellRoot {
             target: Greetd
 
             function onAuthMessage(message, error, responseRequired, echoResponse) {
+                console.log("samwave-greeter: authMessage '" + message + "' error=" + error + " respond=" + responseRequired);
                 win.busy = false;
                 if (responseRequired) {
                     win.prompt = message.replace(/:\s*$/, "").toUpperCase();
@@ -143,6 +154,7 @@ ShellRoot {
             }
 
             function onAuthFailure(message) {
+                console.log("samwave-greeter: authFailure '" + message + "'");
                 win.sessionOpen = false;
                 win.awaiting = false;
                 win.busy = true;
@@ -152,6 +164,7 @@ ShellRoot {
             }
 
             function onReadyToLaunch() {
+                console.log("samwave-greeter: readyToLaunch, session=" + (win.session ? win.session.id : "none"));
                 if (!win.session) {
                     win.status = "NO SESSION SELECTED";
                     win.statusError = true;
@@ -161,11 +174,15 @@ ShellRoot {
                     "user": win.user,
                     "session": win.session.id
                 }));
+                // marks the login as handed over, so the launcher script exits 0 whatever cage returns
+                if (Quickshell.env("SAMWAVE_LAUNCHED"))
+                    Quickshell.execDetached([Quickshell.env("SAMWAVE_TOUCH") || "touch", Quickshell.env("SAMWAVE_LAUNCHED")]);
                 win.leaving = true;
                 launchTimer.start();
             }
 
             function onError(error) {
+                console.log("samwave-greeter: error " + error);
                 win.status = String(error).toUpperCase();
                 win.statusError = true;
                 win.sessionOpen = false;
@@ -211,6 +228,11 @@ ShellRoot {
             Keys.onPressed: event => {
                 if (event.key === Qt.Key_Tab) {
                     win.cycleSession(event.modifiers & Qt.ShiftModifier ? -1 : 1);
+                    event.accepted = true;
+                } else if (event.key === Qt.Key_F12) {
+                    // text login (tuigreet) for this round: the launcher script sees the flag and switches
+                    Quickshell.execDetached([Quickshell.env("SAMWAVE_TOUCH") || "touch", Quickshell.env("SAMWAVE_ONCE")]);
+                    quitTimer.start();
                     event.accepted = true;
                 } else if (event.key === Qt.Key_Escape) {
                     win.begin();
@@ -552,6 +574,15 @@ ShellRoot {
                     dir: 1
                     active: win.sessions.length > 1
                     onClicked: win.cycleSession(1)
+                }
+
+                Text {
+                    x: 110
+                    y: 1000
+                    text: "F12  TEXT LOGIN"
+                    color: Theme.dim
+                    font.family: Theme.font
+                    font.pixelSize: 16
                 }
 
                 // ---- bottom centre: power

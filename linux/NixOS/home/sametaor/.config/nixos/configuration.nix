@@ -86,15 +86,17 @@ in
     plymouth = {
       enable = true;
       #theme = "hexagon_dots_alt";
-     # themePackages = with pkgs; [
-     #   (adi1090x-plymouth-themes.override {
-     #     selected_themes = [
-     #       "hexagon_dots_alt"
-     #     ];
-     #   })
-     # ];
+      # themePackages = with pkgs; [
+      #   (adi1090x-plymouth-themes.override {
+      #     selected_themes = [
+      #       "hexagon_dots_alt"
+      #     ];
+      #   })
+      # ];
       theme = "nixos-chase-glitch";
-      themePackages = [ inputs.nix-packages.packages.${pkgs.stdenv.hostPlatform.system}.plymouth-nixos-chase-glitch ];
+      themePackages = [
+        inputs.nix-packages.packages.${pkgs.stdenv.hostPlatform.system}.plymouth-nixos-chase-glitch
+      ];
     };
     consoleLogLevel = 0;
     kernelParams = [
@@ -452,18 +454,18 @@ in
   };
   samwave.greeter = {
     drmDevice = "/dev/dri/by-path/pci-0000:00:02.0-card"; # Intel iGPU (your intelBusId 0:2:0), keeps the NVIDIA card asleep at login
-    quickshell.enable = false;
+    quickshell.enable = true;
   };
   services = {
-   # greetd = {
-   #   enable = true;
-   #   settings = {
-   #     default_session = {
-   #       user = "greeter";
-   #       command = lib.getExe' pkgs.tuigreet "tuigreet";
-   #     };
-   #   };
-   # };
+    # greetd = {
+    #   enable = true;
+    #   settings = {
+    #     default_session = {
+    #       user = "greeter";
+    #       command = lib.getExe' pkgs.tuigreet "tuigreet";
+    #     };
+    #   };
+    # };
     upower.enable = true;
     kmscon = {
       enable = true;
