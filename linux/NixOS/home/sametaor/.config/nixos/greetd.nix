@@ -14,7 +14,6 @@ let
 
   # files the greeter shares with the bar
   shared = [
-<<<<<<< Updated upstream
     "components/ChamferBox.qml"
     "components/Hatch.qml"
     "components/MeterBar.qml"
@@ -24,22 +23,10 @@ let
 
   # The greeter runs as the `greeter` user and can't read ~/.config, so it is copied into the store.
   # There it is flattened into one directory with a hand-written qmldir, which plain Qt understands
-=======
-    "components/ChamferBox.qml";
-    "components/Hatch.qml";
-    "components/MeterBar.qml";
-    "services/Theme.qml";
-    "services/Battery.qml";
-  ];
-
-  # The greeter runs as the `greeter` user and can't read ~/.config, so it is copied into the store.
-  # There it is flattened into the one directory with a hand-written qmldir, which plain Qt understands
->>>>>>> Stashed changes
   # without Quickshell's `qs.*` scanning (the `import qs.*` lines are dropped). The symlinks in greeter/
   # only serve running it straight from the repo.
   greeterConfig = pkgs.runCommand "samwave-greeter" { } ''
     mkdir -p $out
-<<<<<<< Updated upstream
     cp ${quickshellDir + "/greeter"}/*.qml $out/
     ${lib.concatMapStrings (f: "cp ${bar + "/${f}"} $out/\n") shared}
     chmod u+w $out/*.qml
@@ -48,9 +35,6 @@ let
       name=$(basename "$f" .qml)
       if grep -q '^pragma Singleton' "$f"; then echo "singleton $name $name.qml"; else echo "$name $name.qml"; fi
     done > $out/qmldir
-=======
-    cp ${quickshellDir + "/greeter"}/*.qml $out/ 
->>>>>>> Stashed changes
   '';
 
   avatarDir = pkgs.linkFarm "samwave-avatars" (
