@@ -11,9 +11,10 @@ Item {
     property string label
     property var command: []
     property bool armed: false
+    property bool flip: false
 
-    width: 130
-    height: 112
+    width: 80
+    height: 72
 
     Timer {
         id: disarm
@@ -22,37 +23,37 @@ Item {
     }
 
     ChamferBox {
-        id: box
-        width: parent.width
-        height: 84
-        cutTL: 14
-        cutBR: 14
+        anchors.fill: parent
+        cutTL: root.flip ? 0 : 14
+        cutBR: root.flip ? 0 : 14
+        cutTR: root.flip ? 14 : 0
+        cutBL: root.flip ? 14 : 0
         lineWidth: 2
-        lineColor: root.armed || area.containsMouse ? Theme.magenta : Theme.cyan
-        fillColor: root.armed ? "#33F809C9" : area.containsMouse ? Theme.hoverFill : Theme.tileFill
+        lineColor: root.armed || area.containsMouse ? Theme.magenta : Theme.text
+        fillColor: root.armed ? "#33F809C9" : area.containsMouse ? Theme.hoverFill : "#b00a0612"
 
         Text {
             anchors.centerIn: parent
             text: root.glyph
             color: root.armed ? Theme.magenta : Theme.text
             font.family: Theme.iconFont
-            font.pixelSize: 40
+            font.pixelSize: 38
         }
     }
 
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: box.height + 10
-        text: root.armed ? "CONFIRM" : root.label
+        y: -28
+        visible: root.armed || area.containsMouse
+        text: root.armed ? "CONFIRM " + root.label : root.label
         color: root.armed ? Theme.magenta : Theme.dim
         font.family: Theme.font
         font.pixelSize: 17
-        font.bold: root.armed
     }
 
     MouseArea {
         id: area
-        anchors.fill: box
+        anchors.fill: parent
         hoverEnabled: true
         onClicked: {
             if (!root.armed) {
