@@ -7,9 +7,9 @@
   (final: prev: {
     breeze-samwave =
       (prev.breeze-hacked-cursor-theme.override {
-        accentColor = "#FEF709";
+        accentColor = "#F809C9";
         baseColor = "#20192B";
-        logoColor = "#F809C9";
+        logoColor = "#FEF709";
       }).overrideAttrs
         (old: {
           # Runs before the recolour step, while the base is still #192629
