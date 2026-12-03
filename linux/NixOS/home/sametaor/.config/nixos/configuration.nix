@@ -452,6 +452,7 @@ in
   };
   samwave.greeter = {
     drmDevice = "/dev/dri/by-path/pci-0000:00:02.0-card"; # Intel iGPU (your intelBusId 0:2:0), keeps the NVIDIA card asleep at login
+    quickshell.enable = false;
   };
   services = {
    # greetd = {
