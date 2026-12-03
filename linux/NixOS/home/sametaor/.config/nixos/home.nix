@@ -41,6 +41,7 @@ in
       curlFull
       eden
       figlet
+      hoard
       jq
       libnotify
       libretro-core-info
@@ -74,7 +75,7 @@ in
         enable = true;
         size = 24;
       };
-      package = pkgs.breeze-hacked-cursor-theme;
+      package = pkgs.breeze-samwave;
       name = "Breeze_Hacked";
       size = 24;
     };
@@ -165,6 +166,19 @@ in
       XCURSOR_SIZE = "24";
       HYPRCURSOR_THEME = "Breeze_Hacked";
     };
+    activation.syncRetroarchAssets = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      ASSETS_DIR="/data/Games/Retroarch/assets"
+      OVERLAY_DIR="/data/Games/Retroarch/dot-art-overlay"
+
+      if [ -d "/data/Games/Retroarch" ]; then
+        run mkdir -p "$ASSETS_DIR"
+        run ${pkgs.rsync}/bin/rsync -a --chmod=u+w "${pkgs.retroarch-assets}/share/retroarch/assets/" "$ASSETS_DIR/"
+
+        if [ -d "$OVERLAY_DIR" ]; then
+          run cp -rf "$OVERLAY_DIR/"* "$ASSETS_DIR/"
+        fi
+      fi
+    '';
   };
 
   fonts.fontconfig = {
@@ -196,7 +210,7 @@ in
     colorScheme = "dark";
     cursorTheme.name = "Breeze_Hacked";
     cursorTheme.size = 24;
-    cursorTheme.package = pkgs.breeze-hacked-cursor-theme;
+    cursorTheme.package = pkgs.breeze-samwave;
     font = {
       name = "Iosevka SciFi Extended";
       size = 11;
@@ -6715,6 +6729,7 @@ in
         savestate_auto_load = "true";
         history_list_enable = "true";
         rgui_show_start_screen = "false";
+        xmb_theme = "5";
         show_hidden_file = "true";
         config_save_on_exit = "true";
         input_driver = "wayland";
@@ -6733,6 +6748,8 @@ in
         video_smooth = "true";
         video_shader_dir = "${pkgs.libretro-shaders-slang}/share/libretro/shaders/shaders_slang";
         libretro_info_path = "${pkgs.libretro-core-info}/share/retroarch/cores/";
+        assets_directory = "/data/Games/RetroArch/assets";
+        dynamic_wallpapers_directory = "/data/Games/RetroArch/assets/wallpapers";
         video_shader_enable = "true";
         video_font_enable = "true";
         audio_enable = "true";
@@ -7217,6 +7234,21 @@ in
         };
       };
       preset = "Bass Enhancing + Perfect EQ - Low Latency";
+    };
+  };
+  systemd.user = {
+    paths.retroarch-dotart-patch = {
+      Unit.Description = "Watch RetroArch Dot-Art assets for Online Updater changes";
+      Path.PathModified = "/data/Games/RetroArch/assets/xmb/dot-art/png";
+      Install.WantedBy = [ "default.target" ];
+    };
+
+    services.retroarch-dotart-patch = {
+      Unit.Description = "Re-apply Dot-Art community expansions over RetroArch assets";
+      Service = {
+        Type = "oneshot";
+        ExecStart = "${pkgs.bash}/bin/bash -c 'sleep 3 && [ -d /data/Games/RetroArch/dot-art-overlay ] && cp -rf /data/Games/RetroArch/dot-art-overlay/* /data/Games/RetroArch/assets/'";
+      };
     };
   };
 }

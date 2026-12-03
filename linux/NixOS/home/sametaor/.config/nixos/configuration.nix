@@ -1018,7 +1018,7 @@ in
         bluez-tools
         brightnessctl
         browsh
-        breeze-hacked-cursor-theme
+        breeze-samwave
         (btop-cuda.override {
           cudaSupport = true;
         })
