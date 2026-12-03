@@ -455,7 +455,7 @@ in
       settings = {
         default_session = {
           user = "greeter";
-          command = getExe' pkgs.tuigreet "tuigreet";
+          command = lib.getExe' pkgs.tuigreet "tuigreet";
         };
       };
     };

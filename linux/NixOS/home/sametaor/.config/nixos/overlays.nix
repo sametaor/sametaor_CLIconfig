@@ -7,14 +7,14 @@
   (final: prev: {
     breeze-samwave =
       (prev.breeze-hacked-cursor-theme.override {
-        accentColor = "#36F8EC";
+        accentColor = "#FEF709";
         baseColor = "#20192B";
-        logoColor = "#EFEEFF";
+        logoColor = "#F809C9";
       }).overrideAttrs
         (old: {
           # Runs before the recolour step, while the base is still #192629
           prePatch = (old.prePatch or "") + ''
-            sed -i -E '/style="[^"]*fill:#192629/s/style="([^"]*)"/style="\1;opacity:1;stroke:#F809C9;stroke-width:1;stroke-opacity:1"/' src/cursors.svg
+            sed -i -E '/style="[^"]*fill:#192629/s/style="([^"]*)"/style="\1;opacity:1;stroke:#36F8EC;stroke-width:1;stroke-opacity:1"/' src/cursors.svg
           '';
         });
   })
