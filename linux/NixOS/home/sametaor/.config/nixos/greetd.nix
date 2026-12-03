@@ -1,0 +1,204 @@
+# greetd with a Quickshell (Qt/QML) greeter and tuigreet as a safety net. Import from configuration.nix:
+#   imports = [ ./greetd.nix ];
+# Expects the repo layout  .config/nixos/greetd.nix  and  .config/quickshell/{samwave,greeter}.
+#
+# Boot flow: greetd -> samwave-greeter-session -> cage -> quickshell greeter.
+# If cage or the QML never gets ready (crash, load error, no GPU), the same script execs tuigreet instead,
+# so there is always a login prompt. Log of the last attempt: /var/cache/samwave-greeter/greeter.log
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  cfg = config.samwave.greeter;
+  quickshellDir = ../quickshell;
+  bar = quickshellDir + "/samwave";
+  stateDir = "/var/cache/samwave-greeter";
+  tuigreet = pkgs.tuigreet or pkgs.greetd.tuigreet;
+  waylandSessions = "${config.services.displayManager.sessionData.desktops}/share/wayland-sessions";
+
+  # files the greeter shares with the bar
+  shared = [
+    "components/ChamferBox.qml"
+    "components/Hatch.qml"
+    "services/Theme.qml"
+    "services/Battery.qml"
+  ];
+
+  # The greeter runs as the `greeter` user and can't read ~/.config, so it is copied into the store.
+  # There it is flattened into one directory (the `import qs.*` lines are dropped); Quickshell builds the
+  # qmldir for a flat config itself, so none is written here. The symlinks in greeter/ only serve running
+  # it straight from the repo.
+  greeterConfig = pkgs.runCommand "samwave-greeter" { } ''
+    mkdir -p $out
+    cp ${quickshellDir + "/greeter"}/*.qml $out/
+    ${lib.concatMapStrings (f: "cp ${bar + "/${f}"} $out/${baseNameOf f}\n") shared}
+    chmod u+w $out/*.qml
+    sed -i '/^import qs\./d' $out/*.qml
+  '';
+
+  avatarDir = pkgs.linkFarm "samwave-avatars" (
+    lib.mapAttrsToList (name: path: { inherit name path; }) cfg.avatars
+  );
+
+  # Login sessions (Hyprland, mango, ...) as JSON, read by the greeter
+  sessionsJson =
+    pkgs.runCommand "samwave-sessions.json" { nativeBuildInputs = [ pkgs.jq ]; }
+      ''
+        for f in ${waylandSessions}/*.desktop; do
+          jq -n \
+            --arg id "$(basename "$f" .desktop)" \
+            --arg name "$(sed -n 's/^Name=//p' "$f" | head -n1)" \
+            --arg exec "$(sed -n 's/^Exec=//p' "$f" | head -n1)" \
+            '{ id: $id, name: $name, exec: $exec }'
+        done | jq -s . > $out
+      '';
+
+  loginUsers = lib.attrNames (lib.filterAttrs (_: u: u.isNormalUser) config.users.users);
+
+  tuigreetCmd = lib.concatStringsSep " " [
+    (lib.getExe tuigreet)
+    "--time"
+    "--asterisks"
+    "--remember"
+    "--remember-user-session"
+    "--sessions ${waylandSessions}"
+    "--cmd ${lib.escapeShellArg cfg.tuigreetFallbackCommand}"
+  ];
+
+  greeterSession = pkgs.writeShellScript "samwave-greeter-session" ''
+    export PATH=${lib.makeBinPath [ pkgs.coreutils ]}:$PATH
+    log=${stateDir}/greeter.log
+    ready=${stateDir}/ready
+
+    fallback() {
+      echo "samwave-greeter: $1 -> falling back to tuigreet" | tee -a "$log" >&2
+      exec ${tuigreetCmd}
+    }
+
+    ${lib.optionalString (!cfg.quickshell.enable) ''fallback "quickshell greeter disabled in config"''}
+
+    rm -f "$ready"
+    echo "=== $(date) samwave greeter start ===" > "$log"
+
+    export XCURSOR_THEME=Breeze_Hacked
+    export XCURSOR_SIZE=24
+    export XCURSOR_PATH=${pkgs.breeze-samwave}/share/icons
+    export XDG_CACHE_HOME=${stateDir}
+    export XDG_STATE_HOME=${stateDir}
+    export WLR_NO_HARDWARE_CURSORS=1
+    ${lib.optionalString cfg.debug "export QML_IMPORT_TRACE=1"}
+    ${lib.optionalString (cfg.drmDevice != "") ''
+      # WLR_DRM_DEVICES is colon separated, so a by-path link (it contains colons) must be resolved first
+      drm=$(readlink -f ${lib.escapeShellArg cfg.drmDevice})
+      [ -e "$drm" ] && export WLR_DRM_DEVICES="$drm"
+    ''}
+    export SAMWAVE_USERS=${lib.concatStringsSep "," loginUsers}
+    export SAMWAVE_SESSIONS=${sessionsJson}
+    export SAMWAVE_STATE=${stateDir}
+    export SAMWAVE_READY="$ready"
+    export SAMWAVE_TOUCH=${pkgs.coreutils}/bin/touch
+    export SAMWAVE_SHELL=${pkgs.bash}/bin/bash
+    export SAMWAVE_HOST=${config.networking.hostName}
+    export SAMWAVE_CURL=${lib.getExe pkgs.curl}
+    export SAMWAVE_AVATARS=${avatarDir}
+    export SAMWAVE_LOCATION=${lib.escapeShellArg cfg.location}
+    export SAMWAVE_NEWS_FEED=${lib.escapeShellArg cfg.newsFeed}
+
+    {
+      echo "--- greeter config ---"
+      ls -l ${greeterConfig}
+      echo "--- start ---"
+    } >> "$log" 2>&1
+
+    ${lib.getExe pkgs.cage} -s -m last -- ${lib.getExe pkgs.quickshell} -p ${greeterConfig} >> "$log" 2>&1 &
+    pid=$!
+
+    # wait until the UI reports it loaded; give up if it dies or takes too long
+    for _ in $(seq 1 ${toString (cfg.readyTimeout * 4)}); do
+      [ -e "$ready" ] && break
+      kill -0 "$pid" 2>/dev/null || break
+      sleep 0.25
+    done
+
+    if [ ! -e "$ready" ]; then
+      kill -TERM "$pid" 2>/dev/null
+      wait "$pid" 2>/dev/null
+      fallback "quickshell greeter did not start (see $log)"
+    fi
+
+    # up and running: from here on its exit status is greetd's business
+    wait "$pid"
+  '';
+in
+{
+  options.samwave.greeter = {
+    quickshell.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Use the Quickshell greeter; false means tuigreet only.";
+    };
+    debug = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Verbose QML import tracing in the greeter log.";
+    };
+    readyTimeout = lib.mkOption {
+      type = lib.types.ints.positive;
+      default = 25;
+      description = "Seconds to wait for the Quickshell greeter before falling back to tuigreet.";
+    };
+    drmDevice = lib.mkOption {
+      type = lib.types.str;
+      default = "";
+      example = "/dev/dri/by-path/pci-0000:00:02.0-card";
+      description = "GPU for the greeter (WLR_DRM_DEVICES); pick the iGPU to keep the NVIDIA card asleep. Empty = automatic.";
+    };
+    tuigreetFallbackCommand = lib.mkOption {
+      type = lib.types.str;
+      default = "uwsm start default";
+      description = "Session tuigreet starts when none is picked from its list.";
+    };
+    avatars = lib.mkOption {
+      type = lib.types.attrsOf lib.types.path;
+      default = { };
+      example = lib.literalExpression "{ sametaor = ./avatar.png; }";
+      description = "Login photo per user. Without one the greeter shows a placeholder.";
+    };
+    location = lib.mkOption {
+      type = lib.types.str;
+      default = "";
+      example = "New Delhi";
+      description = "Place for the weather module; empty = guessed from the IP address.";
+    };
+    newsFeed = lib.mkOption {
+      type = lib.types.str;
+      default = "https://feeds.bbci.co.uk/news/rss.xml";
+      description = "RSS feed for the news module; empty hides the module.";
+    };
+  };
+
+  config = {
+    services = {
+      displayManager.sddm.enable = lib.mkForce false;
+      greetd = {
+        enable = true;
+        settings.default_session = {
+          command = "${greeterSession}";
+          user = "greeter";
+        };
+      };
+    };
+
+    users.users.greeter.extraGroups = [ "video" ];
+    systemd.tmpfiles.rules = [
+      "d ${stateDir} 0755 greeter greeter -"
+      "d /var/cache/tuigreet 0755 greeter greeter -"
+    ];
+
+    # unlock gnome-keyring with the login password
+    security.pam.services.greetd.enableGnomeKeyring = true;
+  };
+}

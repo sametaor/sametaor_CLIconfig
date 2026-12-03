@@ -34,6 +34,7 @@ in
     ./alg-rgb.nix
     ./rclone.nix
     ./cachix.nix
+    ./greetd.nix
   ];
   i18n = {
     defaultLocale = "en_US.UTF-8";
@@ -449,16 +450,19 @@ in
     timeZone = "Asia/Kolkata";
     hardwareClockInLocalTime = true;
   };
+  samwave.greeter = {
+    drmDevice = "/dev/dri/by-path/pci-0000:00:02.0-card"; # Intel iGPU (your intelBusId 0:2:0), keeps the NVIDIA card asleep at login
+  };
   services = {
-    greetd = {
-      enable = true;
-      settings = {
-        default_session = {
-          user = "greeter";
-          command = lib.getExe' pkgs.tuigreet "tuigreet";
-        };
-      };
-    };
+   # greetd = {
+   #   enable = true;
+   #   settings = {
+   #     default_session = {
+   #       user = "greeter";
+   #       command = lib.getExe' pkgs.tuigreet "tuigreet";
+   #     };
+   #   };
+   # };
     upower.enable = true;
     kmscon = {
       enable = true;
