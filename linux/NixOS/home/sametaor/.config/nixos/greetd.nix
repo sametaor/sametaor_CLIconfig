@@ -9,15 +9,11 @@
 }:
 let
   quickshellDir = ../quickshell;
-  bar = quickshellDir + "/samwave";
 
-  # The greeter runs as the `greeter` user and can't read ~/.config, so it is copied into the store
-  # together with the two files it shares with the bar.
+  # The greeter runs as the `greeter` user and can't read ~/.config, so it is copied into the store.
+  # greeter/components and greeter/services are symlinks to the files it shares with the bar.
   greeterConfig = pkgs.runCommand "samwave-greeter" { } ''
-    mkdir -p $out/components $out/services
-    cp ${quickshellDir + "/greeter"}/*.qml $out/
-    cp ${bar + "/components/ChamferBox.qml"} $out/components/
-    cp ${bar + "/services/Theme.qml"} $out/services/
+    cp -rL ${quickshellDir + "/greeter"} $out
   '';
 
   # Login sessions (Hyprland, mango, ...) as JSON, read by the greeter
