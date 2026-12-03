@@ -32,6 +32,7 @@ in
   imports = [
     ./hardware-configuration.nix
     ./alg-rgb.nix
+    ./greetd.nix
     ./rclone.nix
     ./cachix.nix
   ];
@@ -495,21 +496,6 @@ in
     avahi = {
       enable = true;
       nssmdns4 = true;
-    };
-    displayManager.sddm = {
-      enable = true;
-      wayland.enable = true;
-      wayland.compositor = "kwin";
-      setupScript = ''
-        			${pkgs.xrdb}/bin/xrdb -merge - <<EOF
-        			Xcursor.theme: Breeze_Hacked
-        			Xcursor.size: 24
-        			EOF
-        		'';
-      settings.Theme = {
-        CursorTheme = "Breeze_Hacked";
-        CursorSize = 24;
-      };
     };
     pipewire = {
       enable = true;
