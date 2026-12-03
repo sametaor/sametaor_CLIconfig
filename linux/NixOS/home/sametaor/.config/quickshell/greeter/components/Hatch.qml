@@ -1,1 +1,0 @@
-../../samwave/components/Hatch.qml

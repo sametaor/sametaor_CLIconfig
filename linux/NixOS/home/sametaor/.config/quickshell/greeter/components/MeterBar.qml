@@ -1,1 +1,0 @@
-../../samwave/components/MeterBar.qml

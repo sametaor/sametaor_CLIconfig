@@ -32,7 +32,6 @@ in
   imports = [
     ./hardware-configuration.nix
     ./alg-rgb.nix
-    ./greetd.nix
     ./rclone.nix
     ./cachix.nix
   ];
@@ -451,6 +450,15 @@ in
     hardwareClockInLocalTime = true;
   };
   services = {
+    greetd = {
+      enable = true;
+      settings = {
+        default_session = {
+          user = "greeter";
+          command = getExe' pkgs.tuigreet "tuigreet";
+        };
+      };
+    };
     upower.enable = true;
     kmscon = {
       enable = true;

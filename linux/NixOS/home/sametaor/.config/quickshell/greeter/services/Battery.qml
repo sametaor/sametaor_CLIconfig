@@ -1,1 +1,0 @@
-../../samwave/services/Battery.qml
