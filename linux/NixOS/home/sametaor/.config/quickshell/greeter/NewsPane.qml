@@ -11,7 +11,10 @@ ChamferBox {
     readonly property real headerHeight: 100
     readonly property real rowHeight: 88
 
-    cutTL: 50
+    property real cut: 22
+    property real bigCut: 66
+    cutTL: bigCut
+    cutBR: cut
     lineWidth: 2
     lineColor: Theme.cyan
     fillColor: "#b00a0612"
@@ -28,8 +31,9 @@ ChamferBox {
 
     Rectangle {
         x: root.strip
+        y: Math.max(0, root.bigCut - root.strip)
         width: 2
-        height: parent.height
+        height: parent.height - y
         color: Theme.cyan
     }
 
@@ -43,6 +47,20 @@ ChamferBox {
         color: Theme.text
         font.family: Theme.font
         font.pixelSize: 40
+    }
+
+    Text {
+        x: root.strip + 2
+        y: root.headerHeight
+        width: parent.width - root.strip - 2
+        height: 60
+        visible: root.headlines.length === 0
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+        text: "NO HEADLINES"
+        color: Theme.dim
+        font.family: Theme.font
+        font.pixelSize: 18
     }
 
     Repeater {

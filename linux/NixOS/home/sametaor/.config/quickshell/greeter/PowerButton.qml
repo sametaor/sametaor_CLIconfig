@@ -29,13 +29,13 @@ Item {
         cutTR: root.flip ? 14 : 0
         cutBL: root.flip ? 14 : 0
         lineWidth: 2
-        lineColor: root.armed || area.containsMouse ? Theme.magenta : Theme.text
-        fillColor: root.armed ? "#33F809C9" : area.containsMouse ? Theme.hoverFill : "#b00a0612"
+        lineColor: root.armed || area.containsMouse ? Theme.yellow : Theme.magenta
+        fillColor: root.armed ? "#33FEF709" : area.containsMouse ? "#22FEF709" : "#b00a0612"
 
         Text {
             anchors.centerIn: parent
             text: root.glyph
-            color: root.armed ? Theme.magenta : Theme.text
+            color: root.armed || area.containsMouse ? Theme.yellow : Theme.magenta
             font.family: Theme.iconFont
             font.pixelSize: 38
         }
@@ -46,7 +46,7 @@ Item {
         y: -28
         visible: root.armed || area.containsMouse
         text: root.armed ? "CONFIRM " + root.label : root.label
-        color: root.armed ? Theme.magenta : Theme.dim
+        color: root.armed ? Theme.yellow : Theme.dim
         font.family: Theme.font
         font.pixelSize: 17
     }

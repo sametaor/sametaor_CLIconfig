@@ -3,43 +3,52 @@ import Quickshell
 import Quickshell.Io
 import qs.services
 
-// Live system journal, newest line at the bottom
+// Live system journal filling a chamfered pane, newest line at the bottom.
+// cutTR and cutBL describe the pane's cut corners so the text stays inside them.
 Item {
     id: root
 
+    property real cutTR: 0
+    property real cutBL: 0
     property var lines: []
-    readonly property int maxLines: 40
 
-    clip: true
+    readonly property real margin: 11
+    readonly property real rowHeight: 13
+    readonly property int rowCount: Math.floor((height - 2 * margin) / rowHeight)
+    readonly property var shown: lines.slice(-rowCount)
 
     Process {
         running: true
-        command: [Quickshell.env("SAMWAVE_JOURNALCTL") || "journalctl", "-b", "-f", "-n", "60", "-o", "short-monotonic", "--no-hostname"]
+        command: [Quickshell.env("SAMWAVE_JOURNALCTL") || "journalctl", "-b", "-f", "-n", "80", "-o", "short-monotonic", "--no-hostname"]
         stdout: SplitParser {
             onRead: data => {
-                const next = root.lines.concat([data]);
-                root.lines = next.slice(-root.maxLines);
+                root.lines = root.lines.concat([data]).slice(-100);
             }
         }
     }
 
-    Column {
-        anchors.bottom: parent.bottom
-        width: parent.width
+    Repeater {
+        model: root.shown
 
-        Repeater {
-            model: root.lines
+        Text {
+            id: row
+            required property int index
+            required property string modelData
 
-            Text {
-                required property string modelData
+            // row index counted from the bottom, so new lines push the old ones up
+            readonly property real rowTop: root.height - root.margin - (root.shown.length - index) * root.rowHeight
+            readonly property real rowLeft: Math.max(root.margin, rowTop + root.rowHeight - (root.height - root.cutBL) + 4)
+            readonly property real rowRight: Math.min(root.width - root.margin, root.width - root.cutTR + rowTop - 4)
 
-                width: root.width
-                text: modelData
-                elide: Text.ElideRight
-                color: /fail|error|fatal|denied/i.test(modelData) ? Theme.magenta : /warn/i.test(modelData) ? Theme.yellow : Theme.dim
-                font.family: "monospace"
-                font.pixelSize: 11
-            }
+            x: rowLeft
+            y: rowTop
+            width: Math.max(0, rowRight - rowLeft)
+            visible: rowTop >= root.margin
+            text: modelData
+            elide: Text.ElideRight
+            color: /fail|error|fatal|denied/i.test(modelData) ? Theme.magenta : /warn/i.test(modelData) ? Theme.yellow : Theme.dim
+            font.family: "monospace"
+            font.pixelSize: 11
         }
     }
 }

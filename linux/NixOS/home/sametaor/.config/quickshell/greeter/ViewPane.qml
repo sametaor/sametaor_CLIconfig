@@ -3,64 +3,47 @@ import QtQuick.Shapes
 import qs.components
 import qs.services
 
-// Tall left pane: a card with a see-through slanted window cut into it, like the calendar spine
+// Tall left pane: the live boot log fills it, with a tinted see-through band like the calendar spine
 Item {
     id: root
+
+    property real cut: 22
+    property real cutTR: 66
 
     width: 303
     height: 638
 
-    readonly property string hole: "M11 11 L100 11 L292 203 L292 352 L11 71 Z"
-
-    // the card hides the parts of the log that fall outside the window
-    BootLog {
-        x: 11
-        y: 11
-        width: 281
-        height: 341
-    }
-
-    Shape {
-        anchors.fill: parent
-        preferredRendererType: Shape.CurveRenderer
-
-        ShapePath {
-            fillColor: "#0a0612"
-            strokeColor: "transparent"
-            fillRule: ShapePath.OddEvenFill
-            PathSvg {
-                path: frame.outline + " " + root.hole
-            }
-        }
-    }
-
-    // translucent tint over the window
-    Shape {
-        anchors.fill: parent
-        preferredRendererType: Shape.CurveRenderer
-
-        ShapePath {
-            fillColor: "#1236F8EC"
-            strokeColor: Theme.cyan
-            strokeWidth: 2
-            joinStyle: ShapePath.MiterJoin
-            PathSvg {
-                path: root.hole
-            }
-        }
-    }
+    readonly property string band: "M11 11 L100 11 L292 203 L292 352 L11 71 Z"
 
     ChamferBox {
-        id: frame
         anchors.fill: parent
-        cutBL: 44
-        cutTR: 157
+        cutBL: root.cut
+        cutTR: root.cutTR
         lineWidth: 2
         lineColor: Theme.cyan
-        fillColor: "transparent"
+        fillColor: "#b00a0612"
         innerStripes: ({
-                "tr": 1
+                "tr": 2
             })
-        innerStripeGap: 20
+        innerStripeGap: 10
+    }
+
+    BootLog {
+        anchors.fill: parent
+        cutTR: root.cutTR
+        cutBL: root.cut
+    }
+
+    Shape {
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+
+        ShapePath {
+            fillColor: "#99FEF709"
+            strokeColor: "transparent"
+            PathSvg {
+                path: root.band
+            }
+        }
     }
 }

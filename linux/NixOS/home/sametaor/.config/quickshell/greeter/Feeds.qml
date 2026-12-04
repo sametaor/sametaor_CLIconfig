@@ -1,4 +1,5 @@
 import QtQuick
+import QtQml
 import Quickshell
 import Quickshell.Io
 
@@ -8,7 +9,13 @@ Item {
 
     readonly property string curl: Quickshell.env("SAMWAVE_CURL") || "curl"
     readonly property string location: Quickshell.env("SAMWAVE_LOCATION") || ""
-    readonly property string newsFeed: Quickshell.env("SAMWAVE_NEWS_FEED") || ""
+    // space separated RSS/Atom urls; unset (e.g. a manual run) uses the defaults, "-" turns the news off
+    readonly property var newsFeeds: {
+        const v = Quickshell.env("SAMWAVE_NEWS_FEEDS");
+        if (!v)
+            return ["https://feeds.bbci.co.uk/news/rss.xml", "https://www.aljazeera.com/xml/rss/all.xml"];
+        return v.split(/\s+/).filter(u => u && u !== "-");
+    }
 
     property var weather: null   // { city, temp, feels, desc, wind }
     property var quote: ({
@@ -61,16 +68,34 @@ Item {
         }
     }
 
-    Process {
-        id: newsProc
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const out = [];
-                const re = /<item>[\s\S]*?<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/g;
-                let m;
-                while ((m = re.exec(text)) !== null && out.length < 5)
-                    out.push(root.clean(m[1]));
-                root.news = out;
+    property var perFeed: ({})
+
+    // headlines of every source, interleaved so each one gets a share of the pane
+    function addNews(i, text) {
+        const out = [];
+        const re = /<(?:item|entry)[\s>][\s\S]*?<title[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/g;
+        let m;
+        while ((m = re.exec(text)) !== null && out.length < 6)
+            out.push(clean(m[1]));
+        const all = Object.assign({}, perFeed);
+        all[i] = out;
+        perFeed = all;
+        const merged = [];
+        for (let n = 0; n < 6; n++)
+            for (let k = 0; k < newsFeeds.length; k++)
+                if (all[k] && all[k][n])
+                    merged.push(all[k][n]);
+        news = merged;
+    }
+
+    Instantiator {
+        id: newsProcs
+        model: root.newsFeeds
+
+        delegate: Process {
+            required property int index
+            stdout: StdioCollector {
+                onStreamFinished: root.addNews(index, text)
             }
         }
     }
@@ -86,10 +111,13 @@ Item {
 
     Timer {
         interval: root.news.length ? 1800000 : 20000
-        running: root.newsFeed !== ""
+        running: root.newsFeeds.length > 0
         repeat: true
         triggeredOnStart: true
-        onTriggered: root.get(newsProc, root.newsFeed)
+        onTriggered: {
+            for (let i = 0; i < newsProcs.count; i++)
+                root.get(newsProcs.objectAt(i), root.newsFeeds[i]);
+        }
     }
 
     Timer {

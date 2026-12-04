@@ -42,6 +42,7 @@ Item {
     ChamferBox {
         anchors.fill: parent
         cutTL: 18
+        cutBR: 18
         lineWidth: 2
         lineColor: Theme.cyan
         fillColor: "transparent"

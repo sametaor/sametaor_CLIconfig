@@ -1,11 +1,23 @@
 import QtQuick
-import qs.components
+import QtQuick.Effects
+import Quickshell
 import qs.services
 
-// Dark violet wash, faint grid and a frame that echoes the bar's chamfers
+// Wallpaper with blur and colour adjustments (or the violet gradient without one), plus a faint grid.
+// Set through SAMWAVE_BG (image path) and SAMWAVE_BG_BLUR (0..1), _BRIGHTNESS, _CONTRAST, _SATURATION (-1..1), _DIM (0..1)
 Item {
+    id: root
+
+    function num(name, fallback) {
+        const v = parseFloat(Quickshell.env(name));
+        return isNaN(v) ? fallback : v;
+    }
+
+    readonly property string image: Quickshell.env("SAMWAVE_BG") || ""
+
     Rectangle {
         anchors.fill: parent
+        visible: wallpaper.status !== Image.Ready
         gradient: Gradient {
             GradientStop {
                 position: 0
@@ -20,6 +32,36 @@ Item {
                 color: "#2a0f45"
             }
         }
+    }
+
+    Image {
+        id: wallpaper
+        anchors.fill: parent
+        visible: false
+        source: root.image ? "file://" + root.image : ""
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+    }
+
+    MultiEffect {
+        anchors.fill: parent
+        visible: wallpaper.status === Image.Ready
+        source: wallpaper
+        autoPaddingEnabled: false
+        blurEnabled: root.num("SAMWAVE_BG_BLUR", 0) > 0
+        blurMax: 64
+        blur: root.num("SAMWAVE_BG_BLUR", 0)
+        brightness: root.num("SAMWAVE_BG_BRIGHTNESS", 0)
+        contrast: root.num("SAMWAVE_BG_CONTRAST", 0)
+        saturation: root.num("SAMWAVE_BG_SATURATION", 0)
+    }
+
+    // darkens the picture so the panels stay readable
+    Rectangle {
+        anchors.fill: parent
+        visible: wallpaper.status === Image.Ready
+        color: "#0a0612"
+        opacity: root.num("SAMWAVE_BG_DIM", 0.35)
     }
 
     Repeater {
@@ -46,20 +88,5 @@ Item {
             color: Theme.cyan
             opacity: 0.045
         }
-    }
-
-    ChamferBox {
-        anchors.fill: parent
-        anchors.margins: 28
-        cutTL: 44
-        cutBR: 44
-        lineWidth: 2
-        lineColor: Theme.violet
-        fillColor: "transparent"
-        innerStripes: ({
-                "tl": 1,
-                "br": 2
-            })
-        innerStripeColor: Theme.violet
     }
 }

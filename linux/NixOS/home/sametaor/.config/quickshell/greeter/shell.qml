@@ -109,6 +109,12 @@ ShellRoot {
             return out.filter(a => !/^%[a-zA-Z]$/.test(a));
         }
 
+        // tuigreet for this round: the launcher script sees the flag and switches
+        function textLogin() {
+            Quickshell.execDetached([Quickshell.env("SAMWAVE_TOUCH") || "touch", Quickshell.env("SAMWAVE_ONCE")]);
+            quitTimer.start();
+        }
+
         function restoreLast() {
             try {
                 const last = JSON.parse(lastFile.text());
@@ -271,9 +277,7 @@ ShellRoot {
                     win.cycleSession(event.modifiers & Qt.ShiftModifier ? -1 : 1);
                     event.accepted = true;
                 } else if (event.key === Qt.Key_F12) {
-                    // text login (tuigreet) for this round: the launcher script sees the flag and switches
-                    Quickshell.execDetached([Quickshell.env("SAMWAVE_TOUCH") || "touch", Quickshell.env("SAMWAVE_ONCE")]);
-                    quitTimer.start();
+                    win.textLogin();
                     event.accepted = true;
                 } else if (event.key === Qt.Key_Escape) {
                     win.begin();
@@ -295,6 +299,8 @@ ShellRoot {
                 id: stage
                 width: 1920
                 height: 1080
+                readonly property real cut: 22
+                readonly property real bigCut: 66
                 anchors.centerIn: parent
                 scale: Math.min(viewport.width / width, viewport.height / height)
                 opacity: win.leaving ? 0 : 1
@@ -339,14 +345,13 @@ ShellRoot {
 
                 // ---- left column
                 Module {
-                    x: 72
-                    y: 57
+                    x: 44
+                    y: 29
                     width: 303
                     height: 250
                     title: feeds.weather ? feeds.weather.city.toUpperCase() : "LOCATION"
-                    cutTL: 16
-                    cutTR: 22
-                    cutBR: 44
+                    cutTL: stage.cut
+                    cutBR: stage.bigCut
 
                     Column {
                         x: 22
@@ -394,20 +399,21 @@ ShellRoot {
                 }
 
                 ViewPane {
-                    x: 72
-                    y: 332
+                    cut: stage.cut
+                    height: 747
+                    x: 44
+                    y: 304
                 }
 
                 // ---- right column
                 Module {
-                    x: 1545
-                    y: 57
+                    x: 1573
+                    y: 29
                     width: 303
                     height: 250
                     title: "QOTD"
-                    cutTL: 16
-                    cutTR: 22
-                    cutBL: 44
+                    cutTR: stage.cut
+                    cutBL: stage.bigCut
 
                     Column {
                         anchors.fill: parent
@@ -441,24 +447,25 @@ ShellRoot {
                 }
 
                 NewsPane {
-                    x: 1545
-                    y: 332
+                    x: 1573
+                    y: 304
                     width: 303
-                    height: 532
-                    visible: headlines.length > 0
+                    height: 637
+                    cut: stage.cut
+                    bigCut: stage.bigCut
+                    visible: feeds.newsFeeds.length > 0
                     headlines: feeds.news
                 }
 
                 Module {
-                    x: 1545
-                    y: 885
+                    x: 1573
+                    y: 966
                     width: 303
                     height: 85
                     headerHeight: 36
                     title: "BATTERY"
-                    cutTL: 16
-                    cutTR: 16
-                    cutBR: 16
+                    cutTR: stage.cut
+                    cutBL: stage.cut
                     visible: Battery.present
 
                     BatteryMeter {
@@ -508,15 +515,23 @@ ShellRoot {
                     width: 272
                     height: 34
                     text: win.user
+                    cutTL: 14
+                    cutTR: 14
+                    cutBL: 0
+                    cutBR: 0
                     fontSize: 22
                 }
 
                 Pill {
                     id: fieldBox
                     x: 960 - 136 + shake
-                    y: 620
+                    y: 618
                     width: 272
                     height: 34
+                    cutTL: 0
+                    cutTR: 0
+                    cutBL: 14
+                    cutBR: 14
                     property real shake: 0
                     lineColor: win.statusError && !win.awaiting ? Theme.magenta : win.awaiting ? Theme.cyan : Theme.violet
 
@@ -567,23 +582,28 @@ ShellRoot {
 
                     // password dots pop in as you type and ripple while the login is checked
                     Row {
-                        anchors.centerIn: parent
+                        x: (parent.width - width) / 2
+                        height: parent.height
                         spacing: 6
                         visible: !win.echo
 
                         Repeater {
                             model: win.dotCount
 
-                            Rectangle {
+                            ChamferBox {
                                 id: dot
                                 required property int index
                                 property real grow: 0
 
-                                width: 9
-                                height: 9
-                                rotation: 45
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 10
+                                height: 10
+                                cutTL: 3
+                                cutBR: 3
+                                lineWidth: 1
+                                lineColor: "transparent"
                                 scale: grow
-                                color: win.statusError && !win.awaiting ? Theme.magenta : Theme.cyan
+                                fillColor: win.statusError && !win.awaiting ? Theme.magenta : Theme.cyan
                                 Component.onCompleted: grow = 1
 
                                 Behavior on grow {
@@ -680,6 +700,10 @@ ShellRoot {
                     width: 190
                     height: 32
                     text: win.session ? win.session.name : "-"
+                    cutTL: 0
+                    cutBR: 0
+                    cutTR: 14
+                    cutBL: 14
                     fontSize: 18
                 }
 
@@ -692,19 +716,31 @@ ShellRoot {
                     onClicked: win.cycleSession(1)
                 }
 
-                Text {
-                    x: 110
-                    y: 1000
+                Pill {
+                    x: 960 - 95
+                    y: 871
+                    width: 190
+                    height: 32
                     text: "F12  TEXT LOGIN"
-                    color: Theme.dim
-                    font.family: Theme.font
-                    font.pixelSize: 16
+                    textColor: Theme.yellow
+                    lineColor: Theme.yellow
+                    cutTL: 0
+                    cutBR: 0
+                    cutTR: 14
+                    cutBL: 14
+                    fontSize: 16
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: win.textLogin()
+                    }
                 }
 
                 // ---- bottom centre: power
                 Row {
                     x: 960 - width / 2
-                    y: 898
+                    y: 979
                     spacing: 6
 
                     PowerButton {

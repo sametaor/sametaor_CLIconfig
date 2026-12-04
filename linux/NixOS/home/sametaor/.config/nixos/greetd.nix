@@ -122,6 +122,14 @@ let
       [ -e "$drm" ] && export WLR_DRM_DEVICES="$drm"
     ''}
     export SAMWAVE_JOURNALCTL=${config.systemd.package}/bin/journalctl
+    ${lib.optionalString (cfg.background.image != null) ''
+      export SAMWAVE_BG=${cfg.background.image}
+      export SAMWAVE_BG_BLUR=${toString cfg.background.blur}
+      export SAMWAVE_BG_BRIGHTNESS=${toString cfg.background.brightness}
+      export SAMWAVE_BG_CONTRAST=${toString cfg.background.contrast}
+      export SAMWAVE_BG_SATURATION=${toString cfg.background.saturation}
+      export SAMWAVE_BG_DIM=${toString cfg.background.dim}
+    ''}
     export SAMWAVE_USERS=${lib.concatStringsSep "," loginUsers}
     export SAMWAVE_SESSIONS=${sessionsJson}
     export SAMWAVE_STATE=${stateDir}
@@ -134,7 +142,7 @@ let
     export SAMWAVE_CURL=${lib.getExe pkgs.curl}
     export SAMWAVE_AVATARS=${avatarDir}
     export SAMWAVE_LOCATION=${lib.escapeShellArg cfg.location}
-    export SAMWAVE_NEWS_FEED=${lib.escapeShellArg cfg.newsFeed}
+    export SAMWAVE_NEWS_FEEDS=${lib.escapeShellArg (if cfg.newsFeeds == [ ] then "-" else lib.concatStringsSep " " cfg.newsFeeds)}
 
     {
       echo "--- greeter config ---"
@@ -209,6 +217,39 @@ in
       default = "uwsm start default";
       description = "Session tuigreet starts when none is picked from its list.";
     };
+    background = {
+      image = lib.mkOption {
+        type = lib.types.nullOr lib.types.path;
+        default = null;
+        example = lib.literalExpression "./wallpaper.png";
+        description = "Wallpaper for the greeter; null keeps the violet gradient.";
+      };
+      blur = lib.mkOption {
+        type = lib.types.numbers.between 0 1;
+        default = 0.4;
+        description = "Blur amount, 0 (sharp) to 1 (strongest).";
+      };
+      brightness = lib.mkOption {
+        type = lib.types.numbers.between (-1) 1;
+        default = 0;
+        description = "Brightness, -1 to 1 (0 = unchanged).";
+      };
+      contrast = lib.mkOption {
+        type = lib.types.numbers.between (-1) 1;
+        default = 0;
+        description = "Contrast, -1 to 1 (0 = unchanged).";
+      };
+      saturation = lib.mkOption {
+        type = lib.types.numbers.between (-1) 1;
+        default = 0;
+        description = "Colour saturation, -1 (grey) to 1 (0 = unchanged).";
+      };
+      dim = lib.mkOption {
+        type = lib.types.numbers.between 0 1;
+        default = 0.35;
+        description = "Dark overlay on top of the picture to keep the panels readable.";
+      };
+    };
     avatars = lib.mkOption {
       type = lib.types.attrsOf lib.types.path;
       default = { };
@@ -221,10 +262,13 @@ in
       example = "New Delhi";
       description = "Place for the weather module; empty = guessed from the IP address.";
     };
-    newsFeed = lib.mkOption {
-      type = lib.types.str;
-      default = "https://feeds.bbci.co.uk/news/rss.xml";
-      description = "RSS feed for the news module; empty hides the module.";
+    newsFeeds = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [
+        "https://feeds.bbci.co.uk/news/rss.xml"
+        "https://www.aljazeera.com/xml/rss/all.xml"
+      ];
+      description = "RSS/Atom feeds for the news module, merged together; an empty list hides the module.";
     };
   };
 
