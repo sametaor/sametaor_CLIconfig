@@ -82,6 +82,7 @@ let
       exec ${tuigreetCmd}
     }
 
+    [ -e "$log" ] && mv -f "$log" "$log.prev"
     echo "=== $(date) samwave greeter start ===" > "$log"
 
     ${lib.optionalString (!cfg.quickshell.enable) ''fallback "quickshell greeter disabled in config"''}
@@ -120,6 +121,7 @@ let
       drm=$(readlink -f ${lib.escapeShellArg cfg.drmDevice})
       [ -e "$drm" ] && export WLR_DRM_DEVICES="$drm"
     ''}
+    export SAMWAVE_JOURNALCTL=${config.systemd.package}/bin/journalctl
     export SAMWAVE_USERS=${lib.concatStringsSep "," loginUsers}
     export SAMWAVE_SESSIONS=${sessionsJson}
     export SAMWAVE_STATE=${stateDir}
@@ -140,19 +142,24 @@ let
       echo "--- start ---"
     } >> "$log" 2>&1
 
-    ${lib.getExe pkgs.cage} -s -m last -- ${lib.getExe pkgs.quickshell} -p ${greeterConfig} >> "$log" 2>&1 &
-    pid=$!
-
-    # wait until the UI reports it loaded; give up if it dies or takes too long
-    for _ in $(seq 1 ${toString (cfg.readyTimeout * 4)}); do
-      [ -e "$ready" ] && break
-      kill -0 "$pid" 2>/dev/null || break
-      sleep 0.25
+    # right after a logout the old session can still hold the GPU/VT for a moment, so retry before giving up
+    pid=
+    for attempt in 1 2 3; do
+      rm -f "$ready"
+      echo "--- attempt $attempt ---" >> "$log"
+      ${lib.getExe pkgs.cage} -d -s -m last -- ${lib.getExe pkgs.quickshell} -p ${greeterConfig} >> "$log" 2>&1 &
+      pid=$!
+      for _ in $(seq 1 ${toString (cfg.readyTimeout * 4)}); do
+        [ -e "$ready" ] && break 2
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 0.25
+      done
+      kill -TERM "$pid" 2>/dev/null
+      wait "$pid" 2>/dev/null
+      sleep 1
     done
 
     if [ ! -e "$ready" ]; then
-      kill -TERM "$pid" 2>/dev/null
-      wait "$pid" 2>/dev/null
       fallback "quickshell greeter did not start (see $log)"
     fi
 
@@ -183,7 +190,7 @@ in
     };
     loopGuardSeconds = lib.mkOption {
       type = lib.types.ints.unsigned;
-      default = 90;
+      default = 15;
       description = "If the greeter restarts within this many seconds of a login, assume a login loop and show tuigreet once. 0 disables.";
     };
     readyTimeout = lib.mkOption {
@@ -233,7 +240,10 @@ in
       };
     };
 
-    users.users.greeter.extraGroups = [ "video" ];
+    users.users.greeter.extraGroups = [
+      "video"
+      "systemd-journal"
+    ];
     systemd.tmpfiles.rules = [
       "d ${stateDir} 0755 greeter greeter -"
       "d /var/cache/tuigreet 0755 greeter greeter -"

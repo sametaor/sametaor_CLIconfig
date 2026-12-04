@@ -10,6 +10,13 @@ ShellRoot {
     FloatingWindow {
         id: win
 
+        // fill the whole screen
+        readonly property size screenSize: Quickshell.screens.length ? Qt.size(Quickshell.screens[0].width, Quickshell.screens[0].height) : Qt.size(1920, 1080)
+        implicitWidth: screenSize.width
+        implicitHeight: screenSize.height
+        minimumSize: screenSize
+        maximumSize: screenSize
+
         // login state
         readonly property var users: (Quickshell.env("SAMWAVE_USERS") || "").split(",").filter(u => u)
         property int userIndex: 0
@@ -25,6 +32,8 @@ ShellRoot {
         property bool leaving: false
         property bool capsLock: false
         property bool numLock: false
+        property int submitted: 0
+        readonly property int dotCount: Math.min(15, awaiting ? field.text.length : submitted)
 
         readonly property string user: users[userIndex] || ""
         readonly property var session: sessions[sessionIndex] || null
@@ -66,9 +75,38 @@ ShellRoot {
                 busy = true;
                 status = "";
                 console.log("samwave-greeter: sending response (" + field.text.length + " chars)");
+                submitted = field.text.length;
                 Greetd.respond(field.text);
                 field.text = "";
             }
+        }
+
+        // shell-style split of a .desktop Exec line (quotes honoured, %f/%u style field codes dropped)
+        function splitCommand(line) {
+            const out = [];
+            let cur = "", quote = "", started = false;
+            for (const ch of line) {
+                if (quote) {
+                    if (ch === quote)
+                        quote = "";
+                    else
+                        cur += ch;
+                } else if (ch === "\"" || ch === "'") {
+                    quote = ch;
+                    started = true;
+                } else if (/\s/.test(ch)) {
+                    if (started || cur) {
+                        out.push(cur);
+                        cur = "";
+                        started = false;
+                    }
+                } else {
+                    cur += ch;
+                }
+            }
+            if (started || cur)
+                out.push(cur);
+            return out.filter(a => !/^%[a-zA-Z]$/.test(a));
         }
 
         function restoreLast() {
@@ -127,10 +165,12 @@ ShellRoot {
             id: launchTimer
             interval: 450
             onTriggered: {
-                const sh = Quickshell.env("SAMWAVE_SHELL") || "/bin/sh";
-                const cmd = [sh, "-lc", "exec " + win.session.exec];
-                console.log("samwave-greeter: launching " + JSON.stringify(cmd));
-                Greetd.launch(cmd, ["XDG_SESSION_TYPE=wayland"]);
+                // run the session's Exec line directly with the desktop variables, the way tuigreet does
+                const cmd = win.splitCommand(win.session.exec);
+                const desktop = win.session.desktop || win.session.name;
+                const env = ["XDG_SESSION_TYPE=wayland", "XDG_SESSION_DESKTOP=" + desktop, "XDG_CURRENT_DESKTOP=" + desktop, "DESKTOP_SESSION=" + win.session.id];
+                console.log("samwave-greeter: launching " + JSON.stringify(cmd) + " env " + JSON.stringify(env));
+                Greetd.launch(cmd, env);
             }
         }
 
@@ -160,6 +200,7 @@ ShellRoot {
                 win.busy = true;
                 win.status = message ? message.toUpperCase() : "ACCESS DENIED";
                 win.statusError = true;
+                shaker.restart();
                 retry.restart();
             }
 
@@ -472,15 +513,31 @@ ShellRoot {
 
                 Pill {
                     id: fieldBox
-                    x: 960 - 136
+                    x: 960 - 136 + shake
                     y: 620
                     width: 272
                     height: 34
-                    lineColor: win.awaiting ? Theme.cyan : Theme.violet
+                    property real shake: 0
+                    lineColor: win.statusError && !win.awaiting ? Theme.magenta : win.awaiting ? Theme.cyan : Theme.violet
+
+                    Behavior on lineColor {
+                        ColorAnimation {
+                            duration: 200
+                        }
+                    }
+
+                    SequentialAnimation {
+                        id: shaker
+                        NumberAnimation { target: fieldBox; property: "shake"; to: 14; duration: 50 }
+                        NumberAnimation { target: fieldBox; property: "shake"; to: -12; duration: 80 }
+                        NumberAnimation { target: fieldBox; property: "shake"; to: 8; duration: 70 }
+                        NumberAnimation { target: fieldBox; property: "shake"; to: -4; duration: 60 }
+                        NumberAnimation { target: fieldBox; property: "shake"; to: 0; duration: 50 }
+                    }
 
                     Text {
                         anchors.centerIn: parent
-                        visible: field.text.length === 0
+                        visible: win.dotCount === 0 && field.text.length === 0
                         text: win.awaiting ? win.prompt : "..."
                         color: Theme.dim
                         font.family: Theme.font
@@ -497,7 +554,7 @@ ShellRoot {
                         enabled: win.awaiting
                         echoMode: win.echo ? TextInput.Normal : TextInput.Password
                         passwordCharacter: "\u25cf"
-                        color: Theme.text
+                        color: win.echo ? Theme.text : "transparent"
                         font.family: Theme.font
                         font.pixelSize: 18
                         clip: true
@@ -508,8 +565,67 @@ ShellRoot {
                         onAccepted: win.submit()
                     }
 
+                    // password dots pop in as you type and ripple while the login is checked
+                    Row {
+                        anchors.centerIn: parent
+                        spacing: 6
+                        visible: !win.echo
+
+                        Repeater {
+                            model: win.dotCount
+
+                            Rectangle {
+                                id: dot
+                                required property int index
+                                property real grow: 0
+
+                                width: 9
+                                height: 9
+                                rotation: 45
+                                scale: grow
+                                color: win.statusError && !win.awaiting ? Theme.magenta : Theme.cyan
+                                Component.onCompleted: grow = 1
+
+                                Behavior on grow {
+                                    NumberAnimation {
+                                        duration: 180
+                                        easing.type: Easing.OutBack
+                                    }
+                                }
+
+                                SequentialAnimation on opacity {
+                                    running: win.busy && !win.awaiting
+                                    loops: Animation.Infinite
+                                    onRunningChanged: if (!running) dot.opacity = 1
+
+                                    PauseAnimation { duration: dot.index * 70 }
+                                    NumberAnimation { to: 0.25; duration: 220 }
+                                    NumberAnimation { to: 1; duration: 220 }
+                                    PauseAnimation { duration: Math.max(0, (win.dotCount - dot.index) * 70) }
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            id: caret
+                            width: 9
+                            height: 18
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: win.awaiting && field.activeFocus && win.dotCount > 0
+                            color: Theme.cyan
+
+                            SequentialAnimation on opacity {
+                                running: caret.visible
+                                loops: Animation.Infinite
+                                NumberAnimation { to: 0.1; duration: 500 }
+                                NumberAnimation { to: 1; duration: 500 }
+                            }
+                        }
+                    }
+
                     MouseArea {
                         anchors.fill: parent
+                        cursorShape: Qt.IBeamCursor
                         onClicked: field.forceActiveFocus()
                     }
                 }

@@ -12,12 +12,20 @@ Item {
 
     readonly property string hole: "M11 11 L100 11 L292 203 L292 352 L11 71 Z"
 
+    // the card hides the parts of the log that fall outside the window
+    BootLog {
+        x: 11
+        y: 11
+        width: 281
+        height: 341
+    }
+
     Shape {
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {
-            fillColor: "#b00a0612"
+            fillColor: "#0a0612"
             strokeColor: "transparent"
             fillRule: ShapePath.OddEvenFill
             PathSvg {

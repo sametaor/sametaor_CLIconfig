@@ -62,10 +62,8 @@ Singleton {
     }
 
     function logout() {
-        if (mango)
-            Mango.dispatch("quit");
-        else
-            Quickshell.execDetached(["hyprctl", "dispatch", "exit"]);
+        // ends the login session, which works the same under UWSM for Hyprland and mango
+        Quickshell.execDetached(["sh", "-c", "loginctl terminate-session \"$XDG_SESSION_ID\" || loginctl terminate-user \"$USER\""]);
     }
 
     function view(n) {
