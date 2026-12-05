@@ -9,7 +9,8 @@ Item {
 
     property string user
     readonly property string dir: Quickshell.env("SAMWAVE_AVATARS") || ""
-    readonly property var candidates: [dir ? "file://" + dir + "/" + user : "", "file:///var/lib/AccountsService/icons/" + user].filter(s => s)
+    readonly property string home: Quickshell.env("HOME") || ""
+    readonly property var candidates: [dir ? "file://" + dir + "/" + user : "", home ? "file://" + home + "/.face" : "", "file:///var/lib/AccountsService/icons/" + user].filter(s => s)
     property int tryIndex: 0
 
     onUserChanged: tryIndex = 0

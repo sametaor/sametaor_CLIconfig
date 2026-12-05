@@ -1,0 +1,1 @@
+../../greeter/NewsPane.qml

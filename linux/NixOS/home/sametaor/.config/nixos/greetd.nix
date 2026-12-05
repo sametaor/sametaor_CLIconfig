@@ -115,6 +115,8 @@ let
     export XDG_CACHE_HOME=${stateDir}
     export XDG_STATE_HOME=${stateDir}
     export WLR_NO_HARDWARE_CURSORS=1
+    # scan-out failures on some Intel/NVIDIA setups make wlroots drop the greeter; a greeter does not need it
+    export WLR_SCENE_DISABLE_DIRECT_SCANOUT=1
     ${lib.optionalString cfg.debug "export QML_IMPORT_TRACE=1"}
     ${lib.optionalString (cfg.drmDevice != "") ''
       # WLR_DRM_DEVICES is colon separated, so a by-path link (it contains colons) must be resolved first
@@ -152,7 +154,7 @@ let
 
     # right after a logout the old session can still hold the GPU/VT for a moment, so retry before giving up
     pid=
-    for attempt in 1 2 3; do
+    for attempt in 1 2 3 4; do
       rm -f "$ready"
       echo "--- attempt $attempt ---" >> "$log"
       ${lib.getExe pkgs.cage} -d -s -m last -- ${lib.getExe pkgs.quickshell} -p ${greeterConfig} >> "$log" 2>&1 &
@@ -164,7 +166,7 @@ let
       done
       kill -TERM "$pid" 2>/dev/null
       wait "$pid" 2>/dev/null
-      sleep 1
+      sleep 2
     done
 
     if [ ! -e "$ready" ]; then

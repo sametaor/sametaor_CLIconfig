@@ -3,13 +3,15 @@ import Quickshell
 import qs.components
 import qs.services
 
-// Click once to arm, again within 3 s to run
+// Click once to arm, again within 3 s to run (or run at once with confirm: false)
 Item {
     id: root
 
     property string glyph
     property string label
     property var command: []
+    property var action: null   // runs instead of `command` when set
+    property bool confirm: true
     property bool armed: false
     property bool flip: false
 
@@ -57,12 +59,16 @@ Item {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: {
-            if (!root.armed) {
+            if (root.confirm && !root.armed) {
                 root.armed = true;
                 disarm.restart();
                 return;
             }
-            Quickshell.execDetached(root.command);
+            root.armed = false;
+            if (root.action)
+                root.action();
+            else
+                Quickshell.execDetached(root.command);
         }
     }
 }
