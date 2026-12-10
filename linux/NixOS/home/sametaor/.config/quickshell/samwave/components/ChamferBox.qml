@@ -16,6 +16,12 @@ Item {
     property color lineColor: "#36F8EC"
     property real lineWidth: 1
 
+    // circuit-board artwork pressed into the fill (see CircuitPattern)
+    property bool pattern: false
+    property real patternUnit: 20
+    property int patternSeed: 7
+    property real patternStrength: 1
+
     property var innerStripes: ({})
     // centre-to-centre distance (perpendicular to the chamfer) between the chamfer and each echo line
     property real innerStripeGap: 7
@@ -99,6 +105,17 @@ Item {
             PathSvg {
                 path: root.outline
             }
+        }
+    }
+
+    Loader {
+        anchors.fill: parent
+        active: root.pattern
+        sourceComponent: CircuitPattern {
+            unit: root.patternUnit
+            seed: root.patternSeed
+            strength: root.patternStrength
+            clipPath: root.outline + " Z"
         }
     }
 

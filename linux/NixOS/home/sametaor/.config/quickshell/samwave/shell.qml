@@ -1,6 +1,7 @@
 import Quickshell
 import qs.bar
 import qs.bar.notifications
+import qs.lock
 import qs.services
 
 ShellRoot {
@@ -11,5 +12,7 @@ ShellRoot {
     }
     NotificationToasts {
         barHeight: Ui.barHeight
+    }
+    Lock {
     }
 }

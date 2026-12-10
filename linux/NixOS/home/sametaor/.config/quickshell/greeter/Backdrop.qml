@@ -4,7 +4,8 @@ import Quickshell
 import qs.services
 
 // Wallpaper with blur and colour adjustments (or the violet gradient without one), plus a faint grid.
-// Set through SAMWAVE_BG (image path) and SAMWAVE_BG_BLUR (0..1), _BRIGHTNESS, _CONTRAST, _SATURATION (-1..1), _DIM (0..1)
+// Defaults come from SAMWAVE_BG (image path) and SAMWAVE_BG_BLUR (0..1), _BRIGHTNESS, _CONTRAST, _SATURATION (-1..1), _DIM (0..1);
+// the lock screen sets the properties from lock.conf instead
 Item {
     id: root
 
@@ -13,7 +14,12 @@ Item {
         return isNaN(v) ? fallback : v;
     }
 
-    readonly property string image: Quickshell.env("SAMWAVE_BG") || ""
+    property string image: Quickshell.env("SAMWAVE_BG") || ""
+    property real blur: num("SAMWAVE_BG_BLUR", 0)
+    property real brightness: num("SAMWAVE_BG_BRIGHTNESS", 0)
+    property real contrast: num("SAMWAVE_BG_CONTRAST", 0)
+    property real saturation: num("SAMWAVE_BG_SATURATION", 0)
+    property real dim: num("SAMWAVE_BG_DIM", 0.35)
 
     Rectangle {
         anchors.fill: parent
@@ -48,12 +54,12 @@ Item {
         visible: wallpaper.status === Image.Ready
         source: wallpaper
         autoPaddingEnabled: false
-        blurEnabled: root.num("SAMWAVE_BG_BLUR", 0) > 0
+        blurEnabled: root.blur > 0
         blurMax: 64
-        blur: root.num("SAMWAVE_BG_BLUR", 0)
-        brightness: root.num("SAMWAVE_BG_BRIGHTNESS", 0)
-        contrast: root.num("SAMWAVE_BG_CONTRAST", 0)
-        saturation: root.num("SAMWAVE_BG_SATURATION", 0)
+        blur: root.blur
+        brightness: root.brightness
+        contrast: root.contrast
+        saturation: root.saturation
     }
 
     // darkens the picture so the panels stay readable
@@ -61,7 +67,7 @@ Item {
         anchors.fill: parent
         visible: wallpaper.status === Image.Ready
         color: "#0a0612"
-        opacity: root.num("SAMWAVE_BG_DIM", 0.35)
+        opacity: root.dim
     }
 
     Repeater {

@@ -13,6 +13,8 @@ import qs.services
 Item {
     id: root
 
+    Component.onCompleted: Modules.register("tray", () => root.toggleOverflow())
+
     // ---- geometry ----
     property real iconSize: 14
     property real iconSpacing: 6
@@ -453,6 +455,7 @@ Item {
             CutFrame {
                 anchors.fill: parent
                 cut: root.cutSize
+                pattern: false
                 fillColor: root.menuBackground
                 lineColor: root.borderColor
 
@@ -537,6 +540,7 @@ Item {
             CutFrame {
                 anchors.fill: parent
                 cut: root.cutSize
+                pattern: false
                 fillColor: root.menuBackground
                 lineColor: root.borderColor
                 focus: true
@@ -800,6 +804,7 @@ Item {
             CutFrame {
                 anchors.fill: parent
                 cut: root.cutSize
+                pattern: false
                 fillColor: root.menuBackground
                 lineColor: root.borderColor
                 focus: true

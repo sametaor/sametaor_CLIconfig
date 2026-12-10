@@ -47,6 +47,8 @@ Item {
         lineWidth: 2
         lineColor: Theme.cyan
         fillColor: "transparent"
+        pattern: true
+        patternUnit: 8
         innerStripes: ({
                 "tl": 2
             })

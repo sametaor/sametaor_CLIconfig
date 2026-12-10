@@ -77,6 +77,13 @@ Item {
         }
     }
 
+    CircuitPattern {
+        anchors.fill: parent
+        unit: 7
+        seed: 3
+        clipPath: "M12 0 L" + root.width + " 0 L" + root.width + " 12 L1920 20 L1910 30 L1458 30 L1443.5 45 L1000.5 45 L985.5 30 L970 45 L725 45 L725 30 L680 30 L665 45 L400 45 L385 " + root.height + " L0 " + root.height + " L0 12 Z"
+    }
+
     Repeater {
         model: root.slashes
         delegate: Rectangle {

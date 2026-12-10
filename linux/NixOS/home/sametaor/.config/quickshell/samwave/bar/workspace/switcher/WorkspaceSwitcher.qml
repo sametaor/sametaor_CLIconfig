@@ -65,6 +65,8 @@ PopupWindow {
                 anchors.margins: root.lineWidth / 2
                 cutTL: 20
                 cutBR: 20
+                pattern: true
+                patternUnit: 14
                 fillColor: Theme.panelFill
                 lineColor: Theme.cyan
                 lineWidth: root.lineWidth

@@ -184,3 +184,10 @@ function rects(windows, layout) {
     });
     return out;
 }
+
+// Cut corners per switcher cell (1..10), row by row; the middle pair of each row forms an octagon.
+const SHAPES = ["tl br", "tr bl", "tl tr", "tl br", "tr bl", "tr bl", "tl br", "bl br", "tr bl", "tl br"];
+
+function shapeOf(cell) {
+    return SHAPES[(cell - 1) % 10];
+}

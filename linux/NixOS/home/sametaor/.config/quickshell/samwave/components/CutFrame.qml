@@ -10,6 +10,9 @@ Item {
     property color fillColor: "#f01a1030"
     property color lineColor: "#36F8EC"
     property real lineWidth: 1
+    property bool pattern: true
+    property real patternUnit: 20
+    property int patternSeed: 11
     // inset by half the stroke so the outline isn't clipped by the window edge
     readonly property real o: lineWidth / 2
 
@@ -51,6 +54,16 @@ Item {
                 x: cf.o + cf.cut
                 y: cf.o
             }
+        }
+    }
+
+    Loader {
+        anchors.fill: parent
+        active: cf.pattern
+        sourceComponent: CircuitPattern {
+            unit: cf.patternUnit
+            seed: cf.patternSeed
+            clipPath: "M" + (cf.o + cf.cut) + " " + cf.o + " L" + (cf.width - cf.o) + " " + cf.o + " L" + (cf.width - cf.o) + " " + (cf.height - cf.o - cf.cut) + " L" + (cf.width - cf.o - cf.cut) + " " + (cf.height - cf.o) + " L" + cf.o + " " + (cf.height - cf.o) + " L" + cf.o + " " + (cf.o + cf.cut) + " Z"
         }
     }
 }

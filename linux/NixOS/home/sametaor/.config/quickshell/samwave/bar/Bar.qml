@@ -9,6 +9,7 @@ import qs.bar.workspace
 import qs.bar.workspace.switcher
 import qs.bar.workspace.overview
 import qs.components
+import qs.menu
 import qs.services
 
 // The top bar window. Module x positions are in the bar-frame coordinates
@@ -24,10 +25,70 @@ PanelWindow {
     implicitHeight: stage.height
     color: "transparent"
 
+    // ---- auto-hide: the bar slides away and a thin strip at the top edge brings it back on hover ----
+    readonly property real hotStrip: 3 * Ui.scale
+    property bool revealed: true
+    readonly property bool wantShown: !Settings.autoHide || hover.hovered || Popups.any || Modules.revealRequest
+    onWantShownChanged: {
+        if (wantShown) {
+            hideTimer.stop();
+            revealed = true;
+        } else {
+            hideTimer.restart();
+        }
+    }
+
+    Timer {
+        id: hideTimer
+        interval: 450
+        onTriggered: bar.revealed = false
+    }
+
+    exclusionMode: Settings.autoHide ? ExclusionMode.Ignore : ExclusionMode.Auto
+
+    // only the visible part of the window takes pointer input
+    mask: Region {
+        item: hit
+    }
+
+    Item {
+        id: hit
+        width: bar.width
+        height: bar.revealed || !Settings.autoHide ? stage.height : bar.hotStrip
+
+        HoverHandler {
+            id: hover
+        }
+    }
+
+    Component.onCompleted: Modules.register("workspaces", () => Compositor.mango ? overview.toggle() : switcher.toggle())
+
+    // a faint line marks the hot strip while the bar is tucked away
+    Rectangle {
+        width: bar.width
+        height: Math.max(1, bar.hotStrip - 1)
+        color: Theme.cyan
+        opacity: Settings.autoHide && !bar.revealed ? 0.45 : 0
+        Behavior on opacity {
+            NumberAnimation {
+                duration: 150
+            }
+        }
+    }
+
     // full-height strip at a fixed x; its child is centred on that x
     component Slot: Item {
         anchors.top: parent.top
         anchors.bottom: parent.bottom
+    }
+
+    // full-screen workspace overview; on mango it replaces mango's own (qs -c samwave ipc call switcher toggle)
+    SwitcherOverlay {
+        id: overview
+    }
+
+    // application / window / process / emoji / command menu (the logo opens it)
+    Menu {
     }
 
     // everything inside is laid out at the 1920 px design size and scaled to the screen
@@ -35,6 +96,14 @@ PanelWindow {
         id: stage
         designWidth: bar.width / Ui.scale
         designHeight: 60
+        y: bar.revealed || !Settings.autoHide ? 0 : -height
+
+        Behavior on y {
+            NumberAnimation {
+                duration: 180
+                easing.type: Easing.OutCubic
+            }
+        }
 
         // a click on the bar's empty parts closes any open popup
         MouseArea {
@@ -53,11 +122,24 @@ PanelWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -11
             }
-            // click the tag name / logo to open the workspace switcher
+            // click the logo to open the menu
             MouseArea {
-                anchors.fill: wsInfo
+                anchors.left: wsInfo.left
+                anchors.top: wsInfo.top
+                anchors.bottom: wsInfo.bottom
+                width: wsInfo.logoSize
                 cursorShape: Qt.PointingHandCursor
-                onClicked: switcher.toggle()
+                onClicked: Modules.toggle("menu")
+            }
+            // click the tag name to open the workspace switcher
+            MouseArea {
+                anchors.left: wsInfo.left
+                anchors.leftMargin: wsInfo.logoSize + wsInfo.spacing
+                anchors.right: wsInfo.right
+                anchors.top: wsInfo.top
+                anchors.bottom: wsInfo.bottom
+                cursorShape: Qt.PointingHandCursor
+                onClicked: Compositor.mango ? overview.toggle() : switcher.toggle()
             }
             WorkspaceIndicator {
                 anchors.left: parent.left

@@ -64,6 +64,7 @@ PanelWindow {
                     cut: root.chamfer
                     app: modelData.appName
                     icon: modelData.appIcon
+                    entry: modelData.desktopEntry
                     summary: modelData.summary
                     body: modelData.body
                     urgency: modelData.urgency

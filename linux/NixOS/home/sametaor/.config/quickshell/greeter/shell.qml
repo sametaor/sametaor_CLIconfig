@@ -436,7 +436,8 @@ ShellRoot {
                         Text {
                             width: parent.width
                             horizontalAlignment: Text.AlignRight
-                            text: "- " + feeds.quote.author
+                            visible: text !== ""
+                            text: feeds.quote.author ? "- " + feeds.quote.author : ""
                             color: Theme.dim
                             font.family: Theme.font
                             font.pixelSize: 18
@@ -454,7 +455,9 @@ ShellRoot {
                     cut: stage.cut
                     bigCut: stage.bigCut
                     visible: feeds.newsFeeds.length > 0
-                    headlines: feeds.news
+                    sources: feeds.sources
+                    onWanted: index => feeds.ensure(index)
+                    onLoadMore: index => feeds.more(index)
                 }
 
                 Module {

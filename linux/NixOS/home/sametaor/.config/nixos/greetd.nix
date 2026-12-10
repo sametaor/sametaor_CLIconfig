@@ -13,6 +13,15 @@
 }:
 let
   cfg = config.samwave.greeter;
+
+  quotesJson = pkgs.writeText "samwave-quotes.json" (builtins.toJSON cfg.quotes);
+  quotesPath =
+    if cfg.quotesFile != null then
+      cfg.quotesFile
+    else if cfg.quotes != [ ] then
+      quotesJson
+    else
+      null;
   quickshellDir = ../quickshell;
   bar = quickshellDir + "/samwave";
   stateDir = "/var/cache/samwave-greeter";
@@ -23,6 +32,8 @@ let
   shared = [
     "components/ChamferBox.qml"
     "components/Hatch.qml"
+    "components/CircuitPattern.qml"
+    "components/circuit.js"
     "services/Theme.qml"
     "services/Battery.qml"
   ];
@@ -144,6 +155,7 @@ let
     export SAMWAVE_CURL=${lib.getExe pkgs.curl}
     export SAMWAVE_AVATARS=${avatarDir}
     export SAMWAVE_LOCATION=${lib.escapeShellArg cfg.location}
+    export SAMWAVE_QUOTES=${lib.escapeShellArg (if quotesPath == null then "" else toString quotesPath)}
     export SAMWAVE_NEWS_FEEDS=${lib.escapeShellArg (if cfg.newsFeeds == [ ] then "-" else lib.concatStringsSep " " cfg.newsFeeds)}
 
     {
@@ -270,11 +282,34 @@ in
         "https://feeds.bbci.co.uk/news/rss.xml"
         "https://www.aljazeera.com/xml/rss/all.xml"
       ];
-      description = "RSS/Atom feeds for the news module, merged together; an empty list hides the module.";
+      description = "RSS/Atom feeds for the news module, one page per feed; an empty list hides the module.";
+    };
+    quotes = lib.mkOption {
+      type = lib.types.listOf (
+        lib.types.submodule {
+          options = {
+            text = lib.mkOption { type = lib.types.str; };
+            author = lib.mkOption {
+              type = lib.types.str;
+              default = "";
+            };
+          };
+        }
+      );
+      default = [ ];
+      example = lib.literalExpression ''[ { text = "Simplicity is the ultimate sophistication."; author = "Leonardo da Vinci"; } ]'';
+      description = "Quotes for the quote module, one picked per day. Empty = online quote of the day. Also written to /etc/samwave/quotes.json for the lock screen.";
+    };
+    quotesFile = lib.mkOption {
+      type = lib.types.nullOr lib.types.path;
+      default = null;
+      description = "JSON or TOML file of quotes, used instead of the quotes option.";
     };
   };
 
   config = {
+    environment.etc = lib.mkIf (quotesPath != null) { "samwave/quotes.json".source = quotesPath; };
+
     services = {
       displayManager.sddm.enable = lib.mkForce false;
       greetd = {

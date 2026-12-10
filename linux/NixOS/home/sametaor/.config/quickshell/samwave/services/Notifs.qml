@@ -23,6 +23,7 @@ Singleton {
             "uid": Date.now() + "-" + n.id,
             "app": n.appName,
             "icon": n.appIcon,
+            "entry": n.desktopEntry,
             "summary": n.summary,
             "body": n.body,
             "urgency": n.urgency,

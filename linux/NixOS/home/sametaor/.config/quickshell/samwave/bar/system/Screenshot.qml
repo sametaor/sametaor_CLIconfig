@@ -1,8 +1,11 @@
 import QtQuick
 import Quickshell.Io
+import qs.services
 
 Item {
     id: root
+
+    Component.onCompleted: Modules.register("screenshot", () => shotProcess.running = true)
     width: 38
     height: 27
 

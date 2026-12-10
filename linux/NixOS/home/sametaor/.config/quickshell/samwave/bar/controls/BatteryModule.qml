@@ -88,6 +88,8 @@ BarBox {
 
     BarPopup {
         id: popup
+
+    Component.onCompleted: Modules.register("battery", () => popup.toggle())
         target: box
         popupWidth: 250
 

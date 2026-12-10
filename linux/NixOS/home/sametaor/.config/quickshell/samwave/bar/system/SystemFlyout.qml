@@ -8,6 +8,8 @@ import qs.services
 PopupWindow {
     id: root
 
+    Component.onCompleted: Modules.register("system", () => root.toggle())
+
     property Item target: null
 
     // live values, bound by SysMon
@@ -123,6 +125,7 @@ PopupWindow {
                 anchors.margins: root.lineWidth / 2
                 cutTL: 24
                 cutBR: 24
+                pattern: true
                 fillColor: Theme.panelFill
                 lineColor: Theme.cyan
                 lineWidth: root.lineWidth

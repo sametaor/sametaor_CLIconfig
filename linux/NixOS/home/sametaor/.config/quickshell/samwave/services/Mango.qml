@@ -62,6 +62,8 @@ Singleton {
                     "appId": c.appId,
                     "urgent": c.urgent,
                     "tag": c.tag,
+                    "monitor": c.monitor,
+                    "geom": c.geom,
                     "wayland": at >= 0 ? handles.splice(at, 1)[0] : null
                 }
             });

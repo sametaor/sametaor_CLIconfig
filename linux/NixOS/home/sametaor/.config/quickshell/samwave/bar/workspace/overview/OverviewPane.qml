@@ -2,6 +2,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
+import QtQuick.Effects
+import QtQuick.Shapes
 import "overviewLayout.js" as OvLayout
 import qs.services
 
@@ -50,7 +52,7 @@ Item {
         const w = windowsHere();
         let s = "";
         for (let i = 0; i < w.length; i++)
-            s += w[i].key + (w[i].focused ? "*" : "") + ",";
+            s += w[i].key + (w[i].focused ? "*" : "") + (w[i].ref.geom ? ":" + Object.values(w[i].ref.geom).join(".") : "") + ",";
         return s;
     }
 
@@ -69,6 +71,35 @@ Item {
 
     function focusWindow(tl) {
         Compositor.focusWindow(tl);
+    }
+
+    // mango has no per-window capture (that is a Hyprland-only protocol), so its thumbnails are
+    // a crop of the output capture around the window; only windows on the visible tag can be shown
+    readonly property var barScreen: QsWindow.window ? QsWindow.window.screen : null
+
+    function cropFor(tl) {
+        if (!Compositor.mango || !tl || !tl.geom || tl.tag !== Mango.activeTag)
+            return null;
+        const scr = Quickshell.screens.find(x => x.name === tl.monitor) || barScreen;
+        if (!scr)
+            return null;
+        let x = tl.geom.x, y = tl.geom.y;
+        // coordinates in the global layout rather than per output
+        if (!(x >= 0 && x < scr.width && y >= 0 && y < scr.height)) {
+            x -= scr.x;
+            y -= scr.y;
+        }
+        const x0 = Math.max(0, x), y0 = Math.max(0, y);
+        const x1 = Math.min(scr.width, x + tl.geom.w), y1 = Math.min(scr.height, y + tl.geom.h);
+        if (x1 - x0 < 8 || y1 - y0 < 8)
+            return null;
+        return {
+            "screen": scr,
+            "x": x0,
+            "y": y0,
+            "w": x1 - x0,
+            "h": y1 - y0
+        };
     }
 
     // desktop-entry + icon-theme lookups are slow-ish: do each class once
@@ -155,8 +186,12 @@ Item {
                 armed = true;
             }
 
-            readonly property bool wantPreview: previewFailures <= 3 && pane.previewMode !== "icon" && (pane.previewMode === "all" || focused) && previewBoxW >= pane.previewMinWidth
-            readonly property bool showingPreview: wantPreview && shot.hasContent
+            readonly property var crop: pane.cropFor(tl)
+            readonly property var activeShot: crop ? cropShot : shot
+            readonly property bool capturable: crop !== null || !Compositor.mango
+
+            readonly property bool wantPreview: capturable && previewFailures <= 3 && pane.previewMode !== "icon" && (pane.previewMode === "all" || focused) && previewBoxW >= pane.previewMinWidth
+            readonly property bool showingPreview: wantPreview && activeShot.hasContent
             // a square icon of side s fits the parallelogram when pw - s >= s
             readonly property real iconSize: Math.max(8, Math.min(pane.iconMax, Math.floor(pw / 2)))
 
@@ -188,46 +223,91 @@ Item {
                 lineColor: pill.tl && pill.tl.urgent ? pane.alertColor : (pill.focused ? pane.accentColor : (pill.hot ? pane.lineColor : "#6636F8EC"))
             }
 
-            // ---- live preview (focused / wide pills) ----
-            ScreencopyView {
-                id: shot
+            // ---- live preview, filling the pill's parallelogram (cropped to it, not letterboxed) ----
+            Item {
+                id: thumb
                 visible: pill.wantPreview
-                anchors.centerIn: parent
-                captureSource: pill.wantPreview && pill.armed && pill.tl ? pill.tl.wayland : null
-                live: pane.previewInterval <= 0 && pill.wantPreview && pill.armed
-
-                // compositor ended the stream: drop the capture context and retry later
-                onStopped: {
-                    pill.previewFailures++;
-                    pill.armed = false;
-                    if (pill.previewFailures <= 3)
-                        retryTimer.restart();
+                width: pill.width
+                height: pill.h
+                layer.enabled: pill.wantPreview
+                layer.smooth: true
+                layer.effect: MultiEffect {
+                    maskEnabled: true
+                    maskSource: thumbMask
                 }
-                constraintSize.width: pill.previewBoxW
-                constraintSize.height: pill.previewH
-                opacity: hasContent ? 1 : 0
+
+                Item {
+                    anchors.fill: parent
+                    clip: true
+
+                    // Hyprland: the window itself, scaled up until it covers the box
+                    ScreencopyView {
+                        id: shot
+                        visible: pill.wantPreview && !pill.crop
+                        anchors.centerIn: parent
+                        captureSource: pill.wantPreview && !pill.crop && pill.armed && pill.tl ? pill.tl.wayland : null
+                        live: pane.previewInterval <= 0 && pill.wantPreview && !pill.crop && pill.armed
+                        constraintSize: Qt.size(thumb.width * 2, thumb.height * 2)
+                        scale: width > 0 && height > 0 ? Math.max(thumb.width / width, thumb.height / height) : 1
+
+                        // compositor ended the stream: drop the capture context and retry later
+                        onStopped: {
+                            pill.previewFailures++;
+                            pill.armed = false;
+                            if (pill.previewFailures <= 3)
+                                retryTimer.restart();
+                        }
+                    }
+
+                    // mango: the window's rectangle cut out of the output capture, covering the box
+                    ScreencopyView {
+                        id: cropShot
+                        readonly property real k: pill.crop ? Math.max(thumb.width / pill.crop.w, thumb.height / pill.crop.h) : 1
+                        visible: pill.wantPreview && !!pill.crop
+                        x: pill.crop ? thumb.width / 2 - (pill.crop.x + pill.crop.w / 2) * k : 0
+                        y: pill.crop ? thumb.height / 2 - (pill.crop.y + pill.crop.h / 2) * k : 0
+                        captureSource: pill.wantPreview && !!pill.crop && pill.armed ? pill.crop.screen : null
+                        live: pane.previewInterval <= 0 && pill.wantPreview && !!pill.crop && pill.armed
+                        constraintSize: pill.crop ? Qt.size(pill.crop.screen.width * k, pill.crop.screen.height * k) : Qt.size(1, 1)
+                        onStopped: {
+                            pill.previewFailures++;
+                            pill.armed = false;
+                            if (pill.previewFailures <= 3)
+                                retryTimer.restart();
+                        }
+                    }
+                }
+            }
+            // the pill's parallelogram, 2px inside its outline
+            Item {
+                id: thumbMask
+                visible: false
+                layer.enabled: true
+                width: pill.width
+                height: pill.h
+
+                Shape {
+                    anchors.fill: parent
+                    ShapePath {
+                        fillColor: "white"
+                        strokeColor: "transparent"
+                        PathSvg {
+                            path: "M" + (pill.h + 0.8) + " 2 L" + (pill.h + pill.dispW - 4.8) + " 2 L" + (pill.dispW - 0.8) + " " + (pill.h - 2) + " L4.8 " + (pill.h - 2) + " Z"
+                        }
+                    }
+                }
             }
             // one still frame per interval; the first waits 300ms for the capture context
             Timer {
-                interval: shot.hasContent ? Math.max(1, pane.previewInterval) : 300
+                interval: pill.activeShot.hasContent ? Math.max(1, pane.previewInterval) : 300
                 running: pane.previewInterval > 0 && pill.wantPreview && pill.armed
                 repeat: true
-                onTriggered: shot.captureFrame()
+                onTriggered: pill.activeShot.captureFrame()
             }
             Timer {
                 id: retryTimer
                 interval: 2000 * Math.max(1, pill.previewFailures)
                 onTriggered: pill.armed = true
-            }
-            Rectangle {
-                visible: pill.showingPreview
-                x: shot.x
-                y: shot.y
-                width: shot.width
-                height: shot.height
-                color: "transparent"
-                border.width: 1
-                border.color: "#5536F8EC"
             }
 
             // ---- app icon: centred normally, small badge on the thumbnail when previewing ----
@@ -242,8 +322,8 @@ Item {
             }
             Rectangle {
                 visible: pill.showingPreview
-                x: shot.x + shot.width - width + 2
-                y: shot.y + shot.height - height + 2
+                x: pill.dispW - width - 6
+                y: pill.h - height - 4
                 width: 12
                 height: 12
                 color: "#e01a1030"

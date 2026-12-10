@@ -13,6 +13,7 @@ Item {
 
     property string app: ""
     property string icon: ""
+    property string entry: ""         // desktop-entry hint sent by the app, if any
     property string summary: ""
     property string body: ""
     property int urgency: NotificationUrgency.Normal
@@ -35,6 +36,34 @@ Item {
     }
     readonly property bool hovered: hover.hovered
     readonly property real pocketWidth: 72
+
+    // the app's own launcher icon first (desktop entry from the hint, then by app name), then the icon the
+    // notification carried, then guesses from the names
+    function iconUrl(name) {
+        if (!name)
+            return "";
+        if (name.startsWith("/"))
+            return "file://" + name;
+        if (name.startsWith("file://"))
+            return name;
+        return Quickshell.iconPath(name, true);
+    }
+
+    readonly property string iconSource: {
+        let e = null;
+        if (entry !== "")
+            e = DesktopEntries.byId(entry) || DesktopEntries.heuristicLookup(entry);
+        if (!e && app !== "")
+            e = DesktopEntries.heuristicLookup(app);
+        const lower = app.toLowerCase();
+        const names = [e ? e.icon : "", icon, entry, lower, lower.replace(/\s+/g, "-")];
+        for (const n of names) {
+            const url = iconUrl(n);
+            if (url)
+                return url;
+        }
+        return "";
+    }
 
     implicitHeight: Math.max(84, content.implicitHeight + 24)
 
@@ -78,7 +107,7 @@ Item {
             width: 22
             height: 22
             visible: status === Image.Ready
-            source: root.icon !== "" ? Quickshell.iconPath(root.icon, true) : ""
+            source: root.iconSource
             sourceSize: Qt.size(44, 44)
             fillMode: Image.PreserveAspectFit
         }

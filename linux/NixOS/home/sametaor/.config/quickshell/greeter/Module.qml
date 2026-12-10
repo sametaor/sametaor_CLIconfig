@@ -14,6 +14,8 @@ ChamferBox {
     fillColor: "#b00a0612"
     lineColor: Theme.cyan
     lineWidth: 2
+    pattern: true
+    patternUnit: Math.max(9, Math.min(18, height / 7))
 
     Text {
         width: parent.width

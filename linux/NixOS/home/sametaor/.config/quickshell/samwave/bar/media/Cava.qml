@@ -9,7 +9,7 @@ Item {
     implicitWidth: 56
     implicitHeight: 24
 
-    // Must match the 'bars = 16' setting in your cava config
+    // Number of bars; the cava config is written for this count on every start
     property int barCount: 6
 
     // Stores the latest frame of audio values (0-100)
@@ -52,10 +52,15 @@ Item {
     // Idle/retro mode when not playing; it only animates while hovered
     property bool isIdle: !isPlaying
 
+    // The config is generated into the runtime dir, so nothing depends on where the shell folder lives
     Process {
         id: cavaProc
-        command: ["sh", "-c", "cava -p ~/.config/quickshell/bar.conf"]
+        command: ["sh", "-c", "f=\"${XDG_RUNTIME_DIR:-/tmp}/samwave-cava.conf\"; printf '%s\\n' '[general]' 'bars = " + root.barCount + "' 'framerate = 60' '[output]' 'method = raw' 'data_format = ascii' 'ascii_max_range = 100' 'bar_delimiter = 59' > \"$f\"; exec cava -p \"$f\""]
         running: true
+        onExited: restartTimer.restart()
+        stderr: SplitParser {
+            onRead: data => console.warn("cava:", data)
+        }
         stdout: SplitParser {
             onRead: data => {
                 let frame = data.trim().split(";");
@@ -67,6 +72,13 @@ Item {
                 root.audioLevels = newLevels;
             }
         }
+    }
+
+    // cava quits when the audio server restarts or isn't up yet at login: start it again
+    Timer {
+        id: restartTimer
+        interval: 2000
+        onTriggered: cavaProc.running = true
     }
 
     // Retro car radio demo state machine

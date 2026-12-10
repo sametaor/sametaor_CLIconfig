@@ -25,6 +25,7 @@ Item {
 
     Feeds {
         id: feeds
+        quotesFile: root.ctx.quotesFile
     }
 
     // keyboard lock LEDs, read from sysfs
@@ -67,6 +68,12 @@ Item {
 
         Backdrop {
             anchors.fill: parent
+            image: root.ctx.bgImage
+            blur: root.ctx.bgBlur
+            brightness: root.ctx.bgBrightness
+            contrast: root.ctx.bgContrast
+            saturation: root.ctx.bgSaturation
+            dim: root.ctx.bgDim
         }
 
         // 1920x1080 design stage, scaled to the screen
@@ -204,7 +211,8 @@ Item {
                     Text {
                         width: parent.width
                         horizontalAlignment: Text.AlignRight
-                        text: "- " + feeds.quote.author
+                        visible: text !== ""
+                        text: feeds.quote.author ? "- " + feeds.quote.author : ""
                         color: Theme.dim
                         font.family: Theme.font
                         font.pixelSize: 18
@@ -228,7 +236,9 @@ Item {
                     cut: stage.cut
                     bigCut: stage.bigCut
                     visible: feeds.newsFeeds.length > 0
-                    headlines: feeds.news
+                    sources: feeds.sources
+                    onWanted: index => feeds.ensure(index)
+                    onLoadMore: index => feeds.more(index)
                 }
 
                 LockMusic {
@@ -364,6 +374,7 @@ Item {
                         flip: index % 2 === 1
                         app: modelData.app
                         icon: modelData.icon
+                        entry: modelData.entry || ""
                         summary: modelData.summary
                         body: modelData.body
                         urgency: modelData.urgency

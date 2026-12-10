@@ -9,6 +9,8 @@ import Quickshell.Services.Mpris
 PopupWindow {
     id: flyout
 
+    Component.onCompleted: Modules.register("media", () => flyout.toggle())
+
     property Item target: null          // the bar item it hangs from
     property var player: null           // MprisPlayer or null
     property var players: []            // all MprisPlayers (for the switcher)

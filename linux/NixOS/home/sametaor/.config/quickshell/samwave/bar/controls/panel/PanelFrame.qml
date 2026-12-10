@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
+import qs.components
 import qs.services
 
 // The panel outline: header tab on the top-left (two parallel slants), chamfered
@@ -73,5 +74,12 @@ Item {
                 path: root.stripes
             }
         }
+    }
+
+    CircuitPattern {
+        anchors.fill: parent
+        unit: 22
+        seed: 5
+        clipPath: root.outline
     }
 }

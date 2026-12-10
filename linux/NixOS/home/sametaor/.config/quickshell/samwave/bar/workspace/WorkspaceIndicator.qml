@@ -81,7 +81,8 @@ Item {
             Rectangle {
                 property int targetWs: root.bank * root.count + index + 1
                 property bool isActive: root.activeId === targetWs
-                property bool urgent: Compositor.urgent(targetWs)
+                // a flagged window on the tag you are already looking at is not news
+                property bool urgent: Compositor.urgent(targetWs) && !isActive
                 property bool hovered: root.hoverIndex === index
                 width: root.cellW
                 height: root.cellH

@@ -87,6 +87,8 @@ BarBox {
 
     BarPopup {
         id: popup
+
+    Component.onCompleted: Modules.register("clipboard", () => popup.toggle())
         target: box
         popupWidth: 340
         onVisibleChanged: {

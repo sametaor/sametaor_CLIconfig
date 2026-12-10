@@ -23,11 +23,13 @@ in
   home = {
     username = "sametaor";
     homeDirectory = "/home/sametaor";
-    file.".config/nixos".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Projects/github/sametaor_CLIconfig/linux/NixOS/home/sametaor/.config/nixos";
+    file.".config/nixos".source =
+      config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Projects/github/sametaor_CLIconfig/linux/NixOS/home/sametaor/.config/nixos";
     # Live (out-of-store) link: ~/.config/quickshell -> the quickshell folder in the repo.
     # Edits to the QML show up immediately, no rebuild needed. `qs -c samwave` / `quickshell -c samwave` now work.
     # Don't also set programs.quickshell.configs while this whole-folder link exists.
-    file.".config/quickshell".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Projects/github/sametaor_CLIconfig/linux/NixOS/home/sametaor/.config/quickshell";
+    file.".config/quickshell".source =
+      config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Projects/github/sametaor_CLIconfig/linux/NixOS/home/sametaor/.config/quickshell";
     # This value determines the Home Manager release that your configuration is
     # compatible with. You should not change this, even if you update Home Manager.
     stateVersion = "26.05"; # Please check the release notes before changing
@@ -791,7 +793,10 @@ in
       xdgOpenUsePortal = true;
       config = {
         common.default = "gtk";
-        hyprland.preferred = [ "hyprland" "gtk" ];
+        hyprland.preferred = [
+          "hyprland"
+          "gtk"
+        ];
         mango = {
           default = [ "gtk" ];
           "org.freedesktop.impl.portal.ScreenCast" = [ "wlr" ];
@@ -1651,344 +1656,344 @@ in
       systemd.variables = [ "--all" ];
     };
     mango = {
-          enable = true;
-          systemd.xdgAutostart = true;
-          autostart_sh = ''
-            ${config.home.homeDirectory}/alg-rgb-transitions/rgb-transition.sh violet &
-            (systemctl --user start dms.service || dms run) &
-            systemctl --user start quickshell.service &
-          '';
-          settings = {
-            # Environment variables (parity with hl.env)
-            env = [
-              "QT_QPA_PLATFORM,wayland;xcb"
-              "ELECTRON_OZONE_PLATFORM_HINT,auto"
-              "TERMINAL,ghostty"
-            ];
+      enable = true;
+      systemd.xdgAutostart = true;
+      autostart_sh = ''
+        ${config.home.homeDirectory}/alg-rgb-transitions/rgb-transition.sh violet &
+        (systemctl --user start dms.service || dms run) &
+        systemctl --user start quickshell.service &
+      '';
+      settings = {
+        # Environment variables (parity with hl.env)
+        env = [
+          "QT_QPA_PLATFORM,wayland;xcb"
+          "ELECTRON_OZONE_PLATFORM_HINT,auto"
+          "TERMINAL,ghostty"
+        ];
 
-            # Display & Performance
-            monitor_rule = "name:^eDP-1$,width:1920,height:1080,refresh:144,scale:1,vrr:0,hdr:1,primary:1";
-            allow_tearing = 1;
-            xwayland_ignore_scale = 1;
+        # Display & Performance
+        monitor_rule = "name:^eDP-1$,width:1920,height:1080,refresh:144,scale:1,vrr:0,hdr:1,primary:1";
+        allow_tearing = 1;
+        xwayland_ignore_scale = 1;
 
-            # Cursor & Appearance (Samwave palette)
-            cursor_theme = "Breeze_Hacked";
-            cursor_size = 24;
-            border_px = 2;
-            gap_inner_horizontal = 2;
-            gap_inner_vertical = 2;
-            gap_outer_horizontal = 0;
-            gap_outer_vertical = 5;
-            smart_gaps = 1;
-            no_border_when_single = 1;
-            no_radius_when_single = 1;
-            border_radius = 0;
-            focused_opacity = 1.0;
-            unfocused_opacity = 0.8;
+        # Cursor & Appearance (Samwave palette)
+        cursor_theme = "Breeze_Hacked";
+        cursor_size = 24;
+        border_px = 2;
+        gap_inner_horizontal = 2;
+        gap_inner_vertical = 2;
+        gap_outer_horizontal = 0;
+        gap_outer_vertical = 5;
+        smart_gaps = 1;
+        no_border_when_single = 1;
+        no_radius_when_single = 1;
+        border_radius = 0;
+        focused_opacity = 1.0;
+        unfocused_opacity = 0.8;
 
-            focus_color = "0xf809c9ff";
-            border_color = "0x631B87ff";
-            maximized_screen_color = "0x36f8ecff";
-            urgent_color = "0xf6037dff";
-            global_color = "0x4f0c71ff";
-            overlay_color = "0x72f1b8ff";
+        focus_color = "0xf809c9ff";
+        border_color = "0x631B87ff";
+        maximized_screen_color = "0x36f8ecff";
+        urgent_color = "0xf6037dff";
+        global_color = "0x4f0c71ff";
+        overlay_color = "0x72f1b8ff";
 
-            # Blur disabled & Magenta underglow via shadows (parity with decoration.glow)
-            blur = 1;
-            blur_layer = 0;
-            blur_optimized = 1;
-            blur_params = {
-              radius = 5;
-              num_passes = 2;
-            };
-            shadows = 0;
-            shadow_only_floating = 1;
-            layer_shadows = 1;
-            shadows_size = 15;
-            shadows_blur = 30;
-            shadows_position_x = 0;
-            shadows_position_y = 0;
-            shadows_color = "0x20192b70";
+        # Blur disabled & Magenta underglow via shadows (parity with decoration.glow)
+        blur = 1;
+        blur_layer = 0;
+        blur_optimized = 1;
+        blur_params = {
+          radius = 5;
+          num_passes = 2;
+        };
+        shadows = 0;
+        shadow_only_floating = 1;
+        layer_shadows = 1;
+        shadows_size = 15;
+        shadows_blur = 30;
+        shadows_position_x = 0;
+        shadows_position_y = 0;
+        shadows_color = "0x20192b70";
 
-            # Group Bar
-            group_bar_height = 25;
-            group_bar_button_margin = 2;
-            group_bar_decorate_font_desc = "monospace Bold 10";
-            group_bar_decorate_fg_color = "0x631b87ff";
-            group_bar_decorate_bg_color = "0x20192bff";
-            group_bar_decorate_focus_fg_color = "0x36f8ecff";
-            group_bar_decorate_focus_bg_color = "0x20192bff";
-            group_bar_decorate_border_color = "0x36f8ecff";
-            group_bar_decorate_border_width = 2;
-            group_bar_decorate_corner_radius = 0;
+        # Group Bar
+        group_bar_height = 25;
+        group_bar_button_margin = 2;
+        group_bar_decorate_font_desc = "monospace Bold 10";
+        group_bar_decorate_fg_color = "0x631b87ff";
+        group_bar_decorate_bg_color = "0x20192bff";
+        group_bar_decorate_focus_fg_color = "0x36f8ecff";
+        group_bar_decorate_focus_bg_color = "0x20192bff";
+        group_bar_decorate_border_color = "0x36f8ecff";
+        group_bar_decorate_border_width = 2;
+        group_bar_decorate_corner_radius = 0;
 
-            # Tab Bar
-            tab_bar_height = 25;
-            tab_bar_decorate_fg_color = "0xb103f6ff";
-            tab_bar_decorate_bg_color = "0x20192bff";
-            tab_bar_decorate_focus_fg_color = "0xf809c9ff";
-            tab_bar_decorate_focus_bg_color = "0x20192bff";
-            tab_bar_decorate_border_color = "0xf809c9ff";
-            tab_bar_decorate_border_width = 2;
-            tab_bar_decorate_corner_radius = 0;
-            tab_bar_decorate_font_desc = "monospace Bold 10";
+        # Tab Bar
+        tab_bar_height = 25;
+        tab_bar_decorate_fg_color = "0xb103f6ff";
+        tab_bar_decorate_bg_color = "0x20192bff";
+        tab_bar_decorate_focus_fg_color = "0xf809c9ff";
+        tab_bar_decorate_focus_bg_color = "0x20192bff";
+        tab_bar_decorate_border_color = "0xf809c9ff";
+        tab_bar_decorate_border_width = 2;
+        tab_bar_decorate_corner_radius = 0;
+        tab_bar_decorate_font_desc = "monospace Bold 10";
 
-            # Animations (snappy parity with Hyprland speeds 3-5)
-            animations = 1;
-            layer_animations = 1;
-            animation_type_open = "zoom";
-            animation_type_close = "slide";
-            layer_animation_type_open = "slide";
-            layer_animation_type_close = "fade";
-            animation_fade_in = 1;
-            animation_fade_out = 1;
-            tag_animation_direction = 0;
-            animation_duration_open = 250;
-            animation_duration_close = 250;
-            animation_duration_move = 300;
-            animation_duration_tag = 200;
-            animation_duration_workspace_overview_open = 260;
-            animation_duration_workspace_overview_close = 260;
-            animation_duration_workspace_overview_move = 382;
-            animation_curve = {
-              open = "easeinoutcirc";
-              close = "easeoutexpo";
-              move = "easeinoutexpo";
-              tag = "easeoutexpo";
-              focus = "easeoutcirc";
-            };
+        # Animations (snappy parity with Hyprland speeds 3-5)
+        animations = 1;
+        layer_animations = 1;
+        animation_type_open = "zoom";
+        animation_type_close = "slide";
+        layer_animation_type_open = "slide";
+        layer_animation_type_close = "fade";
+        animation_fade_in = 1;
+        animation_fade_out = 1;
+        tag_animation_direction = 0;
+        animation_duration_open = 250;
+        animation_duration_close = 250;
+        animation_duration_move = 300;
+        animation_duration_tag = 200;
+        animation_duration_workspace_overview_open = 260;
+        animation_duration_workspace_overview_close = 260;
+        animation_duration_workspace_overview_move = 382;
+        animation_curve = {
+          open = "easeinoutcirc";
+          close = "easeoutexpo";
+          move = "easeinoutexpo";
+          tag = "easeoutexpo";
+          focus = "easeoutcirc";
+        };
 
-            # Input & Focus (parity with follow_mouse = 0, middle_click_paste = false)
-            xkb_rules_layout = "us";
-            numlock_on = 1;
-            sloppy_focus = 0;
-            warp_cursor = 0;
-            mouse_middle_button_emulation = 0;
-            tap_to_click = 1;
-            tap_and_drag = 1;
-            trackpad_natural_scrolling = 1;
-            enable_floating_snap = 1;
+        # Input & Focus (parity with follow_mouse = 0, middle_click_paste = false)
+        xkb_rules_layout = "us";
+        numlock_on = 1;
+        sloppy_focus = 0;
+        warp_cursor = 0;
+        mouse_middle_button_emulation = 0;
+        tap_to_click = 1;
+        tap_and_drag = 1;
+        trackpad_natural_scrolling = 1;
+        enable_floating_snap = 1;
 
-            # Layouts (default scroller across all 9 tags, mfact = 0.5)
-            tag_num = 9;
-            scroller_structs = 0;
-            scroller_default_proportion = 1.0;
-            scroller_default_proportion_single = 1.0;
-            scroller_ignore_proportion_single = 0;
-            scroller_prefer_center = 1;
-            scroller_prefer_overspread = 1;
-            edge_scroller_pointer_focus = 1;
-            tag_carousel = 1;
-            monocle_tab_mode = 1;
-            scroller_proportion_preset = "0.5,0.7,0.8,1.0";
-            circle_layout = "scroller,vertical_scroller,dwindle,vertical_fair,monocle";
+        # Layouts (default scroller across all 9 tags, mfact = 0.5)
+        tag_num = 9;
+        scroller_structs = 0;
+        scroller_default_proportion = 1.0;
+        scroller_default_proportion_single = 1.0;
+        scroller_ignore_proportion_single = 0;
+        scroller_prefer_center = 1;
+        scroller_prefer_overspread = 1;
+        edge_scroller_pointer_focus = 1;
+        tag_carousel = 1;
+        monocle_tab_mode = 1;
+        scroller_proportion_preset = "0.5,0.7,0.8,1.0";
+        circle_layout = "scroller,vertical_scroller,dwindle,vertical_fair,monocle";
 
-            new_is_master = 1;
-            default_master_factor = 0.5;
-            default_master_count = 1;
+        new_is_master = 1;
+        default_master_factor = 0.5;
+        default_master_count = 1;
 
-            monocle_no_border = 1;
-            monocle_no_gap = 1;
+        monocle_no_border = 1;
+        monocle_no_gap = 1;
 
-            # Overview
-            enable_hotarea = 1;
-            hotarea_size = 10;
-            hotarea_corner = 3;
-            hotarea_disable_on_fullscreen = 1;
-            overview_gap_inner = 2;
-            overview_gap_outer = 5;
+        # Overview
+        enable_hotarea = 1;
+        hotarea_size = 10;
+        hotarea_corner = 3;
+        hotarea_disable_on_fullscreen = 1;
+        overview_gap_inner = 2;
+        overview_gap_outer = 5;
 
-            tag_rule = [
-              "id:*,layout_name:scroller"
-              "id:1,layout_name:scroller"
-              "id:2,layout_name:vertical_scroller"
-              "id:3,layout_name:dwindle"
-              "id:4,layout_name:vertical_fair"
-              "id:5,layout_name:monocle"
-            ];
+        tag_rule = [
+          "id:*,layout_name:scroller"
+          "id:1,layout_name:scroller"
+          "id:2,layout_name:vertical_scroller"
+          "id:3,layout_name:dwindle"
+          "id:4,layout_name:vertical_fair"
+          "id:5,layout_name:monocle"
+        ];
 
-            # Window Rules (1:1 parity with Hyprland hl.window_rule)
-            window_rule = [
-              "is_floating:0,app_id:^org\\.wezfurlong\\.wezterm$"
-              "is_floating:0,app_id:^gnome-control-center$"
-              "is_floating:0,app_id:^pwvucontrol$"
-              "is_floating:0,app_id:^nm-connection-editor$"
-              "is_floating:1,app_id:^org\\.gnome\\.Calculator$"
-              "is_floating:1,app_id:^gnome-calculator$"
-              "is_floating:1,app_id:^galculator$"
-              "is_floating:1,app_id:^blueman-manager$"
-              "is_floating:1,app_id:^org\\.gnome\\.Nautilus$"
-              "is_floating:1,app_id:^xdg-desktop-portal$"
-              "is_floating:1,app_id:^zoom$"
-              "no_focus:1,is_global:1,app_id:^steam$,title:^notificationtoasts"
-              "is_floating:1,is_global:1,app_id:^zen-beta$,title:^Picture-in-Picture$"
-              "scroller_proportion:0.7,app_id:^com\\.mitchellh\\.ghostty$"
-              "global_key_binding:super+ctrl+shift-r,app_id:^com\\.obsproject\\.Studio$"
-              "global_key_binding:super+ctrl+shift-t,app_id:^com\\.obsproject\\.Studio$"
-              "global_key_binding:super+ctrl+shift-p,app_id:^com\\.obsproject\\.Studio$"
-            ];
+        # Window Rules (1:1 parity with Hyprland hl.window_rule)
+        window_rule = [
+          "is_floating:0,app_id:^org\\.wezfurlong\\.wezterm$"
+          "is_floating:0,app_id:^gnome-control-center$"
+          "is_floating:0,app_id:^pwvucontrol$"
+          "is_floating:0,app_id:^nm-connection-editor$"
+          "is_floating:1,app_id:^org\\.gnome\\.Calculator$"
+          "is_floating:1,app_id:^gnome-calculator$"
+          "is_floating:1,app_id:^galculator$"
+          "is_floating:1,app_id:^blueman-manager$"
+          "is_floating:1,app_id:^org\\.gnome\\.Nautilus$"
+          "is_floating:1,app_id:^xdg-desktop-portal$"
+          "is_floating:1,app_id:^zoom$"
+          "no_focus:1,is_global:1,app_id:^steam$,title:^notificationtoasts"
+          "is_floating:1,is_global:1,app_id:^zen-beta$,title:^Picture-in-Picture$"
+          "scroller_proportion:0.7,app_id:^com\\.mitchellh\\.ghostty$"
+          "global_key_binding:super+ctrl+shift-r,app_id:^com\\.obsproject\\.Studio$"
+          "global_key_binding:super+ctrl+shift-t,app_id:^com\\.obsproject\\.Studio$"
+          "global_key_binding:super+ctrl+shift-p,app_id:^com\\.obsproject\\.Studio$"
+        ];
 
-            # Layer Rules (parity with Hyprland hl.layer_rule)
-            layer_rule = [
-              "no_animation:0,layer_name:^quickshell$"
-              "no_animation:1,layer_name:^dms:.*"
-            ];
+        # Layer Rules (parity with Hyprland hl.layer_rule)
+        layer_rule = [
+          "no_animation:0,layer_name:^quickshell$"
+          "no_animation:1,layer_name:^dms:.*"
+        ];
 
-            # Standard Bindings
-            bind = [
-              # Launchers, DMS & System Tools
-              "SUPER,Super_R,spawn,dms ipc call spotlight-bar toggle"
-              "SUPER,a,spawn,dms ipc call spotlight toggle"
-              "SUPER,v,spawn,dms ipc call clipboard toggle"
-              "SUPER,w,spawn,dms ipc call dash toggle wallpaper"
-              "SUPER,p,spawn,dms ipc call powermenu toggle"
-              "SUPER,Tab,toggleoverview"
-              "SUPER+ALT,Tab,toggleoverview,1"
-              "SUPER+SHIFT,slash,spawn,dms ipc call keybinds toggle mangowc"
-              "CTRL+SHIFT,Escape,spawn,ghostty -e btop"
+        # Standard Bindings
+        bind = [
+          # Launchers, DMS & System Tools
+          "SUPER,Super_R,spawn,dms ipc call spotlight-bar toggle"
+          "SUPER,a,spawn,dms ipc call spotlight toggle"
+          "SUPER,v,spawn,dms ipc call clipboard toggle"
+          "SUPER,w,spawn,dms ipc call dash toggle wallpaper"
+          "SUPER,p,spawn,dms ipc call powermenu toggle"
+          "SUPER,Tab,toggleoverview"
+          "SUPER+ALT,Tab,toggleoverview,1"
+          "SUPER+SHIFT,slash,spawn,dms ipc call keybinds toggle mangowc"
+          "CTRL+SHIFT,Escape,spawn,ghostty -e btop"
 
-              # Tags (1-9) & Special Tag (parity with Hyprland special workspace 'spl')
-              "SUPER,1,view,1"
-              "SUPER,2,view,2"
-              "SUPER,3,view,3"
-              "SUPER,4,view,4"
-              "SUPER,5,view,5"
-              "SUPER,6,view,6"
-              "SUPER,7,view,7"
-              "SUPER,8,view,8"
-              "SUPER,9,view,9"
-              "SUPER,k,toggle_special_tag"
-              "SUPER+SHIFT,k,tag_special_tag"
-              "SUPER,Page_Down,viewtoright"
-              "SUPER,Page_Up,viewtoleft"
+          # Tags (1-9) & Special Tag (parity with Hyprland special workspace 'spl')
+          "SUPER,1,view,1"
+          "SUPER,2,view,2"
+          "SUPER,3,view,3"
+          "SUPER,4,view,4"
+          "SUPER,5,view,5"
+          "SUPER,6,view,6"
+          "SUPER,7,view,7"
+          "SUPER,8,view,8"
+          "SUPER,9,view,9"
+          "SUPER,k,toggle_special_tag"
+          "SUPER+SHIFT,k,tag_special_tag"
+          "SUPER,Page_Down,viewtoright"
+          "SUPER,Page_Up,viewtoleft"
 
-              # Move Focused Window to Tag (1-9)
-              "SUPER+SHIFT,1,tag,1"
-              "SUPER+SHIFT,2,tag,2"
-              "SUPER+SHIFT,3,tag,3"
-              "SUPER+SHIFT,4,tag,4"
-              "SUPER+SHIFT,5,tag,5"
-              "SUPER+SHIFT,6,tag,6"
-              "SUPER+SHIFT,7,tag,7"
-              "SUPER+SHIFT,8,tag,8"
-              "SUPER+SHIFT,9,tag,9"
-              "SUPER+SHIFT,Page_Down,tagtoright"
-              "SUPER+SHIFT,Page_Up,tagtoleft"
+          # Move Focused Window to Tag (1-9)
+          "SUPER+SHIFT,1,tag,1"
+          "SUPER+SHIFT,2,tag,2"
+          "SUPER+SHIFT,3,tag,3"
+          "SUPER+SHIFT,4,tag,4"
+          "SUPER+SHIFT,5,tag,5"
+          "SUPER+SHIFT,6,tag,6"
+          "SUPER+SHIFT,7,tag,7"
+          "SUPER+SHIFT,8,tag,8"
+          "SUPER+SHIFT,9,tag,9"
+          "SUPER+SHIFT,Page_Down,tagtoright"
+          "SUPER+SHIFT,Page_Up,tagtoleft"
 
-              # Window Focus, Movement & State
-              "SUPER,Left,focusdir,left"
-              "SUPER,Down,focusdir,down"
-              "SUPER,Up,focusdir,up"
-              "SUPER,Right,focusdir,right"
-              "SUPER+ALT,Left,focusstack,next"
-              "SUPER+ALT,Right,focusstack,prev"
-              "SUPER+SHIFT,Left,move_client,left"
-              "SUPER+SHIFT,Down,move_client,down"
-              "SUPER+SHIFT,Up,move_client,up"
-              "SUPER+SHIFT,Right,move_client,right"
-              "SUPER,f,togglefullscreen"
-              "SUPER,m,togglemaximizescreen"
-              "SUPER,n,minimized"
-              "SUPER+SHIFT,n,restore_minimized"
-              "SUPER,grave,togglefloating"
-              "SUPER,x,killclient"
-              "SUPER+SHIFT,x,killclient,force"
-              "SUPER,i,toggleglobal"
-              "SUPER,c,centerwin"
+          # Window Focus, Movement & State
+          "SUPER,Left,focusdir,left"
+          "SUPER,Down,focusdir,down"
+          "SUPER,Up,focusdir,up"
+          "SUPER,Right,focusdir,right"
+          "SUPER+ALT,Left,focusstack,next"
+          "SUPER+ALT,Right,focusstack,prev"
+          "SUPER+SHIFT,Left,move_client,left"
+          "SUPER+SHIFT,Down,move_client,down"
+          "SUPER+SHIFT,Up,move_client,up"
+          "SUPER+SHIFT,Right,move_client,right"
+          "SUPER,f,togglefullscreen"
+          "SUPER,m,togglemaximizescreen"
+          "SUPER,n,minimized"
+          "SUPER+SHIFT,n,restore_minimized"
+          "SUPER,grave,togglefloating"
+          "SUPER,x,killclient"
+          "SUPER+SHIFT,x,killclient,force"
+          "SUPER,i,toggleglobal"
+          "SUPER,c,centerwin"
 
-              # Scroller Grouping / Stacking
-              "SUPER,g,togglegroupbar"
-              "SUPER+CTRL,Left,scroller_stack,left"
-              "SUPER+CTRL,Down,scroller_stack,down"
-              "SUPER+CTRL,Up,scroller_stack,up"
-              "SUPER+CTRL,Right,scroller_stack,right"
+          # Scroller Grouping / Stacking
+          "SUPER,g,togglegroupbar"
+          "SUPER+CTRL,Left,scroller_stack,left"
+          "SUPER+CTRL,Down,scroller_stack,down"
+          "SUPER+CTRL,Up,scroller_stack,up"
+          "SUPER+CTRL,Right,scroller_stack,right"
 
-              # Tag/Layout Management
-              "SUPER+SHIFT,d,switch_layout"
-              "SUPER+CTRL,1,toggleview,1"
-              "SUPER+CTRL,2,toggleview,2"
-              "SUPER+CTRL,3,toggleview,3"
-              "SUPER+CTRL,4,toggleview,4"
-              "SUPER+CTRL,5,toggleview,5"
-              "SUPER+CTRL,6,toggleview,6"
-              "SUPER+CTRL,7,toggleview,7"
-              "SUPER+CTRL,8,toggleview,8"
-              "SUPER+CTRL,9,toggleview,9"
+          # Tag/Layout Management
+          "SUPER+SHIFT,d,switch_layout"
+          "SUPER+CTRL,1,toggleview,1"
+          "SUPER+CTRL,2,toggleview,2"
+          "SUPER+CTRL,3,toggleview,3"
+          "SUPER+CTRL,4,toggleview,4"
+          "SUPER+CTRL,5,toggleview,5"
+          "SUPER+CTRL,6,toggleview,6"
+          "SUPER+CTRL,7,toggleview,7"
+          "SUPER+CTRL,8,toggleview,8"
+          "SUPER+CTRL,9,toggleview,9"
 
-              # Window Resizing
-              "SUPER,minus,resizewin,-50,0"
-              "SUPER,equal,resizewin,+50,0"
-              "SUPER+SHIFT,minus,resizewin,0,-50"
-              "SUPER+SHIFT,equal,resizewin,0,+50"
+          # Window Resizing
+          "SUPER,minus,resizewin,-50,0"
+          "SUPER,equal,resizewin,+50,0"
+          "SUPER+SHIFT,minus,resizewin,0,-50"
+          "SUPER+SHIFT,equal,resizewin,0,+50"
 
-              # Session
-              "SUPER,q,quit"
-              "SUPER,r,reload_config"
+          # Session
+          "SUPER,q,quit"
+          "SUPER,r,reload_config"
 
-              # Keyboard Backlight Scripts
-              "SUPER+CTRL,KP_Add,spawn,${config.home.homeDirectory}/alg-rgb-transitions/rgb-transition.sh violet"
-              "SUPER+CTRL,KP_Subtract,spawn,${config.home.homeDirectory}/alg-rgb-transitions/off.sh"
-              "SUPER+CTRL,KP_Divide,spawn,${config.home.homeDirectory}/alg-rgb-transitions/cycle-rgb.sh"
-            ];
+          # Keyboard Backlight Scripts
+          "SUPER+CTRL,KP_Add,spawn,${config.home.homeDirectory}/alg-rgb-transitions/rgb-transition.sh violet"
+          "SUPER+CTRL,KP_Subtract,spawn,${config.home.homeDirectory}/alg-rgb-transitions/off.sh"
+          "SUPER+CTRL,KP_Divide,spawn,${config.home.homeDirectory}/alg-rgb-transitions/cycle-rgb.sh"
+        ];
 
-            # Release Bindings
-            bindr = [
-              "SUPER+ALT,Alt_L,spawn,wlr-which-key"
-              "SUPER,s,spawn,dms screenshot"
-              "SUPER+SHIFT,s,spawn,dms screenshot window"
-              "SUPER,Print,spawn,dms screenshot full"
-            ];
+        # Release Bindings
+        bindr = [
+          "SUPER+ALT,Alt_L,spawn,wlr-which-key"
+          "SUPER,s,spawn,dms screenshot"
+          "SUPER+SHIFT,s,spawn,dms screenshot window"
+          "SUPER,Print,spawn,dms screenshot full"
+        ];
 
-            # Lockscreen-Active Bindings (Media, Volume, Brightness, Lock)
-            bindl = [
-              "SUPER,l,spawn,dms ipc call lock lock"
-              "NONE,XF86AudioRaiseVolume,spawn,wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+"
-              "NONE,XF86AudioLowerVolume,spawn,wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"
-              "NONE,XF86AudioMute,spawn,wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
-              "NONE,XF86AudioMicMute,spawn,dms ipc call audio micmute"
-              "SUPER+CTRL,F1,spawn,wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
-              "SUPER+CTRL,F2,spawn,wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"
-              "SUPER+CTRL,F3,spawn,wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+"
-              "SUPER+CTRL,F4,spawn,playerctl previous"
-              "SUPER+CTRL,F5,spawn,playerctl play-pause"
-              "SUPER+CTRL,F6,spawn,playerctl next"
-              "CTRL,XF86AudioPrev,spawn,playerctl position -5"
-              "CTRL,XF86AudioNext,spawn,playerctl position +5"
-              "NONE,XF86AudioPlay,spawn,playerctl play-pause"
-              "NONE,XF86AudioPrev,spawn,playerctl previous"
-              "NONE,XF86AudioNext,spawn,playerctl next"
-              "SUPER+CTRL,minus,spawn,dms ipc call brightness decrement 5"
-              "SUPER+CTRL,equal,spawn,dms ipc call brightness increment 5"
-              "NONE,XF86MonBrightnessUp,spawn,brightnessctl set 5%+"
-              "NONE,XF86MonBrightnessDown,spawn,brightnessctl set 5%-"
-            ];
+        # Lockscreen-Active Bindings (Media, Volume, Brightness, Lock)
+        bindl = [
+          "SUPER,l,spawn,dms ipc call lock lock"
+          "NONE,XF86AudioRaiseVolume,spawn,wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+"
+          "NONE,XF86AudioLowerVolume,spawn,wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"
+          "NONE,XF86AudioMute,spawn,wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+          "NONE,XF86AudioMicMute,spawn,dms ipc call audio micmute"
+          "SUPER+CTRL,F1,spawn,wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+          "SUPER+CTRL,F2,spawn,wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"
+          "SUPER+CTRL,F3,spawn,wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+"
+          "SUPER+CTRL,F4,spawn,playerctl previous"
+          "SUPER+CTRL,F5,spawn,playerctl play-pause"
+          "SUPER+CTRL,F6,spawn,playerctl next"
+          "CTRL,XF86AudioPrev,spawn,playerctl position -5"
+          "CTRL,XF86AudioNext,spawn,playerctl position +5"
+          "NONE,XF86AudioPlay,spawn,playerctl play-pause"
+          "NONE,XF86AudioPrev,spawn,playerctl previous"
+          "NONE,XF86AudioNext,spawn,playerctl next"
+          "SUPER+CTRL,minus,spawn,dms ipc call brightness decrement 5"
+          "SUPER+CTRL,equal,spawn,dms ipc call brightness increment 5"
+          "NONE,XF86MonBrightnessUp,spawn,brightnessctl set 5%+"
+          "NONE,XF86MonBrightnessDown,spawn,brightnessctl set 5%-"
+        ];
 
-            # Scroll Wheel Tag Switching
-            axisbind = [
-              "SUPER,DOWN,viewtoright"
-              "SUPER,UP,viewtoleft"
-              "SUPER+SHIFT,DOWN,tagtoright"
-              "SUPER+SHIFT,UP,tagtoleft"
-            ];
+        # Scroll Wheel Tag Switching
+        axisbind = [
+          "SUPER,DOWN,viewtoright"
+          "SUPER,UP,viewtoleft"
+          "SUPER+SHIFT,DOWN,tagtoright"
+          "SUPER+SHIFT,UP,tagtoleft"
+        ];
 
-            # Mouse Drag & Resize
-            mousebind = [
-              "SUPER,btn_left,moveresize,curmove"
-              "SUPER,btn_right,moveresize,curresize"
-            ];
+        # Mouse Drag & Resize
+        mousebind = [
+          "SUPER,btn_left,moveresize,curmove"
+          "SUPER,btn_right,moveresize,curresize"
+        ];
 
-            # Gestures
-            gesturebind = [
-              "NONE,RIGHT,3,viewtoright"
-              "NONE,LEFT,3,viewtoleft"
-              "NONE,RIGHT,4,tagtoright"
-              "NONE,LEFT,4,tagtoleft"
-              "SUPER,UP,3,enteroverview"
-              "SUPER,DOWN,3,leaveoverview"
-            ];
-          };
+        # Gestures
+        gesturebind = [
+          "NONE,RIGHT,3,viewtoright"
+          "NONE,LEFT,3,viewtoleft"
+          "NONE,RIGHT,4,tagtoright"
+          "NONE,LEFT,4,tagtoleft"
+          "SUPER,UP,3,enteroverview"
+          "SUPER,DOWN,3,leaveoverview"
+        ];
       };
     };
+  };
   programs = {
     optnix = {
       enable = true;
@@ -2128,6 +2133,9 @@ in
           "322170" = {
             name = "Geometry Dash";
             wrappers = [ "gamemoderun" ];
+            launchOptions.env = {
+              WINEDLLOVERRIDES = "xinput1_4=n,b";
+            };
             artwork = {
               cover = pkgs.fetchurl {
                 url = "https://cdn2.steamgriddb.com/grid/4b829b851f2def245cd8f821ada0c32a.webp";
@@ -3757,7 +3765,7 @@ in
             "zen.urlbar.show-protections-icon" = true;
             "zen.workspaces.scroll-modifier-key" = "alt";
             "media.videocontrols.picture-in-picture.enable-when-switching-tabs.enabled" = true;
-            "browser.toolbars.bookmarks.visibility" ="always";
+            "browser.toolbars.bookmarks.visibility" = "always";
             "zen.folders.owned-tabs-in-folder" = true;
             "zen.spaces-sync.normal-tabs" = true;
             "zen.tabs.essentials.max" = 16;
@@ -3793,14 +3801,15 @@ in
             "image.animation_mode" = "once";
             "media.autoplay.default" = 5;
             "zen.theme.content-element-separation" = 0;
+            "privacy.fingerprintingProtection" = false;
           };
           presets = {
             betterfox.enable = true;
           };
-         # sine = {
-         #   enable = true;
-         #   mods = [ ];
-         # };
+          # sine = {
+          #   enable = true;
+          #   mods = [ ];
+          # };
           mods = [
             "72f8f48d-86b9-4487-acea-eb4977b18f21"
             "3ff55ba7-4690-4f74-96a8-9e4416685e4e"

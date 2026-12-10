@@ -34,6 +34,7 @@ Item {
         anchors.fill: parent
         cutTL: root.cut
         cutBR: root.cut
+        pattern: true
         fillColor: root.fillColor
         lineColor: root.lineColor
     }

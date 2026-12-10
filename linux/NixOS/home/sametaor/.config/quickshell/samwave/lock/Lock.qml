@@ -24,7 +24,38 @@ Scope {
     // PAM service to use: samwave-lock when it exists (see LOCK.md), otherwise the always present "login"
     property string pamConfig: "login"
 
+    // wallpaper settings, read from lock.conf next to shell.qml
+    property string bgImage: Quickshell.env("SAMWAVE_BG") || ""
+    property real bgBlur: 0.4
+    property real bgBrightness: 0
+    property real bgContrast: 0
+    property real bgSaturation: 0
+    property real bgDim: 0.35
+    property string quotesFile: Quickshell.env("SAMWAVE_QUOTES") || Quickshell.shellPath("lock/quotes.json")
+
     signal failed
+
+    function applyConfig(text) {
+        const conf = {};
+        for (const line of text.split("\n")) {
+            const m = line.match(/^\s*([a-z]+)\s*=\s*(.*?)\s*$/);
+            if (m)
+                conf[m[1]] = m[2];
+        }
+        const num = (key, fallback) => {
+            const v = parseFloat(conf[key]);
+            return isNaN(v) ? fallback : v;
+        };
+        const path = p => p.startsWith("~/") ? Quickshell.env("HOME") + p.slice(1) : p && !p.startsWith("/") ? Quickshell.shellPath(p) : p;
+        bgImage = path(conf.wallpaper || "");
+        if (conf.quotes)
+            quotesFile = path(conf.quotes);
+        bgBlur = num("blur", 0.4);
+        bgBrightness = num("brightness", 0);
+        bgContrast = num("contrast", 0);
+        bgSaturation = num("saturation", 0);
+        bgDim = num("dim", 0.35);
+    }
 
     function reset() {
         if (pam.active)
@@ -58,6 +89,14 @@ Scope {
             statusError = true;
             failed();
         }
+    }
+
+    FileView {
+        path: Quickshell.shellPath("lock/lock.conf")
+        watchChanges: true
+        printErrors: false
+        onLoaded: root.applyConfig(text())
+        onFileChanged: reload()
     }
 
     FileView {

@@ -14,6 +14,18 @@ import qs.services
 PopupWindow {
     id: root
 
+    Component.onCompleted: {
+        Modules.register("control", () => root.toggle());
+        Modules.register("power", () => {
+            if (root.visible && root.powerOpen) {
+                root.visible = false;
+                return;
+            }
+            root.visible = true;
+            root.powerOpen = true;
+        });
+    }
+
     property Item target: null
     property real gap: -6
     // The window never resizes (that misrenders on some compositors): it is always wide enough
@@ -48,6 +60,7 @@ PopupWindow {
     property string detail: ""          // open detail section: wifi | bluetooth | out | in
     property bool powerOpen: false
     property bool settingsOpen: false
+    property bool keysOpen: false
     property bool nightOn: false
     property real brightness: 0
     property string host: ""
@@ -116,6 +129,7 @@ PopupWindow {
             detail = "";
             powerOpen = false;
             settingsOpen = false;
+            keysOpen = false;
             closedAt = Date.now();
         }
     }
@@ -413,6 +427,74 @@ PopupWindow {
                         Layout.fillWidth: true
                     }
 
+                    PanelRow {
+                        Layout.fillWidth: true
+                        icon: String.fromCodePoint(0xF0B71)
+                        text: "Auto-hide bar"
+                        detail: Settings.autoHide ? "ON" : "OFF"
+                        marked: Settings.autoHide
+                        onClicked: Settings.autoHide = !Settings.autoHide
+                    }
+
+                    PanelRow {
+                        Layout.fillWidth: true
+                        icon: String.fromCodePoint(0xF035C)
+                        text: "Menu layout"
+                        detail: Settings.menuSidebar ? "SIDEBAR" : "CENTRED"
+                        marked: Settings.menuSidebar
+                        onClicked: Settings.menuSidebar = !Settings.menuSidebar
+                    }
+
+                    PanelRow {
+                        Layout.fillWidth: true
+                        icon: String.fromCodePoint(0xF030C)
+                        text: "Keyboard shortcuts"
+                        detail: root.keysOpen ? "HIDE" : "EDIT"
+                        marked: root.keysOpen
+                        onClicked: root.keysOpen = !root.keysOpen
+                    }
+
+                    Flickable {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: Math.min(236, keyList.implicitHeight)
+                        visible: root.keysOpen
+                        contentHeight: keyList.implicitHeight
+                        clip: true
+                        boundsBehavior: Flickable.StopAtBounds
+
+                        Column {
+                            id: keyList
+                            width: parent.width
+                            spacing: 2
+
+                            Repeater {
+                                model: Modules.defs
+
+                                delegate: KeybindRow {
+                                    required property var modelData
+                                    width: keyList.width
+                                    label: modelData.label
+                                    combo: Modules.combo(modelData.id)
+                                    onReleased: frame.forceActiveFocus()
+                                    onPicked: c => {
+                                        Settings.setBind(modelData.id, c);
+                                        Modules.changed();
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        visible: root.keysOpen
+                        wrapMode: Text.WordWrap
+                        text: "Written to config/binds.hypr.conf and config/binds.mango.conf in the shell folder; include the one for your compositor once."
+                        color: Theme.dim
+                        font.family: Theme.font
+                        font.pixelSize: 10
+                    }
+
                     MediaStrip {
                         Layout.fillWidth: true
                         player: root.player
@@ -491,6 +573,7 @@ PopupWindow {
                         compact: true
                         app: modelData.app
                         icon: modelData.icon
+                        entry: modelData.entry || ""
                         summary: modelData.summary
                         body: modelData.body
                         urgency: modelData.urgency

@@ -84,6 +84,8 @@ BarBox {
 
     BarPopup {
         id: popup
+
+    Component.onCompleted: Modules.register("sound", () => popup.toggle())
         target: box
         popupWidth: 300
 

@@ -9,6 +9,8 @@ import qs.components
 PopupWindow {
     id: root
 
+    Component.onCompleted: Modules.register("clock", () => root.toggle())
+
     property Item target: null
     // px below the clock item's bottom edge
     property real gap: 4
@@ -76,8 +78,8 @@ PopupWindow {
     // it follows the spine Shape's own outline, so the hole in the card can't drift from it.
     readonly property string spineHolePath: {
         const left = padding + todoW, right = left + spineW;
-        const top = padding + spine.y, bottom = top + spine.height;
-        return "M" + right + " " + (top + spine.notch) + " L" + left + " " + top + " L" + left + " " + (bottom - spine.notch) + " L" + right + " " + bottom + " Z";
+        const top = padding + spine.y, bottom = top + spine.height, c = spine.notch;
+        return "M" + left + " " + top + " L" + (right - c) + " " + top + " L" + right + " " + (top + c) + " L" + right + " " + bottom + " L" + (left + c) + " " + bottom + " L" + left + " " + (bottom - c) + " Z";
     }
 
     ScaledItem {
@@ -120,6 +122,7 @@ PopupWindow {
             anchors.fill: parent
             cutTR: root.cardCut
             cutBL: root.cardCut
+            pattern: true
             fillColor: "transparent"
             lineColor: root.lineColor
             lineWidth: 3
@@ -174,7 +177,7 @@ PopupWindow {
                 id: clockFrame
                 readonly property real xL: todo.x + todo.frameLeft + 1.5
                 readonly property real xR: todo.x + todo.frameRight - 1.5
-                readonly property real run: root.spineW
+                readonly property real run: spine.notch
                 readonly property real rise: spine.notch
                 // straight gap between the TO-DO frame and the spine
                 readonly property real gapC: spine.x - xR
@@ -201,10 +204,10 @@ PopupWindow {
                 }
             }
 
-            // Divider: right edge (calendar side) straight, left edge chamfered at top and
-            // bottom. Bounded to the calendar's grid frame, with the 3px stroke inset by 1.5px
-            // so its outer edge lands on the frame's outer edge. The right corner is level
-            // with the calendar's top; the left apex rises along the same diagonal.
+            // Divider: straight sides, 45 degree cuts at the top-right and bottom-left (like the card's
+            // own corners). Bounded to the calendar's grid frame, with the 3px stroke inset by 1.5px
+            // so its outer edge lands on the frame's outer edge. The right edge starts level with the
+            // calendar's top, the left edge runs on up to the card's top line.
             Shape {
                 id: spine
                 x: todo.x + todo.width
@@ -217,7 +220,7 @@ PopupWindow {
                 // vertical distance between neighbouring stripes
                 readonly property real stripeGap: 9.5
 
-                // Stripes copy the top diagonal at an even pitch, edge to edge. Declared
+                // Stripes copy the top-right cut at an even pitch, edge to edge. Declared
                 // before the outline so the border paints over their ends.
                 ShapePath {
                     strokeColor: root.stripeColor
@@ -225,7 +228,10 @@ PopupWindow {
                     fillColor: "transparent"
                     capStyle: ShapePath.FlatCap
                     PathSvg {
-                        path: spine.stripeOffsets.map(n => "M-1 " + spine.stripeGap * n + " L" + (spine.width + 1) + " " + (spine.notch + spine.stripeGap * n)).join(" ")
+                        path: spine.stripeOffsets.map(n => {
+                            const d = spine.stripeGap * n - (spine.width - spine.notch);
+                            return "M" + Math.max(0, -d) + " " + Math.max(0, d) + " L" + (spine.width + 1) + " " + (spine.width + 1 + d);
+                        }).join(" ")
                     }
                 }
                 ShapePath {
@@ -234,7 +240,7 @@ PopupWindow {
                     fillColor: "transparent"
                     joinStyle: ShapePath.MiterJoin
                     PathSvg {
-                        path: "M" + spine.width + " " + spine.notch + " L0 0 L0 " + (spine.height - spine.notch) + " L" + spine.width + " " + spine.height + " L" + spine.width + " " + spine.notch
+                        path: "M0 0 L" + (spine.width - spine.notch) + " 0 L" + spine.width + " " + spine.notch + " L" + spine.width + " " + spine.height + " L" + spine.notch + " " + spine.height + " L0 " + (spine.height - spine.notch) + " Z"
                     }
                 }
             }

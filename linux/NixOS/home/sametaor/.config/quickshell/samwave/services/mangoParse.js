@@ -138,8 +138,31 @@ function clientTag(c) {
     return b.length ? b[0] : 0;
 }
 
+// Window rectangle {x, y, w, h} from flat fields (x, y, width, height), a nested
+// object/array (geometry, geom, rect, box) or null when mango does not report one.
+function clientGeom(c) {
+    let g = pick(c, ["geometry", "geom", "rect", "box", "area"], c);
+    if (Array.isArray(g) && g.length >= 4)
+        g = {
+            "x": g[0],
+            "y": g[1],
+            "width": g[2],
+            "height": g[3]
+        };
+    const x = Number(pick(g, ["x", "left"], NaN));
+    const y = Number(pick(g, ["y", "top"], NaN));
+    const w = Number(pick(g, ["width", "w"], NaN));
+    const h = Number(pick(g, ["height", "h"], NaN));
+    return (isFinite(x) && isFinite(y) && w > 0 && h > 0) ? {
+        "x": x,
+        "y": y,
+        "w": w,
+        "h": h
+    } : null;
+}
+
 // Normalises `mmsg get all-clients` into
-// [{ id, title, appId, tag, monitor, focused, urgent }]
+// [{ id, title, appId, tag, monitor, focused, urgent, geom }]
 function parseClients(root) {
     let arr = root;
     if (!Array.isArray(arr))
@@ -158,7 +181,8 @@ function parseClients(root) {
             "tag": tag,
             "monitor": String(pick(c, ["monitor", "output"], "")),
             "focused": truthy(pick(c, ["is_focused", "focused", "focusing", "active", "is_active"], false)),
-            "urgent": truthy(pick(c, ["is_urgent", "urgent"], false))
+            "urgent": truthy(pick(c, ["is_urgent", "urgent"], false)),
+            "geom": clientGeom(c)
         });
     }
     return out;

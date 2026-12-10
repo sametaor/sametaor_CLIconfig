@@ -22,6 +22,9 @@ Item {
         lineWidth: 2
         lineColor: Theme.cyan
         fillColor: "#b00a0612"
+        pattern: true
+        patternUnit: 18
+        patternStrength: 0.6
         innerStripes: ({
                 "tr": 2
             })
