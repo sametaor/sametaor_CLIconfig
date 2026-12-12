@@ -35,6 +35,7 @@ in
     ./rclone.nix
     ./cachix.nix
     ./greetd.nix
+    ./fonts.nix
   ];
   i18n = {
     defaultLocale = "en_US.UTF-8";

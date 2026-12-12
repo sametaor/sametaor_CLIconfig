@@ -1,4 +1,5 @@
 import QtQuick
+import qs.services
 import qs.components
 
 // One task row, chamfered top-left + bottom-right. Selecting it plugs the bottom-right
@@ -15,7 +16,7 @@ Item {
     property color fillColor: "#1a1030"
     property color accentColor: "#FEF709"
     property color alertColor: "#f809c9"
-    property string fontFamily: "Iosevka SciFi"
+    property string fontFamily: Theme.font
 
     signal clicked
     signal deleteRequested

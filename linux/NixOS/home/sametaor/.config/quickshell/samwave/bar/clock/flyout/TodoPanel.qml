@@ -26,7 +26,7 @@ Item {
     }
 
     property color lineColor: "#36F8EC"
-    property string fontFamily: "Iosevka SciFi"
+    property string fontFamily: Theme.font
 
     // each row's Item, so the flyout can anchor the detail card to it
     property var buttonItems: []

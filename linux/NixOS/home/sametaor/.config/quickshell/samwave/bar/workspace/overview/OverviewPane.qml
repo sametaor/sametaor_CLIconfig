@@ -34,7 +34,7 @@ Item {
     property color accentColor: "#FEF709"
     property color alertColor: "#f809c9"
     property color pillFill: "#337a7f8c"
-    property string fontFamily: "Iosevka SciFi"
+    property string fontFamily: Theme.font
 
     // Preview refresh: 0 = true live video (smoothest but heaviest), otherwise a
     // still frame every N ms. Each capture allocates a buffer, so longer is lighter.

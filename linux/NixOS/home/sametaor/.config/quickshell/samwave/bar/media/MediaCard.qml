@@ -59,7 +59,7 @@ Item {
     property color textColor: "#EFEEFF"
     property color dimColor: "#8a7fa8"
     property color alertColor: "#f809c9"
-    property string fontFamily: "Iosevka SciFi"
+    property string fontFamily: Theme.font
 
     // ---- geometry ----
     readonly property real pad: 18

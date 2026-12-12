@@ -30,7 +30,7 @@ Item {
     property color hoverFill: "#3300ffcc"
     property color activeColor: "#FEF709"
     property color alertColor: "#f809c9"
-    property string fontFamily: "Iosevka SciFi"
+    property string fontFamily: Theme.font
 
     readonly property color accent: active ? activeColor : (alert ? alertColor : borderColor)
     readonly property bool hovered: area.containsMouse

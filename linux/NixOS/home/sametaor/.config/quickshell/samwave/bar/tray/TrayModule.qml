@@ -41,7 +41,7 @@ Item {
     property color menuBackground: "#f01a1030"
     property color menuText: "#EFEEFF"
     property color menuDim: "#8a7fa8"
-    property string fontFamily: "Iosevka SciFi"
+    property string fontFamily: Theme.font
 
     // ---- menu metrics ----
     property real menuWidth: 240

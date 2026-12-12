@@ -1,4 +1,5 @@
 import QtQuick
+import qs.services
 import qs.components
 
 // Notes card that opens off a selected task's bottom-right corner: title, divider, editable body.
@@ -20,7 +21,7 @@ Item {
     property color lineColor: "#36F8EC"
     property color textColor: "#EFEEFF"
     property color dimColor: "#8a7fa8"
-    property string fontFamily: "Iosevka SciFi"
+    property string fontFamily: Theme.font
 
     visible: anchorItem !== null
     width: panelWidth

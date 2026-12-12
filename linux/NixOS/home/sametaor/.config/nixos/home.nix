@@ -56,6 +56,7 @@ in
       pureref
       rmatrix
       rpcs3
+      unrar
       vita3k
       vitetris
       wtfutil

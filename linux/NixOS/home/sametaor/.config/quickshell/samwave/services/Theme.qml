@@ -15,7 +15,10 @@ Singleton {
     readonly property color tileFill: "#1a00ffcc"
     readonly property color hoverFill: "#3300ffcc"
 
-    readonly property string font: "Iosevka SciFi"
+    readonly property string font: "Orbitron"                // normal text; Hindi falls back to Sarpanch via fontconfig
+    readonly property string mono: "Iosevka SciFi"           // code / monospace
+    readonly property string lcdFont: "DS-Digital"           // bar clock, date and radio
+    readonly property string clockFont: "New York Escape Half" // greeter and lock clock
     readonly property string iconFont: "Symbols Nerd Font"
 
     // motion: one family of timings and a bezier so everything eases the same way

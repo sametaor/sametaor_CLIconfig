@@ -1,4 +1,5 @@
 import QtQuick
+import qs.services
 
 // One row inside a BarPopup: label, optional right-aligned detail, optional
 // marker (● current item). Set `separator: true` for a divider line instead.
@@ -19,7 +20,7 @@ Rectangle {
     property color textColor: "#EFEEFF"
     property color dimColor: "#8a7fa8"
     property color accentColor: "#FEF709"
-    property string fontFamily: "Iosevka SciFi"
+    property string fontFamily: Theme.font
 
     signal clicked(var mouse)
 

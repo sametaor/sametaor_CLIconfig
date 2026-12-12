@@ -113,14 +113,14 @@ Item {
                     Text {
                         text: root.tipTitle()
                         color: "#EFEEFF"
-                        font.family: "Iosevka SciFi"
+                        font.family: Theme.font
                         font.pixelSize: 12
                     }
                     Text {
                         visible: text !== ""
                         text: root.tipClass()
                         color: "#8a7fa8"
-                        font.family: "Iosevka SciFi"
+                        font.family: Theme.font
                         font.pixelSize: 11
                     }
                 }

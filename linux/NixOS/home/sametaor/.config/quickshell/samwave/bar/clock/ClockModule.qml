@@ -1,4 +1,5 @@
 import QtQuick
+import qs.services
 import QtQuick.Layouts
 import qs.bar.clock.flyout
 
@@ -45,8 +46,8 @@ Item {
         Text {
             text: root.currentTime
             color: root.open ? "#FEF709" : (area.containsMouse ? "#9DFBF5" : "white")
-            font.family: "Iosevka SciFi"
-            font.pixelSize: 20
+            font.family: Theme.lcdFont
+            font.pixelSize: 26
             font.letterSpacing: 1 // Adds a slightly stretched, digital look
             Layout.alignment: Qt.AlignVCenter
         }
@@ -54,8 +55,8 @@ Item {
         Text {
             text: root.currentDate
             color: root.open ? "#FEF709" : (area.containsMouse ? "#9DFBF5" : "white")
-            font.family: "Iosevka SciFi"
-            font.pixelSize: 16
+            font.family: Theme.lcdFont
+            font.pixelSize: 22
             Layout.alignment: Qt.AlignVCenter
         }
     }

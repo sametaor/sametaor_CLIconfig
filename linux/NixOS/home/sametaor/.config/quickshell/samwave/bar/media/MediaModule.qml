@@ -73,8 +73,8 @@ Item {
             id: scrollingText
             text: root.trackInfo
             color: root.open ? "#FEF709" : Theme.cyan
-            font.family: "Iosevka SciFi"
-            font.pixelSize: 16
+            font.family: Theme.lcdFont
+            font.pixelSize: 22
             anchors.verticalCenter: parent.verticalCenter
 
             // resting position: left-aligned, or centred while on standby

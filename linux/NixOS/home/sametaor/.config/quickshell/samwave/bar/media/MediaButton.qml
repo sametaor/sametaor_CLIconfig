@@ -1,4 +1,5 @@
 import QtQuick
+import qs.services
 import QtQuick.Shapes
 
 // Small square transport button with 45° chamfers on the top-left and
@@ -21,7 +22,7 @@ Item {
     property color accentColor: "#FEF709"
     property color fillColor: "#1a00ffcc"
     property color hoverFill: "#3300ffcc"
-    property string fontFamily: "Iosevka SciFi"
+    property string fontFamily: Theme.font
 
     signal clicked
 

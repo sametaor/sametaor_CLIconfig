@@ -105,9 +105,9 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 text: Qt.formatDateTime(clock.date, "HH:mm")
                 color: Theme.text
-                font.family: Theme.font
+                font.family: Theme.clockFont
                 font.pixelSize: 150
-                font.bold: true
+                font.bold: false
             }
 
             Rectangle {

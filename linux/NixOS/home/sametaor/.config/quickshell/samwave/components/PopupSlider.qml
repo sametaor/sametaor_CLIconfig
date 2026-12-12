@@ -1,4 +1,5 @@
 import QtQuick
+import qs.services
 
 // 0..1 slider with a boxy cyber look. Emits moved(value) while dragging.
 Item {
@@ -9,7 +10,7 @@ Item {
     property color fillColor: "#8036F8EC"
     property color accentColor: "#FEF709"
     property color textColor: "#EFEEFF"
-    property string fontFamily: "Iosevka SciFi"
+    property string fontFamily: Theme.font
     property bool active: true     // false = dimmed (e.g. muted)
 
     signal moved(real value)

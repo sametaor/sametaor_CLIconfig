@@ -52,7 +52,7 @@ Item {
             anchors.centerIn: parent
             text: mouseArea.containsMouse ? "󰞢" : "󰞤"
             color: mouseArea.containsMouse ? "#FEF709" : "#36F8EC"
-            font.family: "Iosevka SciFi"
+            font.family: Theme.font
             font.pixelSize: 28
         }
     }

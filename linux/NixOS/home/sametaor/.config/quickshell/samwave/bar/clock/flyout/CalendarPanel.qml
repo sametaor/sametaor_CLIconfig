@@ -50,7 +50,7 @@ Item {
     property color textColor: "#EFEEFF"
     property color dimColor: "#4a4460"
     property color cellColor: "#0a0612"
-    property string fontFamily: "Iosevka SciFi"
+    property string fontFamily: Theme.font
 
     function keyOf(cell) {
         return Todos.key(cell.year, cell.month, cell.day);
