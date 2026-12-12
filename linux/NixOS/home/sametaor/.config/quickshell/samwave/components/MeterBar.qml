@@ -11,7 +11,14 @@ Item {
     property color accent: Theme.cyan   // outline and fill
     readonly property real cut: 10
 
-    readonly property real fx: cut + Math.max(0, Math.min(1, value)) * (width - cut - 3)
+    property bool animate: true
+    property real shownValue: value
+    Behavior on shownValue {
+        enabled: root.animate
+        Smooth {}
+    }
+
+    readonly property real fx: cut + Math.max(0, Math.min(1, shownValue)) * (width - cut - 3)
     readonly property real yb: Math.min(height - 2, width + height - cut - 3 - fx)
 
     implicitHeight: 22

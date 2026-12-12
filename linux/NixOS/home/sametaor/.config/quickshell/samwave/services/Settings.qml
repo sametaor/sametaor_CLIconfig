@@ -18,6 +18,10 @@ Singleton {
     property alias menuGrid: data.menuGrid
     // launch counts per menu entry key, so frequent entries come first
     property alias launches: data.launches
+    // keyboard backlight toggle in the bar: state shown, and the shell commands that switch it
+    property alias kbdOn: data.kbdOn
+    property alias kbdOnCmd: data.kbdOnCmd
+    property alias kbdOffCmd: data.kbdOffCmd
 
     function bump(key) {
         const next = Object.assign({}, data.launches);
@@ -54,6 +58,9 @@ Singleton {
             property bool menuSidebar: false
             property bool menuGrid: false
             property var launches: ({})
+            property bool kbdOn: true
+            property string kbdOnCmd: "$HOME/alg-rgb-transitions/rgb-transition.sh violet"
+            property string kbdOffCmd: "$HOME/alg-rgb-transitions/off.sh"
             property var binds: ({})
         }
     }

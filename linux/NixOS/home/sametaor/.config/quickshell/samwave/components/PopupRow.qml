@@ -72,6 +72,13 @@ Rectangle {
         font.pixelSize: 11
     }
 
+    ButtonFx {
+        source: area
+        enabled: !row.separator && row.clickable
+        hoverScale: 1
+        pressScale: 0.97
+    }
+
     MouseArea {
         id: area
         anchors.fill: parent

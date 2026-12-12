@@ -15,6 +15,7 @@ Item {
     property bool expanded: false
 
     signal moved(real value)
+    signal wheeled(real value)
     signal iconClicked
     signal expandClicked
 
@@ -24,7 +25,11 @@ Item {
 
     // scroll anywhere on the row to nudge by 5%
     WheelHandler {
-        onWheel: event => root.moved(Math.max(0, Math.min(1, root.value + (event.angleDelta.y > 0 ? 0.05 : -0.05))))
+        onWheel: event => {
+            const v = Math.max(0, Math.min(1, root.value + (event.angleDelta.y > 0 ? 0.05 : -0.05)));
+            root.moved(v);
+            root.wheeled(v);
+        }
     }
 
     RowLayout {
@@ -60,6 +65,7 @@ Item {
                 anchors.fill: parent
                 value: root.value
                 accent: root.accent
+                animate: !area.pressed
             }
 
             MouseArea {

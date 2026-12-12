@@ -159,9 +159,8 @@ PanelWindow {
     }
 
     Behavior on progress {
-        NumberAnimation {
+        Smooth {
             duration: 220
-            easing.type: Easing.OutCubic
         }
     }
     onWantOpenChanged: progress = wantOpen ? 1 : 0

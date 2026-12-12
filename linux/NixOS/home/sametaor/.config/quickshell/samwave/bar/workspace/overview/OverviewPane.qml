@@ -1,4 +1,5 @@
 import QtQuick
+import qs.components
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
@@ -203,15 +204,13 @@ Item {
             height: h
 
             Behavior on x  {
-                NumberAnimation {
+                Smooth {
                     duration: 120
-                    easing.type: Easing.OutCubic
                 }
             }
             Behavior on dispW  {
-                NumberAnimation {
+                Smooth {
                     duration: 120
-                    easing.type: Easing.OutCubic
                 }
             }
 

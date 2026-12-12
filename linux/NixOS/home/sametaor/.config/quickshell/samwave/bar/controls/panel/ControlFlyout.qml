@@ -120,6 +120,7 @@ PopupWindow {
     anchor.margins.bottom: gap * Ui.scale
 
     onVisibleChanged: {
+        Osd.setPanelOpen(visible);
         Popups.sync(root);
         if (visible) {
             refresh();
@@ -326,18 +327,16 @@ PopupWindow {
                 }
 
                 // ---- wifi / bluetooth detail ----
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    visible: root.detail === "wifi" || root.detail === "bluetooth"
-                    spacing: 6
-
+                Reveal {
+                    open: root.detail === "wifi"
                     WifiSection {
                         Layout.fillWidth: true
-                        visible: root.detail === "wifi"
                     }
+                }
+                Reveal {
+                    open: root.detail === "bluetooth"
                     BluetoothSection {
                         Layout.fillWidth: true
-                        visible: root.detail === "bluetooth"
                     }
                 }
 
@@ -357,12 +356,15 @@ PopupWindow {
                     }
                     onIconClicked: if (root.sink && root.sink.audio)
                         root.sink.audio.muted = !root.sink.audio.muted
+                    onWheeled: v => Osd.show("volume", v, false)
                     onExpandClicked: root.toggleDetail("out")
                 }
-                DeviceList {
-                    Layout.fillWidth: true
-                    visible: root.detail === "out"
-                    output: true
+                Reveal {
+                    open: root.detail === "out"
+                    DeviceList {
+                        Layout.fillWidth: true
+                        output: true
+                    }
                 }
 
                 PanelSlider {
@@ -380,12 +382,15 @@ PopupWindow {
                     }
                     onIconClicked: if (root.source && root.source.audio)
                         root.source.audio.muted = !root.source.audio.muted
+                    onWheeled: v => Osd.show("mic", v, false)
                     onExpandClicked: root.toggleDetail("in")
                 }
-                DeviceList {
-                    Layout.fillWidth: true
-                    visible: root.detail === "in"
-                    output: false
+                Reveal {
+                    open: root.detail === "in"
+                    DeviceList {
+                        Layout.fillWidth: true
+                        output: false
+                    }
                 }
 
                 PanelSlider {
@@ -393,6 +398,7 @@ PopupWindow {
                     icon: String.fromCodePoint(0xF00E0)
                     value: root.brightness
                     onMoved: v => root.setBrightness(v)
+                    onWheeled: v => Osd.show("brightness", v, false)
                     onIconClicked: root.setBrightness(root.brightness > 0.5 ? 0.1 : 1)
                 }
 

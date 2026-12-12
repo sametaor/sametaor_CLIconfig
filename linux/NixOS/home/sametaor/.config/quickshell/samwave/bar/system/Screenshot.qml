@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell.Io
+import qs.components
 import qs.services
 
 Item {
@@ -8,6 +9,11 @@ Item {
     Component.onCompleted: Modules.register("screenshot", () => shotProcess.running = true)
     width: 38
     height: 27
+
+    ButtonFx {
+        source: mouseArea
+        pressScale: 0.9
+    }
 
     MouseArea {
         id: mouseArea
@@ -22,7 +28,7 @@ Item {
             color: mouseArea.containsMouse ? "#36F8EC" : "transparent"
             opacity: mouseArea.containsMouse ? 0.18 : 0.0
             Behavior on opacity {
-                NumberAnimation {
+                Smooth {
                     duration: 150
                 }
             }
@@ -36,7 +42,7 @@ Item {
             border.width: 1
             opacity: mouseArea.containsMouse ? 0.8 : 0.0
             Behavior on opacity {
-                NumberAnimation {
+                Smooth {
                     duration: 150
                 }
             }

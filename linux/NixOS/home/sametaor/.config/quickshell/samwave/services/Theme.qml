@@ -17,4 +17,11 @@ Singleton {
 
     readonly property string font: "Iosevka SciFi"
     readonly property string iconFont: "Symbols Nerd Font"
+
+    // motion: one family of timings and a bezier so everything eases the same way
+    readonly property int fast: 120
+    readonly property int base: 220
+    readonly property int slow: 380
+    readonly property var curve: [0.22, 1, 0.36, 1, 1, 1]   // fast start, long soft landing
+    readonly property var curveInOut: [0.65, 0, 0.35, 1, 1, 1]
 }

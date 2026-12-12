@@ -39,7 +39,15 @@ Flow {
                 font.letterSpacing: 1
             }
 
+            ButtonFx {
+                source: chipArea
+                hoverScale: 1.04
+                pressScale: 0.94
+            }
+
             MouseArea {
+                id: chipArea
+                hoverEnabled: true
                 anchors.fill: parent
                 onClicked: root.chosen(chip.modelData.id)
             }

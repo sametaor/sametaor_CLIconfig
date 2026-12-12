@@ -129,9 +129,8 @@ Item {
     width: frameWidth
     height: frameTop + frameHeight
     Behavior on width {
-        NumberAnimation {
+        Smooth {
             duration: 140
-            easing.type: Easing.OutCubic
         }
     }
 
@@ -390,7 +389,7 @@ Item {
                 height: 6
                 rotation: overflowPopup.visible ? 180 : 0
                 Behavior on rotation {
-                    NumberAnimation {
+                    Smooth {
                         duration: 120
                     }
                 }

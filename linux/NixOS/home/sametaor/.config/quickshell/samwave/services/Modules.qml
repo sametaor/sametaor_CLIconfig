@@ -102,6 +102,12 @@ Singleton {
             "combo": "SUPER+ALT+X"
         },
         {
+            "id": "kbd",
+            "label": "Keyboard backlight",
+            "bar": false,
+            "combo": ""
+        },
+        {
             "id": "workspaces",
             "label": "Workspace switcher",
             "bar": false,

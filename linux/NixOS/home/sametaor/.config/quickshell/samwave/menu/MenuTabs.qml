@@ -40,7 +40,15 @@ Item {
                 font.letterSpacing: 1
             }
 
+            ButtonFx {
+                source: tabArea
+                hoverScale: 1.04
+                pressScale: 0.94
+            }
+
             MouseArea {
+                id: tabArea
+                hoverEnabled: true
                 anchors.fill: parent
                 onClicked: root.chosen(tab.modelData.id)
             }

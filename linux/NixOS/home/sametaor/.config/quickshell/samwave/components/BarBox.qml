@@ -101,6 +101,12 @@ Item {
         spacing: root.contentSpacing
     }
 
+    ButtonFx {
+        source: area
+        hoverScale: 1
+        pressScale: 0.96
+    }
+
     MouseArea {
         id: area
         anchors.fill: parent

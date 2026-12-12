@@ -32,6 +32,8 @@ let
   shared = [
     "components/ChamferBox.qml"
     "components/Hatch.qml"
+    "components/Smooth.qml"
+    "components/ButtonFx.qml"
     "components/CircuitPattern.qml"
     "components/circuit.js"
     "services/Theme.qml"

@@ -22,6 +22,17 @@ PanelWindow {
     readonly property real cardWidth: rightX - leftX
     readonly property real designWidth: cardWidth + 2 * pad
 
+    // tell the app it expired, and make sure the toast leaves the list whatever the server does with that
+    function expire(n) {
+        try {
+            n.expire();
+            if (n.tracked)
+                n.tracked = false;
+        } catch (e) {
+            console.warn("toast expire failed:", e);
+        }
+    }
+
     visible: Notifs.live.values.length > 0 && !Notifs.dnd
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
@@ -81,11 +92,12 @@ PanelWindow {
                     }
                     onCloseClicked: modelData.dismiss()
 
-                    // pauses while hovered
+                    // pauses while hovered; critical ones stay until closed
                     Timer {
                         interval: modelData.expireTimeout > 0 ? modelData.expireTimeout * 1000 : root.defaultTimeout
                         running: modelData.urgency !== NotificationUrgency.Critical && !toast.hovered
-                        onTriggered: modelData.expire()
+                        repeat: false
+                        onTriggered: root.expire(modelData)
                     }
                 }
             }

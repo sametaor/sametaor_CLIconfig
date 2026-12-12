@@ -84,7 +84,18 @@ Item {
             readonly property real cut: 22
             readonly property real bigCut: 66
             anchors.centerIn: parent
-            scale: Math.min(viewport.width / width, viewport.height / height)
+            scale: Math.min(viewport.width / width, viewport.height / height) * (0.96 + 0.04 * enter)
+            opacity: enter
+
+            property real enter: 0
+            Component.onCompleted: enter = 1
+            Behavior on enter {
+                NumberAnimation {
+                    duration: Theme.slow
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theme.curve
+                }
+            }
 
             // ---- top centre: time and date
             Text {

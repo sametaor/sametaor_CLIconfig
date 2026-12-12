@@ -302,12 +302,24 @@ ShellRoot {
                 readonly property real cut: 22
                 readonly property real bigCut: 66
                 anchors.centerIn: parent
-                scale: Math.min(viewport.width / width, viewport.height / height)
-                opacity: win.leaving ? 0 : 1
+                scale: Math.min(viewport.width / width, viewport.height / height) * (0.96 + 0.04 * enter)
+                opacity: win.leaving ? 0 : enter
+
+                property real enter: 0
+                Component.onCompleted: enter = 1
+                Behavior on enter {
+                    NumberAnimation {
+                        duration: Theme.slow
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theme.curve
+                    }
+                }
 
                 Behavior on opacity {
                     NumberAnimation {
                         duration: 350
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theme.curveInOut
                     }
                 }
 

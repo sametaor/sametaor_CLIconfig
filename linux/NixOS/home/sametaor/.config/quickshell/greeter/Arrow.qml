@@ -1,4 +1,5 @@
 import QtQuick
+import qs.components
 import QtQuick.Shapes
 import qs.services
 
@@ -35,6 +36,12 @@ Item {
                 y: root.height - 4
             }
         }
+    }
+
+    ButtonFx {
+        source: area
+        hoverScale: 1.05
+        pressScale: 0.93
     }
 
     MouseArea {

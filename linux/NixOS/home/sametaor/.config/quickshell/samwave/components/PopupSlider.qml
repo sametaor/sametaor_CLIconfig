@@ -14,6 +14,12 @@ Item {
 
     signal moved(real value)
 
+    property real shownValue: value
+    Behavior on shownValue {
+        enabled: !area.pressed
+        Smooth {}
+    }
+
     height: 28
 
     Rectangle {
@@ -31,7 +37,7 @@ Item {
             x: 1
             y: 1
             height: parent.height - 2
-            width: Math.max(0, (parent.width - 2) * Math.max(0, Math.min(1, root.value)))
+            width: Math.max(0, (parent.width - 2) * Math.max(0, Math.min(1, root.shownValue)))
             color: root.fillColor
         }
     }
@@ -46,7 +52,12 @@ Item {
         font.pixelSize: 12
     }
 
+    WheelHandler {
+        onWheel: event => root.moved(Math.max(0, Math.min(1, root.value + (event.angleDelta.y > 0 ? 0.05 : -0.05))))
+    }
+
     MouseArea {
+        id: area
         anchors.fill: parent
         preventStealing: true
         cursorShape: Qt.PointingHandCursor

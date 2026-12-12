@@ -1,4 +1,5 @@
 import QtQuick
+import qs.components
 import QtQuick.Layouts
 import QtQuick.Shapes
 import Quickshell.Io
@@ -72,9 +73,8 @@ Item {
         height: 6
         clip: true
         Behavior on width {
-            NumberAnimation {
+            Smooth {
                 duration: 800
-                easing.type: Easing.OutQuint
             }
         }
         Shape {
@@ -111,9 +111,8 @@ Item {
         height: 6
         clip: true
         Behavior on width {
-            NumberAnimation {
+            Smooth {
                 duration: 800
-                easing.type: Easing.OutQuint
             }
         }
         Shape {
@@ -150,9 +149,8 @@ Item {
         height: 6
         clip: true
         Behavior on width {
-            NumberAnimation {
+            Smooth {
                 duration: 800
-                easing.type: Easing.OutQuint
             }
         }
         Shape {

@@ -81,6 +81,13 @@ Item {
         }
     }
 
+    ButtonFx {
+        source: area
+        enabled: root.available
+        hoverScale: 1.02
+        pressScale: 0.95
+    }
+
     MouseArea {
         id: area
         z: -1

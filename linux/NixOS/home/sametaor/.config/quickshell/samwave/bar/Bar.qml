@@ -3,6 +3,7 @@ import Quickshell
 import qs.bar.clock
 import qs.bar.controls
 import qs.bar.media
+import qs.bar.osd
 import qs.bar.system
 import qs.bar.tray
 import qs.bar.workspace
@@ -28,7 +29,8 @@ PanelWindow {
     // ---- auto-hide: the bar slides away and a thin strip at the top edge brings it back on hover ----
     readonly property real hotStrip: 3 * Ui.scale
     property bool revealed: true
-    readonly property bool wantShown: !Settings.autoHide || hover.hovered || Popups.any || Modules.revealRequest
+    property bool entered: false
+    readonly property bool wantShown: !Settings.autoHide || hover.hovered || Popups.any || Modules.revealRequest || Osd.railShown
     onWantShownChanged: {
         if (wantShown) {
             hideTimer.stop();
@@ -61,7 +63,10 @@ PanelWindow {
         }
     }
 
-    Component.onCompleted: Modules.register("workspaces", () => Compositor.mango ? overview.toggle() : switcher.toggle())
+    Component.onCompleted: {
+        Modules.register("workspaces", () => Compositor.mango ? overview.toggle() : switcher.toggle());
+        entered = true;
+    }
 
     // a faint line marks the hot strip while the bar is tucked away
     Rectangle {
@@ -70,7 +75,7 @@ PanelWindow {
         color: Theme.cyan
         opacity: Settings.autoHide && !bar.revealed ? 0.45 : 0
         Behavior on opacity {
-            NumberAnimation {
+            Smooth {
                 duration: 150
             }
         }
@@ -87,6 +92,10 @@ PanelWindow {
         id: overview
     }
 
+    // volume / brightness / lock key popup
+    OsdOverlay {
+    }
+
     // application / window / process / emoji / command menu (the logo opens it)
     Menu {
     }
@@ -96,12 +105,11 @@ PanelWindow {
         id: stage
         designWidth: bar.width / Ui.scale
         designHeight: 60
-        y: bar.revealed || !Settings.autoHide ? 0 : -height
+        y: bar.entered && (bar.revealed || !Settings.autoHide) ? 0 : -height
 
         Behavior on y {
-            NumberAnimation {
-                duration: 180
-                easing.type: Easing.OutCubic
+            Smooth {
+                duration: Theme.slow
             }
         }
 
@@ -110,6 +118,10 @@ PanelWindow {
             anchors.fill: parent
             acceptedButtons: Qt.AllButtons
             onPressed: Popups.closeAll()
+        }
+
+        // volume / brightness meters in the strip under the bar; drawn first so the bar covers them as they slide out
+        BarSliders {
         }
 
         BarFrame {
@@ -230,6 +242,10 @@ PanelWindow {
         Overview {
             x: 0
             y: 0
+        }
+
+        // keyboard backlight switch in the pocket under the screenshot button
+        KbdToggle {
         }
 
         Slot {

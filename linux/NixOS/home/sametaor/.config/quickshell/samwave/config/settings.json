@@ -1,9 +1,12 @@
 {
-    "autoHide": true,
+    "autoHide": false,
     "binds": {
     },
+    "kbdOffCmd": "alg-rgb off",
+    "kbdOn": false,
+    "kbdOnCmd": "alg-rgb on",
     "launches": {
     },
     "menuGrid": true,
-    "menuSidebar": true
+    "menuSidebar": false
 }

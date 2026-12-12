@@ -17,10 +17,13 @@ Item {
     // chamfered corner instead of having them start wherever the pattern begins.
     property real startSum: 0
 
+    // Where the last stripe stops (exclusive), same measure as startSum. Default: the far corner.
+    property real endSum: width + height
+
     readonly property string d: {
         let s = "";
         const h = height;
-        for (let sum = startSum; sum < width + h; sum += step)
+        for (let sum = startSum; sum < endSum; sum += step)
             s += "M" + (sum - h) + " " + h + " L" + sum + " 0 ";
         return s;
     }
