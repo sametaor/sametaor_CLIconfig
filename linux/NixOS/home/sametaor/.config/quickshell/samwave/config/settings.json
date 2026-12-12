@@ -1,5 +1,5 @@
 {
-    "autoHide": false,
+    "autoHide": true,
     "binds": {
     },
     "kbdOffCmd": "alg-rgb off",
