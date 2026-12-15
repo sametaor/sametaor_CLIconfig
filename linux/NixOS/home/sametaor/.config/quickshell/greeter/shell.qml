@@ -683,6 +683,16 @@ ShellRoot {
                         font.family: Theme.font
                         font.pixelSize: 16
                     }
+                    Item {
+                        width: parent.width
+                        height: 52
+                        LoadingHud {
+                            width: Math.min(parent.width, 380)
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            visible: win.busy
+                            running: win.busy
+                        }
+                    }
                     Text {
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter

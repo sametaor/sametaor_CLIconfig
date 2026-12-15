@@ -30,6 +30,9 @@ Singleton {
     readonly property string clockFont: clockLoader.status === FontLoader.Ready ? clockLoader.name : "New York Escape Half" // greeter and lock clock
     readonly property string iconFont: "Symbols Nerd Font"
 
+    readonly property bool glitch: true   // boot flicker, idle glitches and text decrypting
+    readonly property bool hindi: true    // decrypting labels settle on their Hindi version when they have one
+
     // motion: one family of timings and a bezier so everything eases the same way
     readonly property int fast: 120
     readonly property int base: 220

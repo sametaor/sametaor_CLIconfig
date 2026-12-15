@@ -1,5 +1,6 @@
 import QtQuick
 import qs.services
+import qs.components
 import QtQuick.Layouts
 import qs.bar.clock.flyout
 
@@ -43,8 +44,9 @@ Item {
         // A wider gap ensures the background cyan slash doesn't touch the text
         spacing: 30
 
-        Text {
-            text: root.currentTime
+        Decode {
+            value: root.currentTime
+            resync: false
             color: root.open ? "#FEF709" : (area.containsMouse ? "#9DFBF5" : "#36F8EC")
             font.family: Theme.lcdFont
             font.pixelSize: 26
@@ -52,8 +54,10 @@ Item {
             Layout.alignment: Qt.AlignVCenter
         }
 
-        Text {
-            text: root.currentDate
+        Decode {
+            value: root.currentDate
+            delay: 300
+            resync: false
             color: root.open ? "#FEF709" : (area.containsMouse ? "#9DFBF5" : "#36F8EC")
             font.family: Theme.lcdFont
             font.pixelSize: 22

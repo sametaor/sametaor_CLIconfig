@@ -31,9 +31,9 @@ Item {
             lineColor: on ? Theme.yellow : Qt.alpha(Theme.cyan, 0.6)
             lineWidth: on ? 2 : 1
 
-            Text {
+            Decode {
                 anchors.centerIn: parent
-                text: tab.modelData.label
+                value: tab.modelData.label
                 color: tab.on ? Theme.yellow : Theme.text
                 font.family: Theme.font
                 font.pixelSize: 14

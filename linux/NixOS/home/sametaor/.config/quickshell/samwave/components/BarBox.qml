@@ -101,6 +101,10 @@ Item {
         spacing: root.contentSpacing
     }
 
+    GlitchFx {
+        outlinePath: "M0 " + (root.frameTop + root.frameHeight) + " L" + (root.slantLeft ? root.slant : 0) + " " + root.frameTop + " L" + root.width + " " + root.frameTop + " L" + (root.slantRight ? root.width - root.slant : root.width) + " " + (root.frameTop + root.frameHeight) + " Z"
+    }
+
     ButtonFx {
         source: area
         hoverScale: 1

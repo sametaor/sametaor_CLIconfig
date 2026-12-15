@@ -17,7 +17,11 @@ ChamferBox {
     pattern: true
     patternUnit: Math.max(9, Math.min(18, height / 7))
 
-    Text {
+    GlitchFx {
+        outlinePath: root.outline
+    }
+
+    Decode {
         x: 18
         width: parent.width - 36
         height: root.headerHeight
@@ -26,7 +30,7 @@ ChamferBox {
         elide: Text.ElideRight
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        text: root.title
+        value: root.title
         color: Theme.text
         font.family: Theme.font
         font.pixelSize: root.headerHeight * 0.58

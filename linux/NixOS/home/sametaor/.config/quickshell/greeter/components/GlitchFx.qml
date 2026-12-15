@@ -1,0 +1,1 @@
+../../samwave/components/GlitchFx.qml
