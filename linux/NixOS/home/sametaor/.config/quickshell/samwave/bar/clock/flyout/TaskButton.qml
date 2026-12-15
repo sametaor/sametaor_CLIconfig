@@ -61,7 +61,7 @@ Item {
         anchors.rightMargin: 4
         anchors.verticalCenter: parent.verticalCenter
         text: root.label
-        color: root.selected ? root.accentColor : "#EFEEFF"
+        color: root.selected ? root.accentColor : "#36F8EC"
         font.family: root.fontFamily
         font.pixelSize: 14
         elide: Text.ElideRight

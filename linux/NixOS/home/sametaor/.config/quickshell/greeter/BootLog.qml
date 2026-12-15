@@ -19,10 +19,10 @@ Item {
 
     Process {
         running: true
-        command: [Quickshell.env("SAMWAVE_JOURNALCTL") || "journalctl", "-b", "-f", "-n", "80", "-o", "short-monotonic", "--no-hostname"]
+        command: [Quickshell.env("SAMWAVE_JOURNALCTL") || "journalctl", "-b", "-f", "-n", "300", "-a", "-p", "debug", "-o", "short-monotonic", "--no-hostname", "--no-pager"]
         stdout: SplitParser {
             onRead: data => {
-                root.lines = root.lines.concat([data]).slice(-100);
+                root.lines = root.lines.concat([data]).slice(-400);
             }
         }
     }
@@ -46,8 +46,8 @@ Item {
             visible: rowTop >= root.margin
             text: modelData
             elide: Text.ElideRight
-            color: /fail|error|fatal|denied/i.test(modelData) ? Theme.magenta : /warn/i.test(modelData) ? Theme.yellow : Theme.dim
-            font.family: "monospace"
+            color: /fail|error|fatal|denied|crit|alert|emerg/i.test(modelData) ? Theme.magenta : /warn/i.test(modelData) ? Theme.yellow : Theme.cyan
+            font.family: Theme.ttyFont
             font.pixelSize: 11
         }
     }

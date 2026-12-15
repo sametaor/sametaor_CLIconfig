@@ -26,6 +26,7 @@ Item {
     Feeds {
         id: feeds
         quotesFile: root.ctx.quotesFile
+        quotesFallback: root.ctx.quotesFallback
     }
 
     // keyboard lock LEDs, read from sysfs
@@ -207,28 +208,21 @@ Item {
                     anchors.topMargin: 14
                     spacing: 8
 
-                    Text {
+                    Marquee {
                         width: parent.width
-                        horizontalAlignment: Text.AlignRight
+                        height: 118
+                        vertical: true
                         text: "\u201c" + feeds.quote.text + "\u201d"
                         color: Theme.text
-                        font.family: Theme.font
-                        font.pixelSize: 19
-                        font.italic: true
-                        wrapMode: Text.WordWrap
-                        maximumLineCount: 5
-                        elide: Text.ElideRight
+                        pixelSize: 19
                     }
-                    Text {
+                    Marquee {
                         width: parent.width
-                        horizontalAlignment: Text.AlignRight
+                        height: 26
                         visible: text !== ""
                         text: feeds.quote.author ? "- " + feeds.quote.author : ""
-                        color: Theme.dim
-                        font.family: Theme.font
-                        font.pixelSize: 18
-                        font.italic: true
-                        elide: Text.ElideRight
+                        color: Theme.yellow
+                        pixelSize: 18
                     }
                 }
             }

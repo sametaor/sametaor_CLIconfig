@@ -8,12 +8,15 @@ let
     mkdir -p $out/share/fonts/truetype
     for f in ${./fonts}/*; do
       case "$f" in
-        *.ttf|*.TTF|*.otf|*.OTF) cp "$f" $out/share/fonts/truetype/ ;;
+        *.ttf|*.TTF|*.otf|*.OTF) cp "$f" "$out/share/fonts/truetype/$(basename "$f" | tr 'A-Z' 'a-z')" ;;
       esac
     done
   '';
 in
 {
+  # Quickshell loads the two display fonts from here by file name (lower-case)
+  environment.etc."samwave/fonts".source = "${displayFonts}/share/fonts/truetype";
+
   fonts = {
     packages = [
       (pkgs.google-fonts.override {

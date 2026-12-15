@@ -31,7 +31,9 @@ Scope {
     property real bgContrast: 0
     property real bgSaturation: 0
     property real bgDim: 0.35
-    property string quotesFile: Quickshell.env("SAMWAVE_QUOTES") || Quickshell.shellPath("lock/quotes.json")
+    // the NixOS option samwave.greeter.quotes / quotesFile ends up in /etc/samwave/quotes.json; lock.conf can point elsewhere
+    property string quotesFile: Quickshell.env("SAMWAVE_QUOTES") || "/etc/samwave/quotes.json"
+    property string quotesFallback: Quickshell.shellPath("lock/quotes.json")
 
     signal failed
 

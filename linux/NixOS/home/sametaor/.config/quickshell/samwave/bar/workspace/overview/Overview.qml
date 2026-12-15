@@ -112,7 +112,7 @@ Item {
 
                     Text {
                         text: root.tipTitle()
-                        color: "#EFEEFF"
+                        color: "#36F8EC"
                         font.family: Theme.font
                         font.pixelSize: 12
                     }

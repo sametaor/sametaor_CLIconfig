@@ -45,7 +45,7 @@ Item {
 
         Text {
             text: root.currentTime
-            color: root.open ? "#FEF709" : (area.containsMouse ? "#9DFBF5" : "white")
+            color: root.open ? "#FEF709" : (area.containsMouse ? "#9DFBF5" : "#36F8EC")
             font.family: Theme.lcdFont
             font.pixelSize: 26
             font.letterSpacing: 1 // Adds a slightly stretched, digital look
@@ -54,7 +54,7 @@ Item {
 
         Text {
             text: root.currentDate
-            color: root.open ? "#FEF709" : (area.containsMouse ? "#9DFBF5" : "white")
+            color: root.open ? "#FEF709" : (area.containsMouse ? "#9DFBF5" : "#36F8EC")
             font.family: Theme.lcdFont
             font.pixelSize: 22
             Layout.alignment: Qt.AlignVCenter

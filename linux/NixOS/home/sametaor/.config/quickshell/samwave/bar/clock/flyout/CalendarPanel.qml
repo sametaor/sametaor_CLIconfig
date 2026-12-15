@@ -47,7 +47,7 @@ Item {
 
     property color lineColor: "#36F8EC"
     property color accentColor: "#FEF709"
-    property color textColor: "#EFEEFF"
+    property color textColor: "#36F8EC"
     property color dimColor: "#4a4460"
     property color cellColor: "#0a0612"
     property string fontFamily: Theme.font

@@ -4,6 +4,7 @@
   inputs.nur.overlays.default
   inputs.prismnix.overlays.default
   inputs.nixpkgs-wayland.overlay
+  inputs.nix-cachyos-kernel.overlays.pinned
   (final: prev: {
     breeze-samwave =
       (prev.breeze-hacked-cursor-theme.override {

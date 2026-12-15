@@ -20,6 +20,7 @@ Item {
 
     // JSON ([{text, author}, ...]) or TOML ([[quotes]] tables with text and author); one is picked per day
     property string quotesFile: Quickshell.env("SAMWAVE_QUOTES") || ""
+    property string quotesFallback: ""   // used when quotesFile gives nothing
     property bool customQuotes: false
     readonly property int pageSize: 10
     readonly property int maxItems: 50
@@ -195,9 +196,24 @@ Item {
         onFileChanged: reload()
         onLoaded: {
             const list = root.parseQuotes(text());
-            root.customQuotes = list.length > 0;
-            if (list.length)
+            if (list.length) {
+                root.customQuotes = true;
                 root.quote = list[Math.floor(Date.now() / 86400000) % list.length];
+            }
+        }
+    }
+
+    FileView {
+        path: root.quotesFallback
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: {
+            const list = root.parseQuotes(text());
+            if (list.length && !root.customQuotes) {
+                root.customQuotes = true;
+                root.quote = list[Math.floor(Date.now() / 86400000) % list.length];
+            }
         }
     }
 

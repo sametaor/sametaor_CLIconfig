@@ -210,7 +210,7 @@ Item {
                         anchors.right: addBtn.left
                         anchors.rightMargin: 6
                         anchors.verticalCenter: parent.verticalCenter
-                        color: "#EFEEFF"
+                        color: "#36F8EC"
                         font.family: root.fontFamily
                         font.pixelSize: 13
                         clip: true

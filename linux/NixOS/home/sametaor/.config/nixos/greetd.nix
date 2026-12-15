@@ -157,7 +157,7 @@ let
     export SAMWAVE_CURL=${lib.getExe pkgs.curl}
     export SAMWAVE_AVATARS=${avatarDir}
     export SAMWAVE_LOCATION=${lib.escapeShellArg cfg.location}
-    export SAMWAVE_QUOTES=${lib.escapeShellArg (if quotesPath == null then "" else toString quotesPath)}
+    export SAMWAVE_QUOTES=${lib.escapeShellArg (if quotesPath == null then "" else "${quotesPath}")}
     export SAMWAVE_NEWS_FEEDS=${lib.escapeShellArg (if cfg.newsFeeds == [ ] then "-" else lib.concatStringsSep " " cfg.newsFeeds)}
 
     {

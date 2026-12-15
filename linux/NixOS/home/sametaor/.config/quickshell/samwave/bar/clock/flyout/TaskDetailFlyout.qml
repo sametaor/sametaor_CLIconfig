@@ -19,7 +19,7 @@ Item {
 
     property color fillColor: "#f01a1030"
     property color lineColor: "#36F8EC"
-    property color textColor: "#EFEEFF"
+    property color textColor: "#36F8EC"
     property color dimColor: "#8a7fa8"
     property string fontFamily: Theme.font
 

@@ -56,7 +56,7 @@ Item {
     property color fillColor: Theme.panelFill
     property color lineColor: "#36F8EC"
     property color accentColor: "#FEF709"
-    property color textColor: "#EFEEFF"
+    property color textColor: "#36F8EC"
     property color dimColor: "#8a7fa8"
     property color alertColor: "#f809c9"
     property string fontFamily: Theme.font

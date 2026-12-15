@@ -9,7 +9,7 @@ Item {
     property color lineColor: "#36F8EC"
     property color fillColor: "#8036F8EC"
     property color accentColor: "#FEF709"
-    property color textColor: "#EFEEFF"
+    property color textColor: "#36F8EC"
     property string fontFamily: Theme.font
     property bool active: true     // false = dimmed (e.g. muted)
 

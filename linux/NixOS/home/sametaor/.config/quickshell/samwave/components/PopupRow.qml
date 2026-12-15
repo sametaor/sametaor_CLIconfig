@@ -17,7 +17,7 @@ Rectangle {
 
     property color lineColor: "#36F8EC"
     property color hoverFill: "#3300ffcc"
-    property color textColor: "#EFEEFF"
+    property color textColor: "#36F8EC"
     property color dimColor: "#8a7fa8"
     property color accentColor: "#FEF709"
     property string fontFamily: Theme.font

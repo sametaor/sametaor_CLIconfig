@@ -18,8 +18,12 @@ ChamferBox {
     patternUnit: Math.max(9, Math.min(18, height / 7))
 
     Text {
-        width: parent.width
+        x: 18
+        width: parent.width - 36
         height: root.headerHeight
+        fontSizeMode: Text.HorizontalFit
+        minimumPixelSize: 11
+        elide: Text.ElideRight
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         text: root.title

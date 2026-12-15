@@ -80,7 +80,7 @@ in
       		options kvm_intel emulate_invalid_guest_state=0
       		options kvm ignore_msrs=1
       	'';
-    kernelPackages = pkgs.linuxKernel.packages.linux_zen;
+    kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest-x86_64-v3;
     initrd = {
       allowMissingModules = false;
     };
@@ -432,6 +432,7 @@ in
         "https://nixpkgs-wayland.cachix.org"
         "https://hyprland.cachix.org"
         "https://nix-community.cachix.org"
+        "https://cache.lantian.pub/lantian"
       ];
       trusted-substituters = [ "https://hyprland.cachix.org" ];
       trusted-public-keys = [
@@ -440,6 +441,7 @@ in
         "nixpkgs-wayland.cachix.org-1:3lwxaILxMRkVhehr5StQprHdEo4IrE8sRho9R9HOLYA="
         "hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc="
         "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+        "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
       ];
       trusted-users = [
         "root"
@@ -457,6 +459,7 @@ in
     drmDevice = "/dev/dri/by-path/pci-0000:00:02.0-card"; # Intel iGPU (your intelBusId 0:2:0), keeps the NVIDIA card asleep at login
     quickshell.enable = true;
     background.image = ./wallpaper.png;
+    quotesFile = ./quotes.json;
   };
   services = {
     # greetd = {

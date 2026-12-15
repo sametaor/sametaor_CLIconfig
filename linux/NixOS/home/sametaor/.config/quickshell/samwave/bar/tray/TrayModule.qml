@@ -39,7 +39,7 @@ Item {
     property color iconColor: "#36F8EC"       // chevron + fallback letter
     property color tintColor: "#36F8EC"
     property color menuBackground: "#f01a1030"
-    property color menuText: "#EFEEFF"
+    property color menuText: "#36F8EC"
     property color menuDim: "#8a7fa8"
     property string fontFamily: Theme.font
 
