@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.UPower
+import qs.components
 import qs.services
 
 // Power profile: Saver / Balanced / Performance.
@@ -13,8 +14,8 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 6
 
-        Text {
-            text: "PROFILE"
+        Decode {
+            value: "PROFILE"
             color: Theme.dim
             font.family: Theme.font
             font.pixelSize: 11

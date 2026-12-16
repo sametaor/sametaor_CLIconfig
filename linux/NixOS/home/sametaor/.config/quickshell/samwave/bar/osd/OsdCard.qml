@@ -4,6 +4,7 @@ import qs.services
 
 // One popup card: title, value and a meter. Fades in and out with its slot.
 ChamferBox {
+    glitch: true
     id: root
 
     property var slot: null

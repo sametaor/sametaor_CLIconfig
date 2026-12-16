@@ -72,6 +72,7 @@ Item {
     }
 
     ChamferBox {
+        glitch: true
         anchors.fill: parent
         cutTL: root.flip ? root.cut : 0
         cutBL: root.flip ? 0 : root.cut

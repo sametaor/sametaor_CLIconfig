@@ -63,4 +63,6 @@ Item {
         command: ["hyprshot", "-m", "region", "--freeze"]
         running: false
     }
+
+    GlitchFx {}
 }

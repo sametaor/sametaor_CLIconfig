@@ -66,4 +66,6 @@ Item {
         anchors.fill: parent
         onClicked: root.toggle()
     }
+
+    GlitchFx {}
 }

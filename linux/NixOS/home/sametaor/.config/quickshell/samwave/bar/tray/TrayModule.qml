@@ -832,11 +832,11 @@ Item {
                             width: parent.width
                             height: root.rowHeight
 
-                            Text {
+                            Decode {
                                 anchors.left: parent.left
                                 anchors.leftMargin: 8
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: "Nothing hidden"
+                                value: "Nothing hidden"
                                 color: root.menuDim
                                 font.family: root.fontFamily
                                 font.pixelSize: 12

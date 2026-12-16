@@ -471,6 +471,20 @@ in
     #     };
     #   };
     # };
+    archisteamfarm = {
+      enable = true;
+      bots.steamkisaan = {
+        settings = {
+          AcceptGifts = false;
+          BotBehaviour = 0;
+          FarmingOrders = 9;
+          FarmingPreferences = 64;
+          OnlineStatus = 7;
+        };
+        enabled = true;
+        username = "sametaor";
+      };
+    };
     upower.enable = true;
     kmscon = {
       enable = true;
@@ -1009,7 +1023,6 @@ in
         andcli
         android-tools
         ani-cli
-        archisteamfarm
         aria2
         ascii-image-converter
         assetripper

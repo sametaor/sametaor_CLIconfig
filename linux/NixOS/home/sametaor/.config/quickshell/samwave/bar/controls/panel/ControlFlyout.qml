@@ -198,6 +198,8 @@ PopupWindow {
                 anchors.fill: parent
             }
 
+            GlitchFx {}
+
             // header tab: power menu and settings drawer, evenly spaced between the slants
             Row {
                 readonly property real glyphWidth: 24
@@ -511,8 +513,8 @@ PopupWindow {
                 RowLayout {
                     Layout.fillWidth: true
 
-                    Text {
-                        text: "NOTIFICATIONS"
+                    Decode {
+                        value: "NOTIFICATIONS"
                         color: Theme.text
                         font.family: Theme.font
                         font.pixelSize: 12
@@ -541,8 +543,8 @@ PopupWindow {
                                 font.family: Theme.iconFont
                                 font.pixelSize: 14
                             }
-                            Text {
-                                text: "CLEAR"
+                            Decode {
+                                value: "CLEAR"
                                 color: clearArea.containsMouse ? Theme.yellow : Theme.text
                                 font.family: Theme.font
                                 font.pixelSize: 12

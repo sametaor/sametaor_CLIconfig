@@ -66,4 +66,8 @@ Item {
             clipPath: "M" + (cf.o + cf.cut) + " " + cf.o + " L" + (cf.width - cf.o) + " " + cf.o + " L" + (cf.width - cf.o) + " " + (cf.height - cf.o - cf.cut) + " L" + (cf.width - cf.o - cf.cut) + " " + (cf.height - cf.o) + " L" + cf.o + " " + (cf.height - cf.o) + " L" + cf.o + " " + (cf.o + cf.cut) + " Z"
         }
     }
+
+    GlitchFx {
+        outlinePath: "M" + cf.cut + " 0 L" + cf.width + " 0 L" + cf.width + " " + (cf.height - cf.cut) + " L" + (cf.width - cf.cut) + " " + cf.height + " L0 " + cf.height + " L0 " + cf.cut + " Z"
+    }
 }

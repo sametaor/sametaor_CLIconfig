@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Bluetooth
+import qs.components
 import qs.services
 
 // Bluetooth detail: power, paired devices (click to connect/disconnect), scan.
@@ -21,11 +22,11 @@ ColumnLayout {
         onClicked: root.adapter.enabled = !root.adapter.enabled
     }
 
-    Text {
+    Decode {
         Layout.fillWidth: true
         visible: !!root.adapter && root.adapter.enabled && root.devices.length === 0
         horizontalAlignment: Text.AlignHCenter
-        text: "No paired devices"
+        value: "No paired devices"
         color: Theme.dim
         font.family: Theme.font
         font.pixelSize: 11

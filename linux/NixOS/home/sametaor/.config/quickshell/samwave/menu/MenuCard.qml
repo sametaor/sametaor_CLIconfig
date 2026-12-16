@@ -116,6 +116,7 @@ Item {
     }
 
     ChamferBox {
+        glitch: true
         id: frame
         anchors.fill: parent
         cutTR: root.sidebar ? 0 : root.cut
@@ -169,7 +170,7 @@ Item {
 
     // ---- title ----
 
-    Text {
+    Decode {
         visible: !root.sidebar
         x: root.areaX
         y: root.pad
@@ -177,7 +178,7 @@ Item {
         height: root.headerH
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        text: "MENU"
+        value: "MENU"
         color: Theme.text
         font.family: Theme.font
         font.pixelSize: 46

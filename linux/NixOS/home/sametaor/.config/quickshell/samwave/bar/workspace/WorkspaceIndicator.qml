@@ -1,4 +1,5 @@
 import QtQuick
+import qs.components
 import qs.services
 
 // Workspace/tag indicator (10 boxes on Hyprland, one per tag on mango). Click a box to
@@ -130,4 +131,6 @@ Item {
             wheel.accepted = true;
         }
     }
+
+    GlitchFx {}
 }

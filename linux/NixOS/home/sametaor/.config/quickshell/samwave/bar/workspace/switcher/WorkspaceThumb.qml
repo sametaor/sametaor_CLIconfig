@@ -28,6 +28,7 @@ Item {
     signal entered
 
     ChamferBox {
+        glitch: true
         anchors.fill: parent
         cutTL: root.shape.includes("tl") ? root.cut : 0
         cutTR: root.shape.includes("tr") ? root.cut : 0

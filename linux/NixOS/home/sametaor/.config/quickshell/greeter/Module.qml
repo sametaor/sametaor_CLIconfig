@@ -5,6 +5,7 @@ import qs.services
 // Chamfered pane with a title strip; children go below the strip
 ChamferBox {
     id: root
+    glitch: true
 
     property string title
     property real headerHeight: 52
@@ -16,10 +17,6 @@ ChamferBox {
     lineWidth: 2
     pattern: true
     patternUnit: Math.max(9, Math.min(18, height / 7))
-
-    GlitchFx {
-        outlinePath: root.outline
-    }
 
     Decode {
         x: 18

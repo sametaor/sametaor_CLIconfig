@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import qs.components
 import qs.services
 
 // The network list that unfolds under the Wi-Fi tile: connect, enter a password,
@@ -136,8 +137,8 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 14
 
-        Text {
-            text: "RESCAN"
+        Decode {
+            value: "RESCAN"
             color: scanArea.containsMouse ? Theme.yellow : Theme.cyan
             font.family: Theme.font
             font.pixelSize: 10
@@ -151,8 +152,8 @@ ColumnLayout {
                 onClicked: Wifi.rescan()
             }
         }
-        Text {
-            text: "ADVANCED"
+        Decode {
+            value: "ADVANCED"
             color: advArea.containsMouse ? Theme.yellow : Theme.cyan
             font.family: Theme.font
             font.pixelSize: 10

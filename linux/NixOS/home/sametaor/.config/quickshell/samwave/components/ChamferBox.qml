@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
+import qs.services
 
 // Rectangle with any corner cut at 45°.
 //   innerStripes - echo lines inside the box parallel to a chamfer, e.g. { bl: 2, tr: 1 }
@@ -12,6 +13,7 @@ Item {
     property real cutBL: 0
     property real cutBR: 0
 
+    property bool glitch: false          // power-on flicker and idle glitches (GlitchFx)
     property color fillColor: "#1a00ffcc"
     property color lineColor: "#36F8EC"
     property real lineWidth: 1
@@ -147,5 +149,10 @@ Item {
                 path: root.plugPath
             }
         }
+    }
+
+    GlitchFx {
+        glitch: root.glitch && Theme.glitch
+        outlinePath: root.outline + " Z"
     }
 }

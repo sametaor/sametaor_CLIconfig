@@ -128,10 +128,10 @@ Item {
         font.letterSpacing: 2
     }
 
-    Text {
+    Decode {
         anchors.centerIn: parent
         visible: root.results.length === 0
-        text: "NOTHING FOUND"
+        value: "NOTHING FOUND"
         color: Theme.dim
         font.family: Theme.font
         font.pixelSize: 16

@@ -61,6 +61,7 @@ PopupWindow {
 
             // outline drawn inset by half a line so none of it is clipped by the window
             ChamferBox {
+                glitch: true
                 anchors.fill: parent
                 anchors.margins: root.lineWidth / 2
                 cutTL: 20
@@ -72,10 +73,10 @@ PopupWindow {
                 lineWidth: root.lineWidth
             }
 
-            Text {
+            Decode {
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: 9
-                text: "WORKSWITCHER"
+                value: "WORKSWITCHER"
                 color: Theme.text
                 font.family: Theme.font
                 font.pixelSize: 14

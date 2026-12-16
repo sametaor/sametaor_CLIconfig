@@ -1,4 +1,5 @@
 import QtQuick
+import qs.components
 import qs.services
 
 // One line of a detail section: optional glyph, text, right-aligned detail. Yellow when marked.
@@ -31,13 +32,13 @@ Rectangle {
         font.pixelSize: 14
     }
 
-    Text {
+    Decode {
         anchors.left: glyph.visible ? glyph.right : parent.left
         anchors.leftMargin: 8
         anchors.right: meta.left
         anchors.rightMargin: 8
         anchors.verticalCenter: parent.verticalCenter
-        text: root.text
+        value: root.text
         color: root.marked ? Theme.yellow : Theme.text
         font.family: Theme.font
         font.pixelSize: 12

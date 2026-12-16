@@ -47,14 +47,14 @@ Rectangle {
         color: row.accentColor
     }
 
-    Text {
+    Decode {
         visible: !row.separator
         anchors.left: parent.left
         anchors.leftMargin: 16
         anchors.right: detailText.visible ? detailText.left : parent.right
         anchors.rightMargin: 8
         anchors.verticalCenter: parent.verticalCenter
-        text: row.text
+        value: row.text
         color: row.accent ? row.accentColor : (row.dim ? row.dimColor : row.textColor)
         font.family: row.fontFamily
         font.pixelSize: 12

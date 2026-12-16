@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import QtQuick.Shapes
 import qs.services
 
@@ -59,21 +60,41 @@ Item {
         }
     }
 
-    Component.onCompleted: {
+    function boot() {
         if (!glitch)
             return;
+        stepTimer.stop();
         running = true;
         alpha = 0;
-        bootTimer.interval = bootDelay + Math.random() * 900;
-        bootTimer.start();
+        bootTimer.interval = bootDelay + 40 + Math.random() * (fx.firstBoot ? 900 : 200);
+        fx.firstBoot = false;
+        bootTimer.restart();
     }
+
+    property bool firstBoot: true
+    readonly property var win: Window.window
+
+    // popups and the menu are separate windows: boot again whenever the window comes up
+    Connections {
+        target: fx.win
+        ignoreUnknownSignals: true
+        function onVisibleChanged() {
+            if (fx.win && fx.win.visible)
+                fx.boot();
+        }
+    }
+
+    onVisibleChanged: if (visible)
+        boot()
+    Component.onCompleted: if (visible)
+        boot()
 
     Timer {
         id: bootTimer
         onTriggered: {
             fx.play([[1, true, 50], [0.15, false, 60], [1, true, 40], [0.4, false, 50], [1, true, 40]]);
             idle.interval = fx.idleMin + Math.random() * (fx.idleMax - fx.idleMin);
-            idle.start();
+            idle.restart();
         }
     }
 

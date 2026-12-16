@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Services.Mpris
+import qs.components
 import qs.services
 
 // The "Song - Artist" box in the bar. Click it to open the media flyout
@@ -158,4 +159,6 @@ Item {
         players: root.players
         onCyclePlayer: root.cyclePlayer()
     }
+
+    GlitchFx {}
 }

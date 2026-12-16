@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
+import qs.components
 
 // One 45° parallelogram ("/" lean, same as the bar's frames).
 // Bounding box is (topWidth + pillHeight) x pillHeight:
@@ -54,5 +55,11 @@ Item {
                 y: 0
             }
         }
+    }
+
+    GlitchFx {
+        idleMin: 20000
+        idleMax: 45000
+        outlinePath: "M" + root.pillHeight + " 0 L" + (root.pillHeight + root.topWidth) + " 0 L" + root.topWidth + " " + root.pillHeight + " L0 " + root.pillHeight + " Z"
     }
 }

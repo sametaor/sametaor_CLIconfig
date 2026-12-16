@@ -190,6 +190,7 @@ PanelWindow {
             opacity: win.progress
 
             ChamferBox {
+                glitch: true
                 anchors.fill: parent
                 cutTL: 28
                 cutBR: 28
@@ -200,10 +201,10 @@ PanelWindow {
                 lineWidth: 3
             }
 
-            Text {
+            Decode {
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: 14
-                text: "WORKSWITCHER"
+                value: "WORKSWITCHER"
                 color: Theme.text
                 font.family: Theme.font
                 font.pixelSize: 26

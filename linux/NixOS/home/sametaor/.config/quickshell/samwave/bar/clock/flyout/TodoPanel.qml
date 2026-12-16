@@ -134,11 +134,11 @@ Item {
         height: Math.max(0, (root.frameBottom >= 0 ? root.frameBottom : clockArea.y - 10) - root.frameGap - y)
         clip: true
 
-        Text {
+        Decode {
             id: header
             x: 10
             y: 8
-            text: "TO-DO"
+            value: "TO-DO"
             color: root.lineColor
             font.family: root.fontFamily
             font.pixelSize: 21

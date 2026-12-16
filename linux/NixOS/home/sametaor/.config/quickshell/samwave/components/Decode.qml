@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import qs.services
 
 // Text that translates and decrypts itself as it appears. A label with a Hindi version first shows that,
@@ -29,6 +30,32 @@ Text {
             "WINDOWS": "विंडो",
             "ALL": "सभी",
             "MUSIC": "संगीत",
+            "OUTPUT": "आउटपुट",
+            "STATE": "स्थिति",
+            "POWER DRAW": "बिजली खपत",
+            "HEALTH": "सेहत",
+            "POWER PROFILE": "पावर प्रोफ़ाइल",
+            "CLIPBOARD HISTORY": "क्लिपबोर्ड इतिहास",
+            "CLEAR HISTORY": "इतिहास मिटाएँ",
+            "RESCAN": "फिर खोजें",
+            "ADVANCED": "उन्नत",
+            "BLUETOOTH": "ब्लूटूथ",
+            "SCAN FOR DEVICES": "डिवाइस खोजें",
+            "PROFILE": "प्रोफ़ाइल",
+            "AUTO-HIDE BAR": "बार स्वतः छुपाएँ",
+            "MENU LAYOUT": "मेनू लेआउट",
+            "KEYBOARD SHORTCUTS": "कीबोर्ड शॉर्टकट",
+            "NOTIFICATIONS": "सूचनाएँ",
+            "CLEAR": "साफ़ करें",
+            "WORKSWITCHER": "कार्यक्षेत्र बदलें",
+            "TO-DO": "कार्य सूची",
+            "SYSTEM": "सिस्टम",
+            "MENU": "मेनू",
+            "NOTHING FOUND": "कुछ नहीं मिला",
+            "NO OUTPUT DEVICES": "कोई आउटपुट डिवाइस नहीं",
+            "NO PAIRED DEVICES": "कोई जुड़ा डिवाइस नहीं",
+            "NO DEVICES": "कोई डिवाइस नहीं",
+            "NOTHING HIDDEN": "कुछ छिपा नहीं",
             "NOW LOADING": "लोड हो रहा है"
         })
 
@@ -78,6 +105,17 @@ Text {
     function appear() {
         if (Date.now() - lastRun > 1500)
             start.restart();
+    }
+
+    readonly property var win: Window.window
+
+    Connections {
+        target: root.win
+        ignoreUnknownSignals: true
+        function onVisibleChanged() {
+            if (root.win && root.win.visible)
+                root.appear();
+        }
     }
 
     onVisibleChanged: if (visible)

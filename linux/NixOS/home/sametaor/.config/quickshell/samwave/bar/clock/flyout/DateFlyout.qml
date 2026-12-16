@@ -118,6 +118,7 @@ PopupWindow {
 
         // card outline plus the echo lines inside the two chamfers
         ChamferBox {
+            glitch: true
             id: cardFrame
             anchors.fill: parent
             cutTR: root.cardCut

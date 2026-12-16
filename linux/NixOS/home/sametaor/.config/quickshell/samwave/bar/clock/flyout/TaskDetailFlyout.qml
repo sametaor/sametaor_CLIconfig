@@ -32,6 +32,7 @@ Item {
         Qt.callLater(() => body.forceActiveFocus())
 
     ChamferBox {
+        glitch: true
         anchors.fill: parent
         cutTL: root.cut
         cutBR: root.cut
