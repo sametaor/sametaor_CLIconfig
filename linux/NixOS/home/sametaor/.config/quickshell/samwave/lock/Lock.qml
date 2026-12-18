@@ -35,6 +35,13 @@ Scope {
     property string quotesFile: Quickshell.env("SAMWAVE_QUOTES") || "/etc/samwave/quotes.json"
     property string quotesFallback: Quickshell.shellPath("lock/quotes.json")
 
+    // lock-in animation: the session is captured with grim first so the lock surface can start as the same picture
+    property bool freeze: true
+    property bool capturing: false
+    property bool freezeOk: false
+    property int freezeToken: 0
+    readonly property string freezeDir: Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"
+
     signal failed
 
     function applyConfig(text) {
@@ -57,6 +64,7 @@ Scope {
         bgContrast = num("contrast", 0);
         bgSaturation = num("saturation", 0);
         bgDim = num("dim", 0.35);
+        freeze = conf.freeze !== "false";
     }
 
     function reset() {
@@ -69,15 +77,36 @@ Scope {
     }
 
     function lock() {
-        if (sessionLock.locked)
+        if (sessionLock.locked || capturing)
             return;
         reset();
+        if (!freeze) {
+            freezeOk = false;
+            sessionLock.locked = true;
+            return;
+        }
+        capturing = true;
+        freezeToken++;
+        const names = Quickshell.screens.map(s => s.name);
+        capture.command = ["sh", "-c", 'd="$1"; t="$2"; shift 2; rm -f "$d"/samwave-freeze-*; for o in "$@"; do grim -o "$o" -t ppm "$d/samwave-freeze-$o-$t.ppm" & done; wait', "sh", freezeDir, String(freezeToken)].concat(names);
+        capture.running = true;
+        guard.restart();
+    }
+
+    // the screenshot is done (or took too long): lock either way
+    function engage(ok) {
+        if (!capturing)
+            return;
+        guard.stop();
+        capturing = false;
+        freezeOk = ok;
         sessionLock.locked = true;
     }
 
     function unlock() {
         sessionLock.locked = false;
         reset();
+        cleanup.running = true;
     }
 
     function submit() {
@@ -91,6 +120,25 @@ Scope {
             statusError = true;
             failed();
         }
+    }
+
+    Process {
+        id: capture
+        onExited: (code, status) => root.engage(code === 0)
+    }
+
+    Timer {
+        id: guard
+        interval: 1500
+        onTriggered: {
+            capture.running = false;
+            root.engage(false);
+        }
+    }
+
+    Process {
+        id: cleanup
+        command: ["sh", "-c", 'rm -f "$1"/samwave-freeze-*', "sh", root.freezeDir]
     }
 
     FileView {
@@ -142,11 +190,13 @@ Scope {
         id: sessionLock
 
         WlSessionLockSurface {
+            id: surface
             color: "#0a0612"
 
             LockScreen {
                 anchors.fill: parent
                 ctx: root
+                screenName: surface.screen ? surface.screen.name : ""
             }
         }
     }

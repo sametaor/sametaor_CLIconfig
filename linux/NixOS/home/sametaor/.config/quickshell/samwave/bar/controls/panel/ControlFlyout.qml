@@ -258,6 +258,111 @@ PopupWindow {
                 height: frame.height - 62 - 40
                 spacing: 12
 
+                // ---- settings drawer (gear) ----
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    visible: root.settingsOpen
+                    spacing: 8
+
+                    RowLayout {
+                        Layout.fillWidth: true
+
+                        Text {
+                            text: root.host
+                            color: Theme.yellow
+                            font.family: Theme.font
+                            font.pixelSize: 13
+                            font.bold: true
+                        }
+                        Item {
+                            Layout.fillWidth: true
+                        }
+                        Text {
+                            text: root.uptime !== "" ? "UP " + root.uptime : ""
+                            color: Theme.dim
+                            font.family: Theme.font
+                            font.pixelSize: 10
+                        }
+                    }
+
+                    ProfileRow {
+                        Layout.fillWidth: true
+                    }
+
+                    PanelRow {
+                        Layout.fillWidth: true
+                        icon: String.fromCodePoint(0xF0B71)
+                        text: "Auto-hide bar"
+                        detail: Settings.autoHide ? "ON" : "OFF"
+                        marked: Settings.autoHide
+                        onClicked: Settings.autoHide = !Settings.autoHide
+                    }
+
+                    PanelRow {
+                        Layout.fillWidth: true
+                        icon: String.fromCodePoint(0xF035C)
+                        text: "Menu layout"
+                        detail: Settings.menuSidebar ? "SIDEBAR" : "CENTRED"
+                        marked: Settings.menuSidebar
+                        onClicked: Settings.menuSidebar = !Settings.menuSidebar
+                    }
+
+                    PanelRow {
+                        Layout.fillWidth: true
+                        icon: String.fromCodePoint(0xF030C)
+                        text: "Keyboard shortcuts"
+                        detail: root.keysOpen ? "HIDE" : "EDIT"
+                        marked: root.keysOpen
+                        onClicked: root.keysOpen = !root.keysOpen
+                    }
+
+                    Flickable {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: Math.min(236, keyList.implicitHeight)
+                        visible: root.keysOpen
+                        contentHeight: keyList.implicitHeight
+                        clip: true
+                        boundsBehavior: Flickable.StopAtBounds
+
+                        Column {
+                            id: keyList
+                            width: parent.width
+                            spacing: 2
+
+                            Repeater {
+                                model: Modules.defs
+
+                                delegate: KeybindRow {
+                                    required property var modelData
+                                    width: keyList.width
+                                    label: modelData.label
+                                    combo: Modules.combo(modelData.id)
+                                    onReleased: frame.forceActiveFocus()
+                                    onPicked: c => {
+                                        Settings.setBind(modelData.id, c);
+                                        Modules.changed();
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        visible: root.keysOpen
+                        wrapMode: Text.WordWrap
+                        text: "Written to config/binds.hypr.conf and config/binds.mango.conf in the shell folder; include the one for your compositor once."
+                        color: Theme.dim
+                        font.family: Theme.font
+                        font.pixelSize: 10
+                    }
+
+                    MediaStrip {
+                        Layout.fillWidth: true
+                        player: root.player
+                    }
+                }
+
                 // ---- quick toggles ----
                 GridLayout {
                     Layout.fillWidth: true
@@ -402,111 +507,6 @@ PopupWindow {
                     onMoved: v => root.setBrightness(v)
                     onWheeled: v => Osd.show("brightness", v, false)
                     onIconClicked: root.setBrightness(root.brightness > 0.5 ? 0.1 : 1)
-                }
-
-                // ---- settings drawer (gear) ----
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    visible: root.settingsOpen
-                    spacing: 8
-
-                    RowLayout {
-                        Layout.fillWidth: true
-
-                        Text {
-                            text: root.host
-                            color: Theme.yellow
-                            font.family: Theme.font
-                            font.pixelSize: 13
-                            font.bold: true
-                        }
-                        Item {
-                            Layout.fillWidth: true
-                        }
-                        Text {
-                            text: root.uptime !== "" ? "UP " + root.uptime : ""
-                            color: Theme.dim
-                            font.family: Theme.font
-                            font.pixelSize: 10
-                        }
-                    }
-
-                    ProfileRow {
-                        Layout.fillWidth: true
-                    }
-
-                    PanelRow {
-                        Layout.fillWidth: true
-                        icon: String.fromCodePoint(0xF0B71)
-                        text: "Auto-hide bar"
-                        detail: Settings.autoHide ? "ON" : "OFF"
-                        marked: Settings.autoHide
-                        onClicked: Settings.autoHide = !Settings.autoHide
-                    }
-
-                    PanelRow {
-                        Layout.fillWidth: true
-                        icon: String.fromCodePoint(0xF035C)
-                        text: "Menu layout"
-                        detail: Settings.menuSidebar ? "SIDEBAR" : "CENTRED"
-                        marked: Settings.menuSidebar
-                        onClicked: Settings.menuSidebar = !Settings.menuSidebar
-                    }
-
-                    PanelRow {
-                        Layout.fillWidth: true
-                        icon: String.fromCodePoint(0xF030C)
-                        text: "Keyboard shortcuts"
-                        detail: root.keysOpen ? "HIDE" : "EDIT"
-                        marked: root.keysOpen
-                        onClicked: root.keysOpen = !root.keysOpen
-                    }
-
-                    Flickable {
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: Math.min(236, keyList.implicitHeight)
-                        visible: root.keysOpen
-                        contentHeight: keyList.implicitHeight
-                        clip: true
-                        boundsBehavior: Flickable.StopAtBounds
-
-                        Column {
-                            id: keyList
-                            width: parent.width
-                            spacing: 2
-
-                            Repeater {
-                                model: Modules.defs
-
-                                delegate: KeybindRow {
-                                    required property var modelData
-                                    width: keyList.width
-                                    label: modelData.label
-                                    combo: Modules.combo(modelData.id)
-                                    onReleased: frame.forceActiveFocus()
-                                    onPicked: c => {
-                                        Settings.setBind(modelData.id, c);
-                                        Modules.changed();
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    Text {
-                        Layout.fillWidth: true
-                        visible: root.keysOpen
-                        wrapMode: Text.WordWrap
-                        text: "Written to config/binds.hypr.conf and config/binds.mango.conf in the shell folder; include the one for your compositor once."
-                        color: Theme.dim
-                        font.family: Theme.font
-                        font.pixelSize: 10
-                    }
-
-                    MediaStrip {
-                        Layout.fillWidth: true
-                        player: root.player
-                    }
                 }
 
                 // ---- notifications ----

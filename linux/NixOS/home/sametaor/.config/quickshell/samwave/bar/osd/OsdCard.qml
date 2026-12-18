@@ -120,19 +120,32 @@ ChamferBox {
 
         Repeater {
             model: root.slot ? root.slot.count : 0
-            delegate: Rectangle {
+            delegate: Item {
                 required property int index
                 readonly property bool active: root.slot && index + 1 === root.slot.value
+                readonly property real lw: active ? 1.6 : 1
                 width: (root.width - 28 - (root.slot.count - 1) * 3) / root.slot.count
                 height: 10
-                color: "transparent"
-                border.color: active ? Theme.yellow : Theme.cyan
-                border.width: active ? 1.6 : 1
 
-                Rectangle {
+                ChamferBox {
+                    anchors.fill: parent
+                    anchors.margins: parent.lw / 2
+                    cutTR: 3
+                    cutBL: 3
+                    lineWidth: parent.lw
+                    fillColor: "transparent"
+                    lineColor: parent.active ? Theme.yellow : Theme.cyan
+                }
+
+                ChamferBox {
                     anchors.fill: parent
                     anchors.margins: 3
-                    color: parent.active ? Theme.yellow : "transparent"
+                    visible: parent.active
+                    cutTR: 1
+                    cutBL: 1
+                    lineWidth: 0
+                    fillColor: Theme.yellow
+                    lineColor: "transparent"
                 }
             }
         }

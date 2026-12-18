@@ -49,6 +49,10 @@ Item {
     // the see-through area, in card coordinates
     readonly property real holeBottom: sidebar ? height - pad - 60 : height - pad
     readonly property real holeCut: Math.round(spineW * 0.45)
+    // outer corners of the cutout. Centred: the top-right cut ends level with the working panel's top edge,
+    // and the bottom-left cut runs parallel to the card's own bottom-left chamfer at the same gap as the sides
+    readonly property real cornerTR: sidebar ? holeCut : headerH
+    readonly property real cornerBL: sidebar ? holeCut : cut + pad * Math.SQRT2 - 2 * pad
 
     // y of each divider between the see-through pieces: thirds, or in the sidebar 2/3 (holding MENU) and 1/3
     readonly property var dividerYs: {
@@ -75,8 +79,8 @@ Item {
         const out = [];
         for (let k = 0; k < ys.length - 1; k++) {
             const first = k === 0, last = k === ys.length - 2;
-            const top = first ? "M" + l + " " + pad + " L" + (r - c) + " " + pad + " L" + r + " " + (pad + c) : "M" + l + " " + (ys[k] - c + h) + " L" + (l + c) + " " + (ys[k] + h) + " L" + r + " " + (ys[k] + h);
-            const bottom = last ? " L" + r + " " + holeBottom + " L" + (l + c) + " " + holeBottom + " L" + l + " " + (holeBottom - c) : " L" + r + " " + (ys[k + 1] - h) + " L" + (l + c) + " " + (ys[k + 1] - h) + " L" + l + " " + (ys[k + 1] - c - h);
+            const top = first ? "M" + l + " " + pad + " L" + (r - root.cornerTR) + " " + pad + " L" + r + " " + (pad + root.cornerTR) : "M" + l + " " + (ys[k] - c + h) + " L" + (l + c) + " " + (ys[k] + h) + " L" + r + " " + (ys[k] + h);
+            const bottom = last ? " L" + r + " " + holeBottom + " L" + (l + root.cornerBL) + " " + holeBottom + " L" + l + " " + (holeBottom - root.cornerBL) : " L" + r + " " + (ys[k + 1] - h) + " L" + (l + c) + " " + (ys[k + 1] - h) + " L" + l + " " + (ys[k + 1] - c - h);
             out.push(top + bottom + " Z");
         }
         return out;
@@ -174,8 +178,9 @@ Item {
         visible: !root.sidebar
         x: root.areaX
         y: root.pad
-        width: root.areaW - 70
+        width: root.areaW
         height: root.headerH
+        leftPadding: font.letterSpacing
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         value: "MENU"

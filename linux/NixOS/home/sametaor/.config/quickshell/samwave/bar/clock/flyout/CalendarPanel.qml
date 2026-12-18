@@ -1,4 +1,5 @@
 import QtQuick
+import qs.components
 import qs.services
 import "calendarLayout.js" as Cal
 
@@ -89,9 +90,9 @@ Item {
             width: parent.width
             height: 26
 
-            Text {
+            Decode {
                 anchors.centerIn: parent
-                text: root.monthName.toUpperCase() + "  " + root.viewYear
+                value: root.monthName.toUpperCase() + "  " + root.viewYear
                 color: titleArea.containsMouse ? root.accentColor : root.lineColor
                 font.family: root.fontFamily
                 font.pixelSize: 21
@@ -113,14 +114,29 @@ Item {
                 text: "\u2039"
                 color: prevArea.containsMouse ? root.accentColor : root.lineColor
                 font.pixelSize: 22
-                font.bold: true
+                property real nudge: 0
+                transform: Translate {
+                    x: nudge
+                }
+                NumberAnimation on nudge {
+                    id: prevNudge
+                    running: false
+                    from: -9
+                    to: 0
+                    duration: Theme.slow
+                    easing.type: Easing.OutBack
+                    easing.overshoot: 3
+                }
                 MouseArea {
                     id: prevArea
                     anchors.fill: parent
                     anchors.margins: -6
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.prevMonth()
+                    onClicked: {
+                        prevNudge.restart();
+                        root.prevMonth();
+                    }
                 }
             }
             Text {
@@ -129,14 +145,29 @@ Item {
                 text: "\u203A"
                 color: nextArea.containsMouse ? root.accentColor : root.lineColor
                 font.pixelSize: 22
-                font.bold: true
+                property real nudge: 0
+                transform: Translate {
+                    x: nudge
+                }
+                NumberAnimation on nudge {
+                    id: nextNudge
+                    running: false
+                    from: 9
+                    to: 0
+                    duration: Theme.slow
+                    easing.type: Easing.OutBack
+                    easing.overshoot: 3
+                }
                 MouseArea {
                     id: nextArea
                     anchors.fill: parent
                     anchors.margins: -6
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.nextMonth()
+                    onClicked: {
+                        nextNudge.restart();
+                        root.nextMonth();
+                    }
                 }
             }
         }
@@ -164,7 +195,6 @@ Item {
                         color: root.lineColor
                         font.family: root.fontFamily
                         font.pixelSize: 12
-                        font.bold: true
                     }
                 }
             }
@@ -199,6 +229,93 @@ Item {
                         onClicked: root.selectedKey = cell.cellKey
                     }
 
+                    // month change: cells power on in a diagonal sweep with a short flicker
+                    SequentialAnimation {
+                        id: bootAnim
+                        PropertyAction {
+                            target: cell
+                            property: "opacity"
+                            value: 0
+                        }
+                        PauseAnimation {
+                            duration: (Math.floor(cell.index / 7) + cell.index % 7) * 24
+                        }
+                        PropertyAction {
+                            target: cell
+                            property: "opacity"
+                            value: 1
+                        }
+                        PauseAnimation {
+                            duration: 40
+                        }
+                        PropertyAction {
+                            target: cell
+                            property: "opacity"
+                            value: 0.2
+                        }
+                        PauseAnimation {
+                            duration: 50
+                        }
+                        PropertyAction {
+                            target: cell
+                            property: "opacity"
+                            value: 1
+                        }
+                    }
+                    Connections {
+                        target: root
+                        function onViewMonthChanged() {
+                            bootAnim.restart();
+                        }
+                    }
+
+                    // selection: the cell snaps in and a magenta ring flies out of it
+                    onSelectedChanged: if (selected)
+                        pulse.restart()
+                    ParallelAnimation {
+                        id: pulse
+                        NumberAnimation {
+                            target: ring
+                            property: "scale"
+                            from: 1
+                            to: 1.3
+                            duration: Theme.slow
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theme.curve
+                        }
+                        NumberAnimation {
+                            target: ring
+                            property: "opacity"
+                            from: 0.9
+                            to: 0
+                            duration: Theme.slow
+                        }
+                        SequentialAnimation {
+                            NumberAnimation {
+                                target: cell
+                                property: "scale"
+                                to: 0.86
+                                duration: 60
+                            }
+                            NumberAnimation {
+                                target: cell
+                                property: "scale"
+                                to: 1
+                                duration: Theme.base
+                                easing.type: Easing.OutBack
+                                easing.overshoot: 2.5
+                            }
+                        }
+                    }
+                    Rectangle {
+                        id: ring
+                        anchors.fill: parent
+                        color: "transparent"
+                        border.width: 2
+                        border.color: "#f809c9"
+                        opacity: 0
+                    }
+
                     // one marker dot when the day has tasks
                     Rectangle {
                         visible: cell.tasks > 0
@@ -216,7 +333,6 @@ Item {
                         color: cell.isToday ? "#1a1030" : (cell.modelData.inMonth ? root.textColor : root.dimColor)
                         font.family: root.fontFamily
                         font.pixelSize: 14
-                        font.bold: true
                     }
                 }
             }

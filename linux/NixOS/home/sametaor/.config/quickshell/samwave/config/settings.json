@@ -9,5 +9,5 @@
         "app:discord-canary": 1
     },
     "menuGrid": true,
-    "menuSidebar": false
+    "menuSidebar": true
 }

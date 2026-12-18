@@ -12,11 +12,20 @@ Item {
     id: root
 
     required property var ctx
+    property string screenName: ""
 
     property bool capsLock: false
     property bool numLock: false
 
     Component.onCompleted: field.focusField()
+
+    Connections {
+        target: fx
+        function onUiOnChanged() {
+            if (fx.uiOn)
+                field.focusField();
+        }
+    }
 
     SystemClock {
         id: clock
@@ -69,12 +78,21 @@ Item {
 
         Backdrop {
             anchors.fill: parent
+            visible: !fx.has
             image: root.ctx.bgImage
             blur: root.ctx.bgBlur
             brightness: root.ctx.bgBrightness
             contrast: root.ctx.bgContrast
             saturation: root.ctx.bgSaturation
             dim: root.ctx.bgDim
+        }
+
+        FreezeFx {
+            id: fx
+            anchors.fill: parent
+            dim: root.ctx.bgDim
+            blurAmount: root.ctx.bgBlur > 0 ? root.ctx.bgBlur : 0.5
+            source: root.ctx.freezeOk && root.screenName ? "file://" + root.ctx.freezeDir + "/samwave-freeze-" + root.screenName + "-" + root.ctx.freezeToken + ".ppm" : ""
         }
 
         // 1920x1080 design stage, scaled to the screen
@@ -86,10 +104,10 @@ Item {
             readonly property real bigCut: 66
             anchors.centerIn: parent
             scale: Math.min(viewport.width / width, viewport.height / height) * (0.96 + 0.04 * enter)
-            opacity: enter
+            opacity: fx.uiAlpha
+            visible: fx.uiOn
 
-            property real enter: 0
-            Component.onCompleted: enter = 1
+            property real enter: fx.uiOn ? 1 : 0
             Behavior on enter {
                 NumberAnimation {
                     duration: Theme.slow

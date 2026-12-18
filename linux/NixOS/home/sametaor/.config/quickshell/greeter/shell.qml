@@ -709,6 +709,7 @@ ShellRoot {
                     y: 760
                     height: 40
                     dir: -1
+                    angled: true
                     active: win.sessions.length > 1
                     onClicked: win.cycleSession(-1)
                 }
@@ -731,6 +732,7 @@ ShellRoot {
                     y: 760
                     height: 40
                     dir: 1
+                    angled: true
                     active: win.sessions.length > 1
                     onClicked: win.cycleSession(1)
                 }

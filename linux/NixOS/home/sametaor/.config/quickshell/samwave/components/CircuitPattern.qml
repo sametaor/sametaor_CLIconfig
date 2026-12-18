@@ -18,9 +18,19 @@ Item {
     property color accentColor: Theme.magenta
     property real strength: 1
 
-    readonly property var art: Circuit.build(width, height, unit, seed)
+    // The artwork is drawn on a canvas that only ever grows, in steps, so a panel that resizes just
+    // reveals or crops it instead of redrawing it somewhere else.
+    property real artW: 0
+    property real artH: 0
+    readonly property real step: unit * 12
+    onWidthChanged: if (width > artW)
+        artW = Math.ceil((width + 1) / step) * step
+    onHeightChanged: if (height > artH)
+        artH = Math.ceil((height + 1) / step) * step
+    readonly property var art: Circuit.build(Math.max(artW, width), Math.max(artH, height), unit, seed)
     readonly property real lineWidth: Math.max(0.6, Math.min(1.4, unit / 16))
 
+    clip: true
     layer.enabled: clipPath !== ""
     layer.smooth: true
     layer.effect: MultiEffect {

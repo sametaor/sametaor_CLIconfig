@@ -77,7 +77,6 @@ Item {
         color: delArea.containsMouse ? root.alertColor : "#8a7fa8"
         font.family: root.fontFamily
         font.pixelSize: 16
-        font.bold: true
 
         MouseArea {
             id: delArea

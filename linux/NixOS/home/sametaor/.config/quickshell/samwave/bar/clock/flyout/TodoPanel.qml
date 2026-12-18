@@ -142,14 +142,18 @@ Item {
             color: root.lineColor
             font.family: root.fontFamily
             font.pixelSize: 21
-            font.bold: true
             font.letterSpacing: 1
+            font.bold: true
         }
         Text {
             anchors.right: parent.right
             anchors.rightMargin: 10
             anchors.baseline: header.baseline
-            text: root.isToday ? "TODAY" : Qt.formatDate(Date.fromLocaleDateString(Qt.locale(), root.dateKey, "yyyy-MM-dd"), "ddd d MMM").toUpperCase()
+            anchors.left: header.right
+            anchors.leftMargin: 8
+            horizontalAlignment: Text.AlignRight
+            elide: Text.ElideRight
+            text: root.isToday ? "TODAY" : Qt.formatDate(Date.fromLocaleDateString(Qt.locale(), root.dateKey, "yyyy-MM-dd"), "d MMM").toUpperCase()
             color: "#FEF709"
             font.family: root.fontFamily
             font.pixelSize: 12
@@ -238,7 +242,6 @@ Item {
                         color: addArea.containsMouse ? "#FEF709" : root.lineColor
                         font.family: root.fontFamily
                         font.pixelSize: 18
-                        font.bold: true
 
                         MouseArea {
                             id: addArea

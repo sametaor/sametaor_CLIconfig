@@ -6754,7 +6754,7 @@ in
         video_refresh_rate = "60";
         video_window_show_decorations = "true";
         video_vsync = "true";
-        video_threaded = "true";
+        video_threaded = "false";
         video_smooth = "true";
         video_shader_dir = "${pkgs.libretro-shaders-slang}/share/libretro/shaders/shaders_slang";
         libretro_info_path = "${pkgs.libretro-core-info}/share/retroarch/cores/";
