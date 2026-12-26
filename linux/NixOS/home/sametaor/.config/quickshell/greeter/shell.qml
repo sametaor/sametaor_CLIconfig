@@ -292,6 +292,7 @@ ShellRoot {
             }
 
             Backdrop {
+                id: backdrop
                 anchors.fill: parent
             }
 
@@ -704,12 +705,9 @@ ShellRoot {
                     }
                 }
 
-                Arrow {
-                    x: 960 - 95 - 24 - width
-                    y: 760
-                    height: 40
+                CornerBracket {
                     dir: -1
-                    angled: true
+                    corner: Qt.point(960 - 95, 764 + 32)
                     active: win.sessions.length > 1
                     onClicked: win.cycleSession(-1)
                 }
@@ -727,12 +725,9 @@ ShellRoot {
                     fontSize: 18
                 }
 
-                Arrow {
-                    x: 960 + 95 + 24
-                    y: 760
-                    height: 40
+                CornerBracket {
                     dir: 1
-                    angled: true
+                    corner: Qt.point(960 + 95, 764)
                     active: win.sessions.length > 1
                     onClicked: win.cycleSession(1)
                 }
@@ -801,6 +796,12 @@ ShellRoot {
                     }
                 }
             }
+        }
+
+        BootOverlay {
+            anchors.fill: parent
+            target: viewport
+            ready: backdrop.ready && feeds.weather !== null
         }
     }
 }

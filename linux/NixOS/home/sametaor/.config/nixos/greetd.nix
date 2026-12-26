@@ -38,6 +38,7 @@ let
     "components/Decode.qml"
     "components/SunLoader.qml"
     "components/LoadingHud.qml"
+    "components/BootOverlay.qml"
     "components/CircuitPattern.qml"
     "components/circuit.js"
     "services/Theme.qml"
@@ -314,7 +315,11 @@ in
   };
 
   config = {
-    environment.etc = lib.mkIf (quotesPath != null) { "samwave/quotes.json".source = quotesPath; };
+    environment.etc = lib.mkMerge [
+      (lib.mkIf (quotesPath != null) { "samwave/quotes.json".source = quotesPath; })
+      # the lock screen uses this when lock.conf sets no wallpaper of its own
+      (lib.mkIf (cfg.background.image != null) { "samwave/wallpaper".source = cfg.background.image; })
+    ];
 
     services = {
       displayManager.sddm.enable = lib.mkForce false;

@@ -25,7 +25,9 @@ Scope {
     property string pamConfig: "login"
 
     // wallpaper settings, read from lock.conf next to shell.qml
-    property string bgImage: Quickshell.env("SAMWAVE_BG") || ""
+    // empty wallpaper in lock.conf = the greeter's (samwave.greeter.background.image, linked at /etc/samwave/wallpaper)
+    readonly property string greeterBg: Quickshell.env("SAMWAVE_BG") || "/etc/samwave/wallpaper"
+    property string bgImage: greeterBg
     property real bgBlur: 0.4
     property real bgBrightness: 0
     property real bgContrast: 0
@@ -56,7 +58,7 @@ Scope {
             return isNaN(v) ? fallback : v;
         };
         const path = p => p.startsWith("~/") ? Quickshell.env("HOME") + p.slice(1) : p && !p.startsWith("/") ? Quickshell.shellPath(p) : p;
-        bgImage = path(conf.wallpaper || "");
+        bgImage = path(conf.wallpaper || "") || greeterBg;
         if (conf.quotes)
             quotesFile = path(conf.quotes);
         bgBlur = num("blur", 0.4);

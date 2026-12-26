@@ -77,6 +77,7 @@ Item {
         }
 
         Backdrop {
+            id: backdrop
             anchors.fill: parent
             visible: !fx.has
             image: root.ctx.bgImage
@@ -469,5 +470,12 @@ Item {
                 }
             }
         }
+    }
+
+    BootOverlay {
+        anchors.fill: parent
+        target: viewport
+        start: fx.uiOn
+        ready: backdrop.ready && feeds.weather !== null
     }
 }

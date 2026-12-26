@@ -118,6 +118,7 @@ in
       "btrfs"
       "fuse"
       "nfs"
+      "ntfs"
     ];
   };
   console = {

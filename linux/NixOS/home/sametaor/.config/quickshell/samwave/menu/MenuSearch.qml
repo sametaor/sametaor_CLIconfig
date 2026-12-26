@@ -28,22 +28,13 @@ ChamferBox {
         })
     innerStripeGap: 5
 
-    ChamferBox {
-        x: 12 + root.cutTL
+    Text {
+        x: 22 + root.cutTL
         anchors.verticalCenter: parent.verticalCenter
-        width: 34
-        height: 34
-        fillColor: "transparent"
-        lineColor: Theme.text
-        lineWidth: 2
-
-        Text {
-            anchors.centerIn: parent
-            text: String.fromCodePoint(0xF002)
-            color: Theme.cyan
-            font.family: Theme.iconFont
-            font.pixelSize: 16
-        }
+        text: String.fromCodePoint(0xF002)
+        color: Theme.cyan
+        font.family: Theme.iconFont
+        font.pixelSize: 18
     }
 
     ChamferBox {
@@ -74,7 +65,7 @@ ChamferBox {
 
     TextInput {
         id: field
-        x: 60 + root.cutTL
+        x: 56 + root.cutTL
         anchors.verticalCenter: parent.verticalCenter
         width: root.width - x - 24 - (root.showToggle ? 46 : 0)
         color: Theme.text

@@ -14,7 +14,9 @@ Item {
         return isNaN(v) ? fallback : v;
     }
 
+    // SAMWAVE_BG in the greeter; the lock screen falls back to the greeter wallpaper linked at /etc/samwave/wallpaper
     property string image: Quickshell.env("SAMWAVE_BG") || ""
+    readonly property bool ready: image === "" || wallpaper.status === Image.Ready || wallpaper.status === Image.Error
     property real blur: num("SAMWAVE_BG_BLUR", 0)
     property real brightness: num("SAMWAVE_BG_BRIGHTNESS", 0)
     property real contrast: num("SAMWAVE_BG_CONTRAST", 0)
