@@ -31,7 +31,6 @@
       url = "github:hyprwm/hyprland-plugins";
       inputs.hyprland.follows = "hyprland";
     };
-    millennium.url = "github:SteamClientHomebrew/Millennium?dir=packages/nix";
     prismnix = {
       url = "github:qacow37/prismnix";
       inputs.nixpkgs.follows = "nixpkgs";

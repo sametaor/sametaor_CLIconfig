@@ -1,6 +1,5 @@
 { inputs }:
 [
-  inputs.millennium.overlays.default
   inputs.nur.overlays.default
   inputs.prismnix.overlays.default
   inputs.nixpkgs-wayland.overlay
@@ -19,6 +18,17 @@
           '';
         });
   })
+  (
+    final: prev:
+    let
+      # nixpkgs' new python metadata check rejects these; skip it until upstream fixes them
+      skipMetadataCheck = pkg: pkg.overridePythonAttrs { dontCheckPythonMetadata = true; };
+    in
+    {
+      buku = skipMetadataCheck prev.buku;
+      better-adb-sync = skipMetadataCheck prev.better-adb-sync;
+    }
+  )
   (final: prev: {
     contour = prev.runCommand "contour-dummy" {
       outputs = [

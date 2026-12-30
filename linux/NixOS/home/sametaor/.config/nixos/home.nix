@@ -6327,7 +6327,15 @@ in
       enableFishIntegration = true;
       enableZshIntegration = true;
     };
-    obs-studio = { };
+    obs-studio = {
+      enable = true;
+      plugins = with pkgs.obs-studio-plugins; [
+        obs-pipewire-audio-capture
+        obs-multi-rtmp
+        obs-move-transition
+        input-overlay
+      ];
+    };
     password-store = { };
     prismnix = {
       enable = true;

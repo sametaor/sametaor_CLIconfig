@@ -189,156 +189,154 @@ in
       (iosevka.override {
         set = "SciFi";
         privateBuildPlan = ''
-          [buildPlans.IosevkaSciFi]
-          family = "Iosevka SciFi"
-          spacing = "normal"
-          serifs = "sans"
-          noCvSs = false
-          exportGlyphNames = true
+              [buildPlans.IosevkaSciFi]
+              family = "Iosevka SciFi"
+              spacing = "normal"
+              serifs = "sans"
+              noCvSs = false
+              exportGlyphNames = true
 
-            [buildPlans.IosevkaSciFi.variants]
-            inherits = "ss08"
+                [buildPlans.IosevkaSciFi.variants]
+                inherits = "ss08"
+                  [buildPlans.IosevkaSciFi.variants.design]
+                  one = "no-base"
+                  two = "straight-neck-serifless"
+                  three = "flat-top-serifless"
+                  four = "open-non-crossing-serifless"
+                  five = "upright-flat-hook-serifless"
+                  six = "straight-bar"
+                  seven = "straight-serifless-crossbar"
+                  eight = "crossing"
+                  nine = "straight-bar"
+                  zero = "diamond-long-dotted"
+                  capital-a = "straight-serifless"
+                  capital-b = "standard-interrupted-serifless"
+                  capital-c = "serifless"
+                  capital-g = "flat-bottom-inward-serifed-hookless"
+                  capital-h = "serifless"
+                  capital-i = "short-serifed"
+                  capital-j = "flat-hook-serifed"
+                  capital-k = "symmetric-connected-serifless"
+                  capital-m = "hanging-serifless"
+                  capital-n = "standard-serifless"
+                  capital-p = "open-serifless"
+                  capital-q = "crossing"
+                  capital-r = "straight-open-serifless"
+                  capital-u = "flat-bottom-serifless"
+                  capital-v = "straight-serifless"
+                  capital-w = "straight-vertical-sides-serifless"
+                  capital-x = "straight-serifless"
+                  capital-y = "straight-serifless"
+                  capital-z = "straight-serifless"
+                  a = "single-storey-flat-top-serifless"
+                  b = "flat-bottom-serifless"
+                  d = "flat-bottom-serifless"
+                  f = "flat-hook-serifless-crossbar-at-half-ascender-height"
+                  g = "single-storey-flat-top-serifless"
+                  i = "hooky-bottom"
+                  j = "flat-hook-serifless"
+                  k = "symmetric-connected-serifless"
+                  l = "hooky-bottom"
+                  m = "flat-top-short-leg-serifless"
+                  n = "flat-top-straight-serifless"
+                  p = "flat-top-serifless"
+                  q = "flat-top-straight-serifless"
+                  r = "flat-top-serifless"
+                  t = "hookless"
+                  u = "flat-bottom-serifless"
+                  v = "straight-serifless"
+                  w = "straight-vertical-sides-serifless"
+                  x = "straight-serifless"
+                  y = "straight-serifless"
+                  z = "straight-serifless"
+                  capital-eszet = "corner-serifless"
+                  long-s = "flat-hook-descending-middle-serifed-half-ascender"
+                  eszet = "longs-s-lig-serifless"
+                  capital-thorn = "serifless"
+                  lower-alpha = "crossing"
+                  capital-delta = "straight"
+                  lower-eta = "flat-top-serifless"
+                  lower-iota = "semi-tailed"
+                  lower-kappa = "symmetric-connected-serifless"
+                  capital-lambda = "straight-serifless"
+                  lower-lambda = "straight"
+                  lower-mu = "flat-bottom-serifless"
+                  lower-pi = "small-capital"
+                  lower-tau = "tailless"
+                  lower-upsilon = "casual-serifless"
+                  lower-phi = "straight"
+                  cyrl-a = "single-storey-flat-top-serifless"
+                  cyrl-capital-zhe = "straight"
+                  cyrl-zhe = "straight"
+                  cyrl-capital-ka = "symmetric-connected-serifless"
+                  cyrl-ka = "symmetric-connected-serifless"
+                  cyrl-em = "hanging-serifless"
+                  cyrl-capital-er = "open-serifless"
+                  cyrl-er = "flat-top-serifless"
+                  cyrl-capital-u = "straight-serifless"
+                  cyrl-u = "straight-serifless"
+                  cyrl-ef = "split-serifless"
+                  cyrl-capital-ya = "straight-serifless"
+                  cyrl-ya = "straight-open-serifless"
+                  tittle = "square"
+                  diacritic-dot = "square"
+                  punctuation-dot = "square"
+                  braille-dot = "square"
+                  ellipsis-density = "normal"
+                  tilde = "low"
+                  asterisk = "turn-hex-mid"
+                  underscore = "high"
+                  caret = "high"
+                  ascii-grave = "straight"
+                  ascii-single-quote = "straight"
+                  paren = "flat-arc"
+                  guillemet = "straight"
+                  number-sign = "slanted-open-tall"
+                  at = "fourfold-solid-inner"
+                  dollar = "through"
+                  cent = "through"
+                  percent = "rings-segmented-slash"
+                  question = "corner-flat-hooked"
+                  pilcrow = "low"
+                  micro-sign = "flat-bottom-serifless"
+                  decorative-angle-brackets = "tall"
+                  lig-neq = "slightly-slanted"
+                  lig-equal-chain = "without-notch"
+                  lig-hyphen-chain = "without-notch"
+                  lig-plus-chain = "without-notch"
+                  lig-double-arrow-bar = "without-notch"
+                  lig-single-arrow-bar = "without-notch"
+                [buildPlans.IosevkaSciFi.ligations]
+                inherits = "dlig"
 
-              [buildPlans.IosevkaSciFi.variants.design]
-              one = "no-base"
-              two = "straight-neck-serifless"
-              three = "flat-top-serifless"
-              four = "open-non-crossing-serifless"
-              five = "upright-flat-hook-serifless"
-              six = "straight-bar"
-              seven = "straight-serifless-crossbar"
-              eight = "crossing"
-              nine = "straight-bar"
-              zero = "diamond-long-dotted"
-              capital-a = "straight-serifless"
-              capital-b = "standard-interrupted-serifless"
-              capital-c = "serifless"
-              capital-g = "flat-bottom-inward-serifed-hookless"
-              capital-h = "serifless"
-              capital-i = "short-serifed"
-              capital-j = "flat-hook-serifed"
-              capital-k = "symmetric-connected-serifless"
-              capital-m = "hanging-serifless"
-              capital-n = "standard-serifless"
-              capital-p = "open-serifless"
-              capital-q = "crossing"
-              capital-r = "straight-open-serifless"
-              capital-u = "flat-bottom-serifless"
-              capital-v = "straight-serifless"
-              capital-w = "straight-vertical-sides-serifless"
-              capital-x = "straight-serifless"
-              capital-y = "straight-serifless"
-              capital-z = "straight-serifless"
-              a = "single-storey-flat-top-serifless"
-              b = "flat-bottom-serifless"
-              d = "flat-bottom-serifless"
-              f = "flat-hook-serifless-crossbar-at-half-ascender-height"
-              g = "single-storey-flat-top-serifless"
-              i = "hooky-bottom"
-              j = "flat-hook-serifless"
-              k = "symmetric-connected-serifless"
-              l = "hooky-bottom"
-              m = "flat-top-short-leg-serifless"
-              n = "flat-top-straight-serifless"
-              p = "flat-top-serifless"
-              q = "flat-top-straight-serifless"
-              r = "flat-top-serifless"
-              t = "hookless"
-              u = "flat-bottom-serifless"
-              v = "straight-serifless"
-              w = "straight-vertical-sides-serifless"
-              x = "straight-serifless"
-              y = "straight-serifless"
-              z = "straight-serifless"
-              capital-eszet = "corner-serifless"
-              long-s = "flat-hook-descending-middle-serifed-half-ascender"
-              eszet = "longs-s-lig-serifless"
-              capital-thorn = "serifless"
-              lower-alpha = "crossing"
-              capital-delta = "straight"
-              lower-eta = "flat-top-serifless"
-              lower-iota = "semi-tailed"
-              lower-kappa = "symmetric-connected-serifless"
-              capital-lambda = "straight-serifless"
-              lower-lambda = "straight"
-              lower-mu = "flat-bottom-serifless"
-              lower-pi = "small-capital"
-              lower-tau = "tailless"
-              lower-upsilon = "casual-serifless"
-              lower-phi = "straight"
-              cyrl-a = "single-storey-flat-top-serifless"
-              cyrl-capital-zhe = "straight"
-              cyrl-zhe = "straight"
-              cyrl-capital-ka = "symmetric-connected-serifless"
-              cyrl-ka = "symmetric-connected-serifless"
-              cyrl-em = "hanging-serifless"
-              cyrl-capital-er = "open-serifless"
-              cyrl-er = "flat-top-serifless"
-              cyrl-capital-u = "straight-serifless"
-              cyrl-u = "straight-serifless"
-              cyrl-ef = "split-serifless"
-              cyrl-capital-ya = "straight-serifless"
-              cyrl-ya = "straight-open-serifless"
-              tittle = "square"
-              diacritic-dot = "square"
-              punctuation-dot = "square"
-              braille-dot = "square"
-              ellipsis-density = "normal"
-              tilde = "low"
-              asterisk = "turn-hex-mid"
-              underscore = "high"
-              caret = "high"
-              ascii-grave = "straight"
-              ascii-single-quote = "straight"
-              paren = "flat-arc"
-              guillemet = "straight"
-              number-sign = "slanted-open-tall"
-              at = "fourfold-solid-inner"
-              dollar = "through"
-              cent = "through"
-              percent = "rings-segmented-slash"
-              question = "corner-flat-hooked"
-              pilcrow = "low"
-              micro-sign = "flat-bottom-serifless"
-              decorative-angle-brackets = "tall"
-              lig-neq = "slightly-slanted"
-              lig-equal-chain = "without-notch"
-              lig-hyphen-chain = "without-notch"
-              lig-plus-chain = "without-notch"
-              lig-double-arrow-bar = "without-notch"
-              lig-single-arrow-bar = "without-notch"
+              [buildPlans.IosevkaSciFi.weights.Regular]
+              shape = 400
+              menu = 400
+              css = 400
 
-            [buildPlans.IosevkaSciFi.ligations]
-            inherits = "dlig"
-
-          [buildPlans.IosevkaSciFi.weights.Regular]
-          shape = 400
-          menu = 400
-          css = 400
-
-          [buildPlans.IosevkaSciFi.weights.Bold]
-          shape = 700
-          menu = 700
-          css = 700
+              [buildPlans.IosevkaSciFi.weights.Bold]
+              shape = 700
+              menu = 700
+              css = 700
 
           # --- RESTORED BLOCKS FOR WIDE VARIANT & ITALICS ---
 
-          [buildPlans.IosevkaSciFi.slopes.Upright]
-          angle = 0
-          shape = "upright"
-          menu = "upright"
-          css = "normal"
+              [buildPlans.IosevkaSciFi.slopes.Upright]
+              angle = 0
+              shape = "upright"
+              menu = "upright"
+              css = "normal"
 
-          [buildPlans.IosevkaSciFi.slopes.Italic]
-          angle = 9.4
-          shape = "italic"
-          menu = "italic"
-          css = "italic"
+              [buildPlans.IosevkaSciFi.slopes.Italic]
+              angle = 9.4
+              shape = "italic"
+              menu = "italic"
+              css = "italic"
 
-          [buildPlans.IosevkaSciFi.widths.Extended]
-          shape = 600
-          menu = 7
-          css = "expanded"
+              [buildPlans.IosevkaSciFi.widths.Extended]
+              shape = 600
+              menu = 7
+              css = "expanded"
         '';
       })
     ];
@@ -614,16 +612,10 @@ in
       enable = true;
       user = "sametaor";
       discord = {
-        equicord.enable = true;
-        branches = [ "canary" ];
-        commandLineArgs = [
-          "--enable-features=UseOzonePlatform"
-          "--ozone-platform=wayland"
-          "--ignore-gpu-blocklist"
-          "--enable-gpu-rasterization"
-          "--enable-zero-copy"
-        ];
-        krisp.enable = true;
+        phoenix = {
+          enable = true;
+          clientMod = "sunbird";
+        };
       };
       config = {
         autoUpdate = true;
@@ -635,74 +627,68 @@ in
         ];
         frameless = true;
         plugins = {
-          characterCounter.enable = true;
-          dearrow.enable = true;
-          fixImagesQuality.enable = true;
-          roleColorEverywhere = {
-            enable = true;
-            colorChatMessages = true;
+          sunbird = {
+            character-counter.enable = true;
+            dearrow.enable = true;
+            role-color-everywhere.enable = true;
+            gif-provider-switcher.enable = true;
+            blur-nsfw.enable = true;
+            custom-sounds.enable = true;
+            fakenitro.enable = true;
+            favorite-anything.enable = true;
+            better-youtube-embeds.enable = true;
+            global-badges.enable = true;
+            platform-indicators.enable = true;
+            who-reacted.enable = true;
           };
-          shikiCodeblocks = {
-            enable = true;
-            theme = "https://cdn.jsdelivr.net/gh/shikijs/textmate-grammars-themes@bc5436518111d87ea58eb56d97b3f9bec30e6b83/packages/tm-themes/themes/synthwave-84.json";
-            useDevIcon = "COLOR";
-          };
-          showConnections.enable = true;
-          gifProviderSwitcher.enable = true;
-          webKeybinds.enable = true;
-          webContextMenus.enable = true;
-          webRichPresence.enable = true;
-          youtubeAdblock.enable = true;
-          bannersEverywhere = {
-            enable = true;
-            animate = true;
-          };
-          betterAudioPlayer = {
-            enable = true;
-            oscilloscope = true;
-          };
-          blurNsfw.enable = true;
-          channelTabs = {
-            enable = true;
-            onStartup = "remember";
-            showTabNumbers = true;
-            switchToExistingTab = true;
-            tabBarPosition = "bottom";
-          };
-          collapsibleUi = {
-            enable = true;
-            channelListCollapsed = false;
-            chatButtonsCollapsed = true;
-            guildBarCollapsed = true;
-            headerBarCollapsed = false;
-            membersListCollapsed = true;
-            titleBarCollapsed = false;
-            userAreaCollapsed = false;
-          };
-          customSounds = {
-            enable = true;
-          };
-          fakeNitro.enable = true;
-          favoriteAnything.enable = true;
-          fixFileExtensions.enable = true;
-          fixYoutubeEmbeds.enable = true;
-          globalBadges.enable = true;
-          imageFilename.enable = true;
-          musicControls = {
-            enable = true;
-            hoverControls = true;
-            lyricsConversion = "Romanized";
-          };
-          noOnboardingDelay.enable = true;
-          platformIndicators.enable = true;
-          splitLargeMessages.enable = true;
-          typingIndicator.enable = true;
-          typingTweaks.enable = true;
-          whoReacted = {
-            enable = true;
-            clickableAvatars = true;
-          };
-          zipPreview.enable = true;
+          #fixImagesQuality.enable = true;
+          #shikiCodeblocks = {
+          #  enable = true;
+          #  theme = "https://cdn.jsdelivr.net/gh/shikijs/textmate-grammars-themes@bc5436518111d87ea58eb56d97b3f9bec30e6b83/packages/tm-themes/themes/synthwave-84.json";
+          #  useDevIcon = "COLOR";
+          #};
+          #showConnections.enable = true;
+          #webKeybinds.enable = true;
+          #webContextMenus.enable = true;
+          #webRichPresence.enable = true;
+          #bannersEverywhere = {
+          #  enable = true;
+          #  animate = true;
+          #};
+          #betterAudioPlayer = {
+          #  enable = true;
+          #  oscilloscope = true;
+          #};
+          #channelTabs = {
+          #  enable = true;
+          #  onStartup = "remember";
+          #  showTabNumbers = true;
+          #  switchToExistingTab = true;
+          #  tabBarPosition = "bottom";
+          #};
+          #collapsibleUi = {
+          #  enable = true;
+          #  channelListCollapsed = false;
+          #  chatButtonsCollapsed = true;
+          #  guildBarCollapsed = true;
+          #  headerBarCollapsed = false;
+          #  membersListCollapsed = true;
+          #  titleBarCollapsed = false;
+          #  userAreaCollapsed = false;
+          #};
+          #fixFileExtensions.enable = true;
+          #fixYoutubeEmbeds.enable = true;
+          #imageFilename.enable = true;
+          #musicControls = {
+          #  enable = true;
+          #  hoverControls = true;
+          #  lyricsConversion = "Romanized";
+          #};
+          #noOnboardingDelay.enable = true;
+          #splitLargeMessages.enable = true;
+          #typingIndicator.enable = true;
+          #typingTweaks.enable = true;
+          #zipPreview.enable = true;
         };
       };
     };
@@ -813,7 +799,7 @@ in
       remotePlay.openFirewall = true;
       dedicatedServer.openFirewall = true;
       package = (
-        pkgs.millennium-steam.override {
+        pkgs.steamWithMillennium.override {
           extraProfile = ''
             				export __NV_PRIME_RENDER_OFFLOAD=1
             				export __NV_PRIME_RENDER_OFFLOAD_PROVIDER=NVIDIA-G0
@@ -822,11 +808,6 @@ in
             			'';
         }
       );
-    };
-    obs-studio = {
-      enable = true;
-      enableVirtualCamera = false;
-      package = (pkgs.obs-studio.override { cudaSupport = true; });
     };
     tmux = {
       enable = true;
@@ -924,6 +905,9 @@ in
       XDG_STATE_HOME = "$HOME/.local/state";
       NIXOS_OZONE_WL = "1";
       ZLE_RPROMPT_INDENT = "0";
+      __GL_SHADER_DISK_CACHE = "1";
+      __GL_SHADER_DISK_CACHE_SKIP_CLEANUP = "1";
+      __GL_SHADER_DISK_CACHE_SIZE = "10737418240";
     };
     variables = {
       EDITOR = "nvim";
@@ -1076,7 +1060,6 @@ in
         dust
         efibooteditor
         efibootmgr
-        eget
         electron
         ente-auth
         ente-cli
