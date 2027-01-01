@@ -1064,10 +1064,10 @@ in
         ente-auth
         ente-cli
         exiftool
-        fclones
         ((pkgs.ffmpeg-full.override { withUnfree = true; }).overrideAttrs (_: {
           doCheck = false;
         }))
+        ffmpegthumbnailer
         fish-lsp
         fontforge-gtk
         fontforge-fonttools

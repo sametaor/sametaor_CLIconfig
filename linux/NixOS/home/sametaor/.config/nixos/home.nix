@@ -1797,10 +1797,9 @@ in
         monocle_no_gap = 1;
 
         # Overview
-        enable_hotarea = 1;
         hotarea_size = 10;
-        hotarea_corner = 3;
         hotarea_disable_on_fullscreen = 1;
+        hotarea_bottom_right = "toggleoverview"; # or "toggleworkspaceoverview,all"
         overview_gap_inner = 2;
         overview_gap_outer = 5;
 
