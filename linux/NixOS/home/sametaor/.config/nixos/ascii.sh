@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # neovim logo by @sunjon https://github.com/nvimdev/dashboard-nvim/wiki/Ascii-Header-Text
 # color variation and script by @xero https://git.io/.files
 

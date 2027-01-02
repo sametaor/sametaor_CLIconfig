@@ -2133,7 +2133,7 @@ in
           "322170" = {
             name = "Geometry Dash";
             wrappers = [ "gamemoderun" ];
-            launchOptions.env = {
+            env = {
               WINEDLLOVERRIDES = "xinput1_4=n,b";
             };
             artwork = {
@@ -2427,6 +2427,7 @@ in
               setupOpts = "symbol_text";
             };
             presets.nixd.enable = true;
+            servers.nixd.settings.nixd.flake.autoArchive = true;
             trouble.enable = true;
           };
           luaConfigRC = {
@@ -2494,17 +2495,6 @@ in
                               file_height = 16,
                               file_width = 90,
                       },
-              })
-            '';
-            nixd_autoarchive = inputs.nvf.lib.nvim.dag.entryAnywhere ''
-              require('lspconfig').nixd.setup({
-                settings = {
-                  nixd = {
-                    flake = {
-                      autoArchive = true
-                    }
-                  }
-                }
               })
             '';
           };
@@ -3126,20 +3116,12 @@ in
     };
     zen-browser = {
       enable = true;
-      package =
-        let
-          basePkg = inputs.zen-browser.packages."${pkgs.stdenv.hostPlatform.system}".beta;
-          smartWrap =
-            pkg:
-            (pkgs.nvidiaWrap pkg)
-            // {
-              version = pkg.version;
-              override = pkgs.lib.setFunctionArgs (args: smartWrap (pkg.override args)) (
-                pkgs.lib.functionArgs pkg.override
-              );
-            };
-        in
-        smartWrap basePkg;
+      env = {
+        __NV_PRIME_RENDER_OFFLOAD = "1";
+        __NV_PRIME_RENDER_OFFLOAD_PROVIDER = "NVIDIA-G0";
+        __GLX_VENDOR_LIBRARY_NAME = "nvidia";
+        __VK_LAYER_NV_optimus = "NVIDIA_only";
+      };
       enablePrivateDesktopEntry = true;
       languagePacks = [
         "en-US"
@@ -3823,62 +3805,53 @@ in
           spaces = {
             home = {
               container = 1;
-              id = "67eceb7e-d777-42c7-97b6-088c66c986fa";
               icon = "🏠";
               name = "Home";
               pins = {
                 gmail = {
                   container = 1;
-                  id = "0a5513fc-f091-4ca5-995c-b37745ba54cd";
                   isEssential = true;
                   title = "Gmail";
                   url = "https://mail.google.com/";
                 };
                 outlook = {
                   container = 1;
-                  id = "c65d1c63-dfce-48b9-a9d6-5581a06e8067";
                   isEssential = true;
                   title = "OutLook";
                   url = "https://outlook.live.com/";
                 };
                 proton-mail = {
                   container = 1;
-                  id = "";
                   isEssential = true;
                   title = "Proton Mail";
                   url = "https://mail.proton.me/";
                 };
                 whatsapp = {
                   container = 1;
-                  id = "893efab9-be30-438c-9a31-71a3d97e4e1f";
                   isEssential = true;
                   title = "Whatsapp Web";
                   url = "https://web.whatsapp.com/";
                 };
                 ente-auth = {
                   container = 1;
-                  id = "ff44d6f0-2e00-4712-aca8-5544fd79f3f3";
                   isEssential = true;
                   title = "Ente Auth";
                   url = "https://auth.ente.com/auth";
                 };
                 fmhy = {
                   container = 1;
-                  id = "309a8ccb-0519-43b9-8157-0e62e6f05af3";
                   isEssential = true;
                   title = "FMHY";
                   url = "https://fmhy.net/";
                 };
                 sametaors-world = {
                   container = 1;
-                  id = "38f8d4a6-ba30-4aad-bf16-b501c6e21633";
                   isEssential = true;
                   title = "Sametaor's World";
                   url = "https://sametaor.vercel.app/";
                 };
                 youtube = {
                   container = 1;
-                  id = "72d5ada6-b6c8-4f57-bc77-a2d37f10e45a";
                   isEssential = true;
                   title = "YouTube";
                   url = "https://www.youtube.com";
@@ -3888,28 +3861,24 @@ in
             };
             work = {
               container = 2;
-              id = "dd5ac34b-bd3c-4189-ab06-0941bb5389bb";
               icon = "💼";
               name = "Work";
               liveFolders = { };
               pins = {
                 fja = {
                   container = 2;
-                  id = "3c9da7b9-b19c-40ab-bc43-eea0dba9d2e6";
                   isEssential = true;
                   title = "Free Job Alert";
                   url = "https://www.freejobalert.com/latest-notifications/";
                 };
                 sathee-iitk = {
                   container = 2;
-                  id = "2c3ad590-bfd1-40f1-b048-1b6c20e4ce23";
                   isEssential = true;
                   title = "Sathee by IITK";
                   url = "https://sathee.iitk.ac.in/";
                 };
                 rankers-world = {
                   container = 2;
-                  id = "8fe40005-d363-4c1d-b5ab-465d8a98fbf9";
                   isEssential = true;
                   title = "Ranker's World";
                   url = "https://www.rankersworld.in/user";
@@ -3919,7 +3888,6 @@ in
             };
             programming = {
               container = 4;
-              id = "26958fb7-6d60-42da-b1d7-5468e73a168c";
               icon = "💻";
               name = "Programming";
               liveFolders = {
@@ -3998,77 +3966,66 @@ in
               pins = {
                 haveibeenpwned = {
                   container = 4;
-                  id = "1b2dfe1e-de94-4a92-a323-58a6b29160d7";
                   isEssential = true;
                   title = "HaveIBeenPwned";
                   url = "https://haveibeenpwned.com/";
                 };
                 virustotal = {
                   container = 4;
-                  id = "e1e03d6d-4253-481a-918a-3ad0fbccb3ec";
                   isEssential = true;
                   title = "VirusTotal";
                   url = "https://www.virustotal.com/";
                 };
                 distrowatch = {
                   container = 4;
-                  id = "af4fc956-5870-4f87-9bee-aecbc2d9006c";
                   title = "DistroWatch";
                   isEssential = true;
                   url = "https://distrowatch.com/";
                 };
                 jnv-lists = {
                   container = 4;
-                  id = "8d2949ca-7081-4849-aa7f-6de42bba1df5";
                   isEssential = true;
                   title = "Lists";
                   url = "https://github.com/jnv/lists";
                 };
                 archwiki = {
                   container = 4;
-                  id = "5dbe28cc-eaf4-48b3-8267-dff0a69974c8";
                   isEssential = true;
                   title = "Arch Linux Wiki";
                   url = "https://wiki.archlinux.org";
                 };
                 nerdfonts-cheatsheet = {
                   container = 4;
-                  id = "ffb89115-0f59-4521-907c-80b19c2d0af0";
                   isEssential = true;
                   title = "Nerd Fonts Cheatsheet";
                   url = "https://www.nerdfonts.com/cheat-sheet";
                 };
                 symbl-cc = {
                   container = 4;
-                  id = "46ef6329-d704-4b79-8730-39a841d07fc9";
                   isEssential = true;
                   title = "SYMBL";
                   url = "https://symbl.cc/";
                 };
                 sourceforge = {
                   container = 4;
-                  id = "6686ddd5-a549-4020-aabb-901171fb1f2d";
                   isEssential = true;
                   title = "SourceForge";
                   url = "https://sourceforge.net/";
                 };
                 github = {
                   container = 4;
-                  id = "bf20a494-0429-4c4e-944c-c4ef02e67570";
                   isEssential = true;
                   title = "GitHub";
                   url = "https://www.github.com";
                 };
                 gitlab = {
                   container = 4;
-                  id = "95d2f0e0-8d53-422d-b468-0ac7527df1a8";
                   isEssential = true;
                   title = "GitLab";
                   url = "https://gitlab.com";
                 };
                 codeberg = {
                   container = 4;
-                  id = "9419a631-1bb4-45a8-8868-4e180ee88980";
                   isEssential = true;
                   title = "Codeberg";
                   url = "https://codeberg.org/";
@@ -4085,7 +4042,6 @@ in
             };
             gaming = {
               container = 3;
-              id = "28411276-373b-4643-9905-61ba86225c6b";
               icon = "🎮";
               name = "Gaming";
               liveFolders = {
@@ -4098,7 +4054,6 @@ in
               pins = {
                 discord = {
                   container = 3;
-                  id = "a3f6a231-122a-486e-9568-2b64f6a52dea";
                   isEssential = true;
                   title = "Discord";
                   url = "https://discord.com/channels/@me";
@@ -4108,7 +4063,6 @@ in
             };
             banking = {
               container = 6;
-              id = "3fb6e9bc-dd97-4ba7-81d6-2a89e5d482b7";
               icon = "🏦";
               name = "Banking";
               liveFolders = { };
@@ -4117,21 +4071,18 @@ in
             };
             shopping = {
               container = 5;
-              id = "1c2beafe-f4d0-45c0-93bc-c11f28b557cd";
               icon = "🛒";
               name = "Shopping";
               liveFolders = { };
               pins = {
                 amazon = {
                   container = 5;
-                  id = "ccf15a45-2602-40da-8fb4-9c19201cfa25";
                   isEssential = true;
                   title = "Amazon";
                   url = "https://amazon.in";
                 };
                 flipkart = {
                   container = 5;
-                  id = "b6fec396-02ad-4944-b1f9-52f484067916";
                   isEssential = true;
                   title = "Flipkart";
                   url = "https://flipkart.com";

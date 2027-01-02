@@ -535,7 +535,6 @@ in
       pulse.enable = true;
       alsa.enable = true;
       alsa.support32Bit = true;
-      jack.enable = true;
       wireplumber.enable = true;
       extraConfig.pipewire."99-retroarch-fix" = {
         "context.properties" = {
@@ -707,7 +706,7 @@ in
         inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.xdg-desktop-portal-hyprland;
     };
     hyprlock.enable = true;
-    dms-shell = {
+    dux-shell = {
       enable = true;
       systemd = {
         enable = true;
